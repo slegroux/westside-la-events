@@ -225,6 +225,17 @@ class TestEventsAreDuplicates:
         assert is_dup is True
         assert scores['match_method'] in ('venue_date', 'geo_date')
 
+    def test_generic_prefix_with_connector_does_not_merge(self):
+        """'In Conversation with X' vs '... with Y' are different talks."""
+        a = Event(title="In Conversation with Jane Doe", venue_name="Hammer Museum",
+                  event_date=datetime(2026, 12, 3, 19, 30), source="A",
+                  latitude=34.0597, longitude=-118.4437)
+        b = Event(title="In Conversation with John Smith", venue_name="Billy Wilder Theater",
+                  event_date=datetime(2026, 12, 3, 19, 30), source="B",
+                  latitude=34.0597, longitude=-118.4437)
+        is_dup, _ = events_are_duplicates(a, b)
+        assert is_dup is False
+
     def test_similar_title_with_quotes(self):
         """Should detect duplicates despite quote differences."""
         event1 = Event(

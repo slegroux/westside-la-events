@@ -43,6 +43,8 @@ _GENERIC_TITLE_PREFIXES = frozenset({
     'workshop', 'class', 'panel', 'in conversation', 'live music',
 })
 
+_CONNECTOR_WORDS = frozenset({'with', 'for', 'featuring', 'feat', 'by', 'of', 'and', 'the'})
+
 
 def _distinct_title_similarity(title1: str, title2: str) -> float:
     """Similarity of two normalized titles with a shared generic lead-in removed.
@@ -62,6 +64,10 @@ def _distinct_title_similarity(title1: str, title2: str) -> float:
     # Try the longest generic phrase within the shared run.
     for n in range(shared, 0, -1):
         if ' '.join(words1[:n]) in _GENERIC_TITLE_PREFIXES:
+            # "in conversation with X" vs "... with Y": a shared connector after
+            # the phrase is boilerplate too.
+            while n < shared and words1[n] in _CONNECTOR_WORDS:
+                n += 1
             if n < len(words1) and n < len(words2):
                 return calculate_similarity(' '.join(words1[n:]), ' '.join(words2[n:]))
             break
