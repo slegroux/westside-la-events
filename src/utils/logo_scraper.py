@@ -201,6 +201,7 @@ class LogoScraper:
         'The World Stage': 'https://www.theworldstage.org/images/mainlogo.png',
         'Monday Evening Concerts': 'https://images.squarespace-cdn.com/content/v1/687ddc46f867b30c9dae6233/1088d7ad-e940-4206-8d9c-82494921ab9d/favicon.ico?format=original',
         'Bergamot Station Arts Center': 'https://bergamotstation.com/wp-content/uploads/2021/01/bergamot-logo.png',
+        'SPARC': 'https://sparcinla.org/wp-content/uploads/2026/03/SPARC-50-Logo_web-600x589.webp',
         'William Turner Gallery': 'https://www.williamturnergallery.com/wp-content/uploads/wtg-logo.png',
         'Aviator Nation Dreamland': 'https://cdn.shopify.com/s/files/1/1149/5724/files/AVN_VIP_V5.png',
         'UCLA Fowler Museum': 'https://www.fowler.ucla.edu/wp-content/themes/fowler-museum/dist/images/fowler-logo.svg',

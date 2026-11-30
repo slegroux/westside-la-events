@@ -609,6 +609,13 @@ EVENT_SOURCES = {
         'uses_api': False,
         'note': 'Gallery complex in Santa Monica hosting art exhibitions across multiple galleries'
     },
+    'sparc': {
+        'name': 'SPARC',
+        'url': 'https://sparcinla.org/calendar/',
+        'enabled': True,
+        'uses_api': True,
+        'note': 'Social and Public Art Resource Center: free workshops, open houses and rituals at Bergamot Station B1 and the Venice HQ; Tribe Events REST API'
+    },
     'fowler_museum': {
         'name': 'UCLA Fowler Museum',
         'url': 'https://fowler.ucla.edu/events/',
