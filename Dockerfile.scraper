@@ -13,7 +13,9 @@ FROM python:3.11-slim
 # Set working directory
 WORKDIR /app
 
-# Install system dependencies for Playwright, gsutil, and other tools
+# Install system dependencies for Playwright, gsutil, and other tools.
+# libatomic1: playwright 1.65+ bundles a node driver that links against it, and
+# python:3.11-slim (Debian trixie) no longer ships it, so `playwright install` fails with 127
 # Combine into single layer and use --no-install-recommends to reduce size
 RUN apt-get update && apt-get install -y --no-install-recommends \
     wget \
@@ -21,6 +23,7 @@ RUN apt-get update && apt-get install -y --no-install-recommends \
     curl \
     ca-certificates \
     lsb-release \
+    libatomic1 \
     && rm -rf /var/lib/apt/lists/* \
     && apt-get clean
 
