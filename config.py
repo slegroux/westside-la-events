@@ -616,6 +616,34 @@ EVENT_SOURCES = {
         'uses_api': True,
         'note': 'Social and Public Art Resource Center: free workshops, open houses and rituals at Bergamot Station B1 and the Venice HQ; Tribe Events REST API'
     },
+    'peter_fetterman': {
+        'name': 'Peter Fetterman Gallery',
+        'url': 'https://www.peterfetterman.com/exhibitions/',
+        'enabled': True,
+        'uses_api': False,
+        'note': 'Photography gallery at Bergamot Station A1; Artlogic exhibitions page (current + forthcoming), opening reception read from the show page'
+    },
+    'marshall_gallery': {
+        'name': 'Marshall Gallery',
+        'url': 'https://marshallgallery.art/exhibitions/',
+        'enabled': True,
+        'uses_api': False,
+        'note': 'Contemporary photography gallery at Bergamot Station A6; Artlogic exhibitions page (current + forthcoming), opening reception read from the show page'
+    },
+    'rosegallery': {
+        'name': 'ROSEGALLERY',
+        'url': 'https://rosegallery.net/exhibitions/',
+        'enabled': True,
+        'uses_api': False,
+        'note': 'Photography gallery at Bergamot Station B5b; Artlogic current/forthcoming show pages, off-site art-fair shows skipped'
+    },
+    'nuart_gallery': {
+        'name': 'Nuart Gallery',
+        'url': 'https://www.nuartgallery.com/exhibitions/',
+        'enabled': True,
+        'uses_api': False,
+        'note': 'Contemporary art gallery at Bergamot Station B4; Artlogic exhibitions page, Santa Fe shows dropped, opening reception read from the listing blurb'
+    },
     'fowler_museum': {
         'name': 'UCLA Fowler Museum',
         'url': 'https://fowler.ucla.edu/events/',

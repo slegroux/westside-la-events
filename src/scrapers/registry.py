@@ -11,6 +11,12 @@ from .afdela import AFdelaScraper
 from .apero_francophone import AperoFrancophoneScraper
 from .arcana_books import ArcanaBooksScraper
 from .arts_2220 import Arts2220Scraper
+from .artlogic import (
+    MarshallGalleryScraper,
+    NuartGalleryScraper,
+    PeterFettermanGalleryScraper,
+    RoseGalleryScraper,
+)
 from .aviator_dreamland import AviatorDreamlandScraper
 from .aviator_nation import AviatorNationScraper
 from .bergamot_station import BergamotStationScraper
@@ -187,6 +193,10 @@ SCRAPER_MAP: Dict[str, Type] = {
     'monday_evening_concerts': MondayEveningConcertsScraper,
     'bergamot_station': BergamotStationScraper,
     'sparc': SparcScraper,
+    'peter_fetterman': PeterFettermanGalleryScraper,
+    'marshall_gallery': MarshallGalleryScraper,
+    'rosegallery': RoseGalleryScraper,
+    'nuart_gallery': NuartGalleryScraper,
     'fowler_museum': FowlerMuseumScraper,
     'sm_farmers_market': SantaMonicaFarmersMarketScraper,
     'william_turner': WilliamTurnerScraper,
