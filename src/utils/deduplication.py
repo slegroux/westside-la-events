@@ -32,24 +32,40 @@ def _geo_distance_km(lat1: float, lon1: float, lat2: float, lon2: float) -> floa
     return R * 2 * math.atan2(math.sqrt(a), math.sqrt(1 - a))
 
 
+# Generic leading phrases (normalized) that say what kind of event it is, not
+# which one. Two titles sharing only such a phrase are compared on the rest.
+# Deliberately a closed list: a shared performer or series name ("Santa Monica
+# Symphony: ...") is the event's identity and must keep counting.
+_GENERIC_TITLE_PREFIXES = frozenset({
+    'opening reception', 'closing reception', 'artist reception', 'reception',
+    'opening', 'closing', 'artist talk', 'artists talk', 'gallery talk',
+    'book signing', 'book launch', 'screening', 'film screening',
+    'workshop', 'class', 'panel', 'in conversation', 'live music',
+})
+
+
 def _distinct_title_similarity(title1: str, title2: str) -> float:
-    """Similarity of two normalized titles once a shared leading run of words is
-    removed, when both titles still have words left after it.
+    """Similarity of two normalized titles with a shared generic lead-in removed.
 
     Boilerplate prefixes inflate SequenceMatcher: "opening reception peter
     stephens" vs "opening reception daniel robinson 46 to harmony" scores 0.56,
     above _DIFF_TITLE_FLOOR, although the two receptions are different events
-    (two galleries in one complex share coordinates and an hour). When one
-    title is a word-prefix of the other ("tauk" vs "tauk at the venice west")
-    nothing distinct is left on one side, so the plain similarity is used.
+    (two galleries in one complex share coordinates and an hour). Only a shared
+    leading run that is exactly one of _GENERIC_TITLE_PREFIXES is removed, and
+    only when both titles have words left after it; otherwise the plain
+    similarity is returned.
     """
     words1, words2 = title1.split(), title2.split()
     shared = 0
     while shared < min(len(words1), len(words2)) and words1[shared] == words2[shared]:
         shared += 1
-    if shared == 0 or shared == len(words1) or shared == len(words2):
-        return calculate_similarity(title1, title2)
-    return calculate_similarity(' '.join(words1[shared:]), ' '.join(words2[shared:]))
+    # Try the longest generic phrase within the shared run.
+    for n in range(shared, 0, -1):
+        if ' '.join(words1[:n]) in _GENERIC_TITLE_PREFIXES:
+            if n < len(words1) and n < len(words2):
+                return calculate_similarity(' '.join(words1[n:]), ' '.join(words2[n:]))
+            break
+    return calculate_similarity(title1, title2)
 
 
 def calculate_similarity(text1: str, text2: str) -> float:
@@ -213,6 +229,7 @@ def events_are_duplicates(
     scores = {
         'title_similarity': 0.0,
         'venue_similarity': 0.0,
+        'distinct_title_similarity': None,
         'geo_distance_km': None,
         'date_diff_hours': None,
         'same_url': False,

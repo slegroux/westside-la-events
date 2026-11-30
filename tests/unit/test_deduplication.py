@@ -205,6 +205,26 @@ class TestEventsAreDuplicates:
         assert is_dup is True
         assert scores['match_method'] == 'geo_date'
 
+    def test_shared_identity_prefix_still_counts(self):
+        """A shared performer/series name is identity, not boilerplate."""
+        a = Event(
+            title="Santa Monica Symphony: Holiday Concert",
+            venue_name="Barnum Hall",
+            event_date=datetime(2026, 12, 13, 19, 30),
+            source="A",
+            latitude=34.0128, longitude=-118.4870,
+        )
+        b = Event(
+            title="Santa Monica Symphony presents Messiah",
+            venue_name="Barnum Hall",
+            event_date=datetime(2026, 12, 13, 19, 30),
+            source="B",
+            latitude=34.0128, longitude=-118.4870,
+        )
+        is_dup, scores = events_are_duplicates(a, b)
+        assert is_dup is True
+        assert scores['match_method'] in ('venue_date', 'geo_date')
+
     def test_similar_title_with_quotes(self):
         """Should detect duplicates despite quote differences."""
         event1 = Event(
