@@ -93,6 +93,19 @@ def test_press_text_mentioning_a_fair_in_passing_does_not_drop_a_bergamot_show(m
 
 
 @pytest.mark.unit
+@pytest.mark.parametrize('blurb', [
+    'On view at ROSEGALLERY through January, following its debut at Art Basel.',
+    'On view at the gallery, the series was first shown at Frieze.',
+    'On view at Bergamot Station, after a run at SHOW LA.',
+])
+def test_on_view_at_the_gallery_with_a_later_fair_mention_is_kept(mock_geocoding_service, blurb):
+    _, _, text = _month_first(5, 40)
+    pages = {CURRENT: _show_page('Home Show', text, f'{BASE}/exhibitions/108-home/', blurb)}
+
+    assert [e.title for e in run(RoseGalleryScraper(), pages)[0]] == ['Home Show']
+
+
+@pytest.mark.unit
 def test_closed_show_is_dropped(mock_geocoding_service):
     _, _, text = _month_first(-90, -3)
     pages = {CURRENT: _show_page('Closed', text, f'{BASE}/exhibitions/90-closed/', 'Blurb.')}

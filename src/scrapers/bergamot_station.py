@@ -19,10 +19,12 @@ class BergamotStationScraper(BaseScraper):
     # Galleries scraped directly from their own sites. Their posts on the shared
     # listing are skipped when the title, venue or the post's first paragraph
     # ("Nüart Gallery presents ...") starts with one of these names (lowercase,
-    # accents stripped), or when the post's markup carries one of their domains
-    # (a link or contact email). "galery" is a typo the listing has used for
-    # Craig Krull. Posts with none of these signals are kept: artist names are
-    # never used to guess.
+    # accents stripped), or when the post has a contact email (mailto:) or a
+    # "gallery website" link on one of their domains. "galery" is a typo the
+    # listing has used for Craig Krull. Posts with none of these signals are
+    # kept: artist names are never used to guess, and station-wide posts (Open
+    # House, "Bergamot Station ...") are never skipped, however many galleries
+    # they link to.
     DIRECTLY_SCRAPED_GALLERIES = (
         'nuart gallery',
         'craig krull gallery',
@@ -44,6 +46,10 @@ class BergamotStationScraper(BaseScraper):
         'sparcinla.org',
     )
 
+    _STATION_WIDE_RE = re.compile(
+        r'^bergamot station\b|\bopen house\b|\b(?:fall|spring|summer|winter) open\b', re.I)
+    _GALLERY_SITE_LINK_RE = re.compile(r'gallery\s+web\s?site', re.I)
+
     @staticmethod
     def _normalize_name(text: str) -> str:
         plain = unicodedata.normalize('NFKD', text or '')
@@ -51,14 +57,26 @@ class BergamotStationScraper(BaseScraper):
         return re.sub(r'\s+', ' ', plain).strip().lower()
 
     @classmethod
+    def contact_links(cls, post) -> str:
+        """mailto: links and "gallery website" links of a post, lowercased."""
+        return ' '.join(
+            a['href'] for a in post.find_all('a', href=True)
+            if a['href'].lower().startswith('mailto:')
+            or cls._GALLERY_SITE_LINK_RE.search(a.get_text(' ')))
+
+    @classmethod
     def is_directly_scraped(cls, title: str, venue_name: str = '',
-                            description: str = '', markup: str = '') -> bool:
+                            description: str = '', links: str = '') -> bool:
         """True when a listing item belongs to a gallery with its own scraper."""
-        if any(cls._normalize_name(text).startswith(cls.DIRECTLY_SCRAPED_GALLERIES)
-               for text in (title, venue_name, description)):
+        names = cls.DIRECTLY_SCRAPED_GALLERIES
+        if any(cls._normalize_name(text).startswith(names) for text in (title, venue_name)):
             return True
-        markup = (markup or '').lower()
-        return any(domain in markup for domain in cls.DIRECTLY_SCRAPED_DOMAINS)
+        if cls._STATION_WIDE_RE.search(cls._normalize_name(title)):
+            return False
+        if cls._normalize_name(description).startswith(names):
+            return True
+        links = (links or '').lower()
+        return any(domain in links for domain in cls.DIRECTLY_SCRAPED_DOMAINS)
 
     def __init__(self):
         super().__init__('Bergamot Station Arts Center')
@@ -104,9 +122,9 @@ class BergamotStationScraper(BaseScraper):
 
                     event = self._parse_event(container)
                     # Only an <article> is one post; a link's parent may span many.
-                    markup = str(container) if item.name != 'a' else ''
+                    links = self.contact_links(container) if item.name != 'a' else ''
                     if event and self.is_directly_scraped(
-                            event.title, event.venue_name, event.description, markup):
+                            event.title, event.venue_name, event.description, links):
                         skipped += 1
                         continue
                     if event and event.url not in seen_urls:

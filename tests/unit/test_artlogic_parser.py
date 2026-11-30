@@ -77,3 +77,9 @@ def test_parse_receptions_kind_and_window_edges():
         (datetime(2026, 11, 21, 18, 0), ''),   # exactly 14 days before the start
     ]
     assert parse_receptions('Reception: Nov 20, 6 pm', *SHOW) == []   # 15 days before
+
+
+@pytest.mark.unit
+def test_reception_label_belongs_to_the_reception_the_date_follows():
+    text = 'Opening reception for the artist and closing reception: December 20, 2-4 pm'
+    assert parse_receptions(text, *SHOW) == [(datetime(2026, 12, 20, 14, 0), 'Closing')]

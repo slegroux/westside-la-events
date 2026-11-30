@@ -32,30 +32,8 @@ from typing import List, Optional
 from bs4 import Tag
 from dateutil import parser as date_parser
 
-from .base import BaseScraper
+from .base import BaseScraper, DeadlineSession
 from src.data.models import Event
-
-
-class _DeadlineSession:
-    """Clamps each request's timeout to what is left of the scraper's budget.
-
-    The runner discards everything at 120 s, and one request can otherwise run
-    for its full 30 s timeout (more when connect and read both stall) after the
-    budget check passed. Everything else is passed through to the real session.
-    """
-
-    def __init__(self, session, scraper):
-        self._session = session
-        self._scraper = scraper
-
-    def get(self, url, timeout=None, **kwargs):
-        remaining = self._scraper._deadline - time.monotonic()
-        if timeout is not None:
-            timeout = max(1.0, min(timeout, remaining))
-        return self._session.get(url, timeout=timeout, **kwargs)
-
-    def __getattr__(self, name):
-        return getattr(self._session, name)
 
 
 class LACMAScraper(BaseScraper):
@@ -80,7 +58,7 @@ class LACMAScraper(BaseScraper):
         self.events_url = f'{self.base_url}/events-calendar'
         self._title_lookups = 0
         self._deadline = float('inf')
-        self.session = _DeadlineSession(self.session, self)
+        self.session = DeadlineSession(self.session, self)
 
     def _over_budget(self) -> bool:
         return time.monotonic() >= self._deadline

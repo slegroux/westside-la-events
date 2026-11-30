@@ -28,8 +28,7 @@ import time
 from datetime import date, datetime, timedelta
 from typing import Any, Dict, List, Optional, Tuple
 
-from .base import BaseScraper
-from .lacma import _DeadlineSession
+from .base import BaseScraper, DeadlineSession
 from src.data.models import Event
 
 _MONTHS = {
@@ -58,7 +57,7 @@ _RANGE_MONTH_FIRST = re.compile(
 # "Opening Reception: Sat. January 30th - 4:00 - 7:00 pm"
 # `rest` is a lookahead so a second reception inside it is still found.
 _RECEPTION_RE = re.compile(
-    rf'\b(?P<kind>opening|closing)?\s*reception\b[^\n]{{0,60}}?\b(?P<month>{_MONTH_RE})\.?\s+'
+    rf'\b(?P<kind>opening|closing)?\s*reception\b(?:(?!reception)[^\n]){{0,60}}?\b(?P<month>{_MONTH_RE})\.?\s+'
     rf'(?P<day>\d{{1,2}})(?:st|nd|rd|th)?(?:,?\s+(?P<year>\d{{4}})\b)?(?=(?P<rest>[^\n]{{0,80}}))',
     re.I,
 )
@@ -189,7 +188,7 @@ class ArtlogicGalleryScraper(BaseScraper):
         self.exhibitions_url = f'{self.BASE_URL}/exhibitions/'
         self._detail_fetches = 0
         self._deadline = float('inf')
-        self.session = _DeadlineSession(self.session, self)
+        self.session = DeadlineSession(self.session, self)
 
     # ------------------------------------------------------------------ hooks
 
@@ -427,7 +426,12 @@ class RoseGalleryScraper(ArtlogicGalleryScraper):
     # fair in passing ("shown at Art Basel in 2019").
     _FAIRS = r'(?:art fair|SHOW LA|Frieze|Felix LA|Art Basel|Art Los Angeles Contemporary|the Reef)'
     _OFFSITE_RE = re.compile(rf'\b{_FAIRS}\b', re.I)
-    _OFFSITE_ONVIEW_RE = re.compile(rf'\bon view\b[^.]{{0,80}}?\bat\b[^.]{{0,60}}?\b{_FAIRS}\b', re.I)
+    # The first "at" after "on view" must lead straight to the fair, optionally
+    # via "the second edition of": "on view at ROSEGALLERY ... debut at Art
+    # Basel" is a Bergamot show.
+    _OFFSITE_ONVIEW_RE = re.compile(
+        rf'\bon view\b(?:(?!\bat\b)[^.]){{0,80}}?\bat\s+(?:the\s+)?(?:\w+\s+edition\s+of\s+)?{_FAIRS}\b',
+        re.I)
 
     def _collect_items(self) -> List[Dict[str, Any]]:
         items: List[Dict[str, Any]] = []

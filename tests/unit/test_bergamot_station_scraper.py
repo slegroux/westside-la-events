@@ -69,6 +69,8 @@ def test_unlabeled_post_is_tied_to_a_gallery_by_its_first_paragraph_or_domain(mo
     items = [
         _item(1, title, first_p='Nüart Gallery presents <em>Song Book</em>, a solo exhibition.'),
         _item(2, 'Quiet Light', body='<p>Contact <a href="mailto:info@peterfetterman.com">us</a></p>'),
+        # A "gallery website" link counts like a contact email.
+        _item(5, 'Quiet Light 2', body='<a href="https://www.marshallgallery.art/">Gallery Website</a>'),
         # No signal at all: kept, even though the artist may show at a listed gallery.
         _item(3, 'Song Book | Peter Stephens', first_p='New paintings.'),
         _item(4, 'Unrelated', body='<p>Visit https://example.com/richardhellergallery</p>'),
@@ -77,6 +79,24 @@ def test_unlabeled_post_is_tied_to_a_gallery_by_its_first_paragraph_or_domain(mo
     events, _ = _run(None, items)
 
     assert [e.title for e in events] == ['Song Book | Peter Stephens', 'Unrelated']
+
+
+@pytest.mark.unit
+def test_station_wide_posts_are_kept_despite_links_to_participating_galleries(mock_geocoding_service):
+    links = ('<p><a href="https://www.nuartgallery.com/">Nüart</a> '
+             '<a href="https://www.craigkrullgallery.com/">Craig Krull</a> '
+             '<a href="mailto:info@peterfetterman.com">Fetterman</a></p>')
+    items = [
+        _item(1, 'Bergamot Station Fall Open', body=links, first_p='Nüart Gallery presents a day of openings.'),
+        _item(2, 'Fall Open at the Station', body=links),
+        _item(3, 'Annual Open House', body=links),
+        _item(4, 'Quiet Light', body=links),  # a post of its own with the same links: skipped
+    ]
+
+    events, _ = _run(None, items)
+
+    assert [e.title for e in events] == [
+        'Bergamot Station Fall Open', 'Fall Open at the Station', 'Annual Open House']
 
 
 @pytest.mark.unit
