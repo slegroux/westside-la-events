@@ -73,8 +73,8 @@ def test_parses_current_and_upcoming_and_ignores_past(mock_geocoding_service):
     assert current.category == 'Art'
     assert current.region == 'westside'
     assert abs(current.latitude - 34.0283043) < 1e-6
-    # Unknown price stays blank (project convention).
-    assert current.price is None and not current.is_free and current.price_note == ''
+    # Gallery shows are free, worded as on the shared Bergamot listing.
+    assert current.price is None and current.is_free and current.price_note == 'Free admission'
     # An upcoming show has no page yet: fragment URL keeps it unique.
     assert upcoming.url == 'https://www.richardhellergallery.com/exhibitions#shawn-huckins-scattered-sun'
     assert upcoming.event_date == _day(40)

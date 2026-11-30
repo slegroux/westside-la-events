@@ -16,14 +16,32 @@ from src.data.models import Event
 class BergamotStationScraper(BaseScraper):
     """Scraper for Bergamot Station Arts Center events."""
 
-    # Galleries now scraped directly from their own sites (nuart, craig_krull).
-    # Their posts on the shared listing are skipped when the title or venue
-    # starts with one of these names (lowercase, accents stripped). "galery" is
-    # a typo the listing has used for Craig Krull. Unlabeled posts are kept.
+    # Galleries scraped directly from their own sites. Their posts on the shared
+    # listing are skipped when the title, venue or the post's first paragraph
+    # ("Nüart Gallery presents ...") starts with one of these names (lowercase,
+    # accents stripped), or when the post's markup carries one of their domains
+    # (a link or contact email). "galery" is a typo the listing has used for
+    # Craig Krull. Posts with none of these signals are kept: artist names are
+    # never used to guess.
     DIRECTLY_SCRAPED_GALLERIES = (
         'nuart gallery',
         'craig krull gallery',
         'craig krull galery',
+        'peter fetterman gallery',
+        'marshall gallery',
+        'rosegallery',
+        'rose gallery',
+        'richard heller gallery',
+        'sparc',
+    )
+    DIRECTLY_SCRAPED_DOMAINS = (
+        'nuartgallery.com',
+        'craigkrullgallery.com',
+        'peterfetterman.com',
+        'marshallgallery.art',
+        'rosegallery.net',
+        'richardhellergallery.com',
+        'sparcinla.org',
     )
 
     @staticmethod
@@ -33,10 +51,14 @@ class BergamotStationScraper(BaseScraper):
         return re.sub(r'\s+', ' ', plain).strip().lower()
 
     @classmethod
-    def is_directly_scraped(cls, title: str, venue_name: str = '') -> bool:
+    def is_directly_scraped(cls, title: str, venue_name: str = '',
+                            description: str = '', markup: str = '') -> bool:
         """True when a listing item belongs to a gallery with its own scraper."""
-        return any(cls._normalize_name(text).startswith(cls.DIRECTLY_SCRAPED_GALLERIES)
-                   for text in (title, venue_name))
+        if any(cls._normalize_name(text).startswith(cls.DIRECTLY_SCRAPED_GALLERIES)
+               for text in (title, venue_name, description)):
+            return True
+        markup = (markup or '').lower()
+        return any(domain in markup for domain in cls.DIRECTLY_SCRAPED_DOMAINS)
 
     def __init__(self):
         super().__init__('Bergamot Station Arts Center')
@@ -81,7 +103,10 @@ class BergamotStationScraper(BaseScraper):
                         container = item
 
                     event = self._parse_event(container)
-                    if event and self.is_directly_scraped(event.title, event.venue_name):
+                    # Only an <article> is one post; a link's parent may span many.
+                    markup = str(container) if item.name != 'a' else ''
+                    if event and self.is_directly_scraped(
+                            event.title, event.venue_name, event.description, markup):
                         skipped += 1
                         continue
                     if event and event.url not in seen_urls:

@@ -32,10 +32,12 @@ def test_subtitle_joins_title_and_yearless_reception_takes_year_from_show(mock_g
 
     events, fetched = run(MarshallGalleryScraper(), pages)
 
-    assert len(events) == 1
-    e = events[0]
+    assert len(events) == 2
+    e, rec = events
     assert e.title == 'Ryan McIntosh, Rachel Phillips: Through Another Lens'
-    assert e.event_date == datetime(reception.year, reception.month, reception.day, 16, 0)
+    assert e.event_date == datetime(start.year, start.month, start.day)
+    assert rec.title == 'Opening Reception: Ryan McIntosh, Rachel Phillips: Through Another Lens'
+    assert rec.event_date == datetime(reception.year, reception.month, reception.day, 16, 0)
     assert e.end_date == datetime(end.year, end.month, end.day)
     assert e.venue_name == 'Marshall Gallery (Bergamot Station A6)'
     # Marshall pages are not under /works/, so the show URL is fetched as-is.

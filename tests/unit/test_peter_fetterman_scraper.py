@@ -41,18 +41,23 @@ def test_current_and_forthcoming_shows_with_reception_from_detail_page(mock_geoc
 
     events, fetched = run(PeterFettermanGalleryScraper(), pages)
 
-    assert [e.title for e in events] == ['A Human Pace', 'Daniel Robinson: 46 to Harmony']
-    running, upcoming = events
+    assert [e.title for e in events] == [
+        'A Human Pace', 'Daniel Robinson: 46 to Harmony',
+        'Opening Reception: Daniel Robinson: 46 to Harmony']
+    running, upcoming, rec = events
     # The running show has no reception: start date at midnight, closing date as end.
     assert running.event_date == datetime(cur_start.year, cur_start.month, cur_start.day)
     assert running.end_date == datetime(cur_end.year, cur_end.month, cur_end.day)
     assert running.url == f'{BASE}{CURRENT_HREF}'
     assert running.image_url.endswith('/51/p.jpg')
-    # The forthcoming show's reception (date and time) becomes the event.
-    assert upcoming.event_date == datetime(reception.year, reception.month, reception.day, 15, 0)
+    # The forthcoming show stays at its start; its reception is its own event.
+    assert upcoming.event_date == datetime(nxt_start.year, nxt_start.month, nxt_start.day)
     assert upcoming.end_date == datetime(nxt_end.year, nxt_end.month, nxt_end.day)
-    assert upcoming.description.startswith('Opening reception')
+    assert rec.event_date == datetime(reception.year, reception.month, reception.day, 15, 0)
+    assert rec.url == f'{upcoming.url}#opening-reception-{rec.event_date:%Y-%m-%dT%H%M}'
+    assert rec.description.startswith('Opening Reception for')
     for e in events:
+        assert e.price_note == 'Free admission'
         assert e.venue_name == 'Peter Fetterman Gallery (Bergamot Station A1)'
         assert e.category == 'Art' and e.is_free
         assert e.region == 'westside'
@@ -107,6 +112,30 @@ def test_detail_fetches_are_capped(mock_geocoding_service):
 
     assert len(events) == 10
     assert len(fetched) == 1 + 3
+
+
+@pytest.mark.unit
+def test_detail_fetches_use_a_single_attempt_and_stop_at_the_deadline(mock_geocoding_service):
+    text = span(5, 50)[0]
+    shows = [item(f'Show {i}', text, f'/exhibitions/{i}-show/works/') for i in range(3)]
+    scraper = PeterFettermanGalleryScraper()
+    calls = []
+
+    def fetch_page(url, retry=3):
+        calls.append((url, retry))
+        if url == LISTING:
+            return listing(grid('forthcoming', *shows))
+        return detail('x')
+
+    scraper.fetch_page = fetch_page
+    scraper.scrape()
+    assert [r for u, r in calls if u != LISTING] == [1, 1, 1]
+
+    # Budget spent right after the listing: shows are kept, detail pages skipped.
+    calls.clear()
+    scraper.SCRAPE_BUDGET_SECONDS = -1
+    assert len(scraper.scrape()) == 3
+    assert [u for u, _ in calls] == [LISTING]
 
 
 @pytest.mark.unit

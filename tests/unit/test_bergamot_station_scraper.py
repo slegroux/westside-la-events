@@ -3,23 +3,26 @@ Unit tests for the shared Bergamot Station listing scraper.
 
 Fully offline: fetch_page is monkeypatched with a hand-built listing. Focus is
 the skip list for galleries that are now scraped directly from their own sites
-(Nuart Gallery, Craig Krull Gallery).
+(Nuart, Craig Krull, Peter Fetterman, Marshall, ROSEGALLERY, Richard Heller,
+SPARC). A post is tied to a gallery by its name, its first paragraph or its
+domain; artist names are never used.
 """
 import pytest
 
 from src.scrapers.bergamot_station import BergamotStationScraper
 
 
-def _item(n, title):
+def _item(n, title, body='', first_p=None):
     return (
         f'<article class="event"><a href="/exhibitions/show-{n}"><h2>{title}</h2></a>'
         f'<time class="event-date" datetime="2099-01-{n:02d}">Jan {n}</time>'
-        f'<p>Description {n}</p></article>'
+        f'<p>{first_p if first_p is not None else f"Description {n}"}</p>{body}</article>'
     )
 
 
-def _run(titles):
-    html = '<html><body>' + ''.join(_item(i + 1, t) for i, t in enumerate(titles)) + '</body></html>'
+def _run(titles, items=None):
+    html = '<html><body>' + (
+        ''.join(items) if items else ''.join(_item(i + 1, t) for i, t in enumerate(titles))) + '</body></html>'
     scraper = BergamotStationScraper()
     scraper.fetch_page = lambda url, retry=3: html
     logs = []
@@ -39,6 +42,11 @@ def test_skips_galleries_scraped_directly(mock_geocoding_service):
         'Craig Krull Gallery (B3): Gronk | X Reason',
         'Craig Krull Galery - 6th Street | Javier Carrillo',
         'Craig Krull Gallery',
+        'Peter Fetterman Gallery - Daniel Robinson',
+        'Marshall Gallery (A6) - Through Another Lens',
+        'ROSEGALLERY (B5b) - Graciela Iturbide',
+        'Richard Heller Gallery (B5a): Joakim Ojanen',
+        'SPARC - Pressure Points',
         # Kept: other galleries, the open houses, the theatre, and unlabeled items.
         'LESLIE SACKS GALLERY (B6) - WAYNE THIEBAUD',
         'Bergamot Station Fall Open',
@@ -48,8 +56,27 @@ def test_skips_galleries_scraped_directly(mock_geocoding_service):
 
     events, logs = _run(titles)
 
-    assert [e.title for e in events] == titles[9:]
-    assert any('Skipped 9 items' in line for line in logs)
+    assert [e.title for e in events] == titles[14:]
+    assert any('Skipped 14 items' in line for line in logs)
+
+
+@pytest.mark.unit
+def test_unlabeled_post_is_tied_to_a_gallery_by_its_first_paragraph_or_domain(mock_geocoding_service):
+    # The live "Song Book" post has no gallery in its title: "Nüart Gallery
+    # presents ..." opens its first paragraph, and its contact email is on the
+    # gallery's domain.
+    title = 'Song Book, a solo exhibition of new paintings by Peter Stephens'
+    items = [
+        _item(1, title, first_p='Nüart Gallery presents <em>Song Book</em>, a solo exhibition.'),
+        _item(2, 'Quiet Light', body='<p>Contact <a href="mailto:info@peterfetterman.com">us</a></p>'),
+        # No signal at all: kept, even though the artist may show at a listed gallery.
+        _item(3, 'Song Book | Peter Stephens', first_p='New paintings.'),
+        _item(4, 'Unrelated', body='<p>Visit https://example.com/richardhellergallery</p>'),
+    ]
+
+    events, _ = _run(None, items)
+
+    assert [e.title for e in events] == ['Song Book | Peter Stephens', 'Unrelated']
 
 
 @pytest.mark.unit

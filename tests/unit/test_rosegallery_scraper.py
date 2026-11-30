@@ -81,6 +81,18 @@ def test_art_fair_show_is_skipped(mock_geocoding_service):
 
 
 @pytest.mark.unit
+def test_press_text_mentioning_a_fair_in_passing_does_not_drop_a_bergamot_show(mock_geocoding_service):
+    _, _, text = _month_first(5, 40)
+    pages = {CURRENT: _show_page(
+        'A Bergamot Show', text, f'{BASE}/exhibitions/107-bergamot/',
+        'Her work was shown at Art Basel and Frieze before this solo exhibition at the gallery.')}
+
+    events, _ = run(RoseGalleryScraper(), pages)
+
+    assert [e.title for e in events] == ['A Bergamot Show']
+
+
+@pytest.mark.unit
 def test_closed_show_is_dropped(mock_geocoding_service):
     _, _, text = _month_first(-90, -3)
     pages = {CURRENT: _show_page('Closed', text, f'{BASE}/exhibitions/90-closed/', 'Blurb.')}

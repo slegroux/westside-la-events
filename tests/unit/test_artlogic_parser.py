@@ -7,7 +7,7 @@ from datetime import date, datetime
 
 import pytest
 
-from src.scrapers.artlogic import parse_date_range, parse_reception
+from src.scrapers.artlogic import parse_date_range, parse_reception, parse_receptions
 
 
 @pytest.mark.unit
@@ -59,7 +59,21 @@ def test_parse_reception_year_comes_from_the_show_window():
     'A show about receptions.',
     'Opening Reception: December 5th, 2026',                 # date but no time: not guessed
     'Opening Reception: Saturday, August 7, 3 pm',           # date outside the show's window
+    'Opening Reception: November 20, 2026, 3 pm',            # more than 14 days before the start
+    'Opening Reception: Saturday, June 5, 2027, 3 pm',       # after the show closes
     'Opening Reception: Saturday, Dec 5. Gallery hours 10 am - 5 pm daily',  # hours are not the reception time
 ])
 def test_parse_reception_none_when_not_stated(text):
     assert parse_reception(text, *SHOW) is None
+
+
+@pytest.mark.unit
+def test_parse_receptions_kind_and_window_edges():
+    text = ('Opening reception: Dec 5, 3 pm. Closing reception: May 15, 2027, 2 - 4 pm. '
+            'Reception on Nov 21, 6 pm.')
+    assert parse_receptions(text, *SHOW) == [
+        (datetime(2026, 12, 5, 15, 0), 'Opening'),
+        (datetime(2027, 5, 15, 14, 0), 'Closing'),
+        (datetime(2026, 11, 21, 18, 0), ''),   # exactly 14 days before the start
+    ]
+    assert parse_receptions('Reception: Nov 20, 6 pm', *SHOW) == []   # 15 days before

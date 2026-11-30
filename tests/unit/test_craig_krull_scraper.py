@@ -112,7 +112,7 @@ def test_shows_from_all_three_listings(mock_geocoding_service):
     assert show.image_url == 'https://img.example/isaac-loria-ojala.jpg'
     assert show.venue_name == 'Craig Krull Gallery (Bergamot Station B3)'
     assert show.region == 'westside' and show.category == 'Art'
-    assert show.price is None and not show.is_free and show.price_note == ''
+    assert show.price is None and show.is_free and show.price_note == 'Free admission'
     # Shows with no page of their own get a fragment URL from the page they are on.
     assert nxt.url == f'{NEXT}#en-mi-vida-la-chicano-artists'
     assert fut.url == f'{FUTURE}#kelly-berg'
@@ -180,6 +180,23 @@ def test_past_reception_and_timeless_reception_stay_out(mock_geocoding_service):
     }
     events, _ = _run(pages)
     assert [e.title for e in events] == ['Solo: Show']  # stored as a date range only
+
+
+@pytest.mark.unit
+def test_gathering_outside_the_show_window_is_skipped(mock_geocoding_service):
+    # A stale year-less "Opening Reception" from an earlier show would roll to
+    # next year, long after this show closed; a talk after closing is no better.
+    start, end = _day(10), _day(70)
+    stale = _day(-120)
+    pages = {
+        CURRENT: _listing(_listing_item(['Solo', 'Show'], _span(start, end), 'solo')),
+        f'{BASE}/solo': _detail(_span(start, end), [
+            ('Opening Reception', f'{_d(stale)}, 4 – 6 PM'),
+            ('Artist Talk', f'{_d(_day(90))}, 3 PM'),
+            ('Closing Reception', f'{_d(_day(60))}, 3 PM')]),
+    }
+    events, _ = _run(pages)
+    assert {e.title for e in events} == {'Solo: Show', 'Closing Reception: Solo: Show'}
 
 
 @pytest.mark.unit

@@ -167,6 +167,8 @@ class BergamotSquarespaceGallery(BaseScraper):
             url=url,
             image_url=image_url,
             category='Art',
+            is_free=True,
+            price_note='Free admission',
         )
 
 
@@ -336,7 +338,7 @@ class CraigKrullGalleryScraper(BergamotSquarespaceGallery):
         that share them (a gallery opens several shows at one reception)."""
         text = re.sub(r'\s+', ' ', ' | '.join(
             b.get_text(' | ', strip=True) for b in detail.select('.sqs-html-content')))
-        start = show['span'][0]
+        start, end = show['span']
         for m in _LABELLED_RE.finditer(text):
             month = _month_number(m.group('month'))
             span = parse_time_span(m.group('time'))
@@ -352,6 +354,10 @@ class CraigKrullGalleryScraper(BergamotSquarespaceGallery):
                     if day < start - timedelta(days=7):
                         day = date(start.year + 1, month, int(m.group('day')))
             except ValueError:
+                continue
+            if not start - timedelta(days=7) <= day <= end:
+                self.log(f"  - {m.group('label')} on {day} is outside the show's "
+                         f"{start} to {end} window, skipping: {show['title']}")
                 continue
             begins = datetime.combine(day, span[0])
             ends = datetime.combine(day, span[1]) if span[1] else None
