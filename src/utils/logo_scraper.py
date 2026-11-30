@@ -107,6 +107,9 @@ class LogoScraper:
         "McCabe's Guitar Shop": 'https://www.mccabes.com',
         'Bergamot Station Arts Center': 'https://www.bergamotstation.com',
         'William Turner Gallery': 'https://www.williamturnergallery.com',
+        # Richard Heller Gallery and Craig Krull Gallery are deliberately absent:
+        # a page scrape would pick Krull's storefront photo (og:image), so both
+        # are pinned to their curated logos in FALLBACK_LOGOS instead.
         'Aviator Nation Dreamland': 'https://www.aviatornation.com',
         'UCLA Fowler Museum': 'https://www.fowler.ucla.edu',
         'Getty Center': 'https://www.getty.edu',
@@ -202,6 +205,8 @@ class LogoScraper:
         'Monday Evening Concerts': 'https://images.squarespace-cdn.com/content/v1/687ddc46f867b30c9dae6233/1088d7ad-e940-4206-8d9c-82494921ab9d/favicon.ico?format=original',
         'Bergamot Station Arts Center': 'https://bergamotstation.com/wp-content/uploads/2021/01/bergamot-logo.png',
         'William Turner Gallery': 'https://www.williamturnergallery.com/wp-content/uploads/wtg-logo.png',
+        'Richard Heller Gallery': 'https://static1.squarespace.com/static/61cdfda3bc8657245c059739/t/61ce0018b40bf008e4ffb8c5/1640890394646/square_logo_400px.png',
+        'Craig Krull Gallery': 'https://images.squarespace-cdn.com/content/v1/62b37e8d279a8342e0bc8286/1d538cfb-eb17-4d1d-8222-632d40fbc38d/craigkrullgallery.jpg?format=300w',
         'Aviator Nation Dreamland': 'https://cdn.shopify.com/s/files/1/1149/5724/files/AVN_VIP_V5.png',
         'UCLA Fowler Museum': 'https://www.fowler.ucla.edu/wp-content/themes/fowler-museum/dist/images/fowler-logo.svg',
         'Getty Center': 'https://www.getty.edu/museum/images/content/gettyweblogo.gif',

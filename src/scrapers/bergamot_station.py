@@ -7,6 +7,7 @@ from datetime import datetime
 from typing import List
 from dateutil import parser as date_parser
 import re
+import unicodedata
 
 from .base import BaseScraper
 from src.data.models import Event
@@ -14,6 +15,28 @@ from src.data.models import Event
 
 class BergamotStationScraper(BaseScraper):
     """Scraper for Bergamot Station Arts Center events."""
+
+    # Galleries now scraped directly from their own sites (nuart, craig_krull).
+    # Their posts on the shared listing are skipped when the title or venue
+    # starts with one of these names (lowercase, accents stripped). "galery" is
+    # a typo the listing has used for Craig Krull. Unlabeled posts are kept.
+    DIRECTLY_SCRAPED_GALLERIES = (
+        'nuart gallery',
+        'craig krull gallery',
+        'craig krull galery',
+    )
+
+    @staticmethod
+    def _normalize_name(text: str) -> str:
+        plain = unicodedata.normalize('NFKD', text or '')
+        plain = ''.join(c for c in plain if not unicodedata.combining(c))
+        return re.sub(r'\s+', ' ', plain).strip().lower()
+
+    @classmethod
+    def is_directly_scraped(cls, title: str, venue_name: str = '') -> bool:
+        """True when a listing item belongs to a gallery with its own scraper."""
+        return any(cls._normalize_name(text).startswith(cls.DIRECTLY_SCRAPED_GALLERIES)
+                   for text in (title, venue_name))
 
     def __init__(self):
         super().__init__('Bergamot Station Arts Center')
@@ -49,6 +72,7 @@ class BergamotStationScraper(BaseScraper):
 
             # Track unique URLs to avoid duplicates
             seen_urls = set()
+            skipped = 0
             for item in event_items:
                 try:
                     # If item is a link, get its parent container
@@ -57,6 +81,9 @@ class BergamotStationScraper(BaseScraper):
                         container = item
 
                     event = self._parse_event(container)
+                    if event and self.is_directly_scraped(event.title, event.venue_name):
+                        skipped += 1
+                        continue
                     if event and event.url not in seen_urls:
                         seen_urls.add(event.url)
                         events.append(event)
@@ -64,6 +91,7 @@ class BergamotStationScraper(BaseScraper):
                     self.log(f"Error parsing exhibition: {e}")
                     continue
 
+            self.log(f"Skipped {skipped} items from galleries scraped directly")
             self.log(f"Successfully scraped {len(events)} exhibitions")
 
         except Exception as e:

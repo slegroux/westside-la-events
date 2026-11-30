@@ -630,6 +630,20 @@ EVENT_SOURCES = {
         'uses_api': False,
         'note': 'Contemporary art gallery at Bergamot Station featuring exhibitions and art events. Audited 2026-06-04: /events is a past-exhibition archive; returns 0 when no upcoming opening/talk is listed — working, not broken.'
     },
+    'richard_heller': {
+        'name': 'Richard Heller Gallery',
+        'url': 'https://www.richardhellergallery.com/exhibitions',
+        'enabled': True,
+        'uses_api': False,
+        'note': 'Bergamot Station (B5a) contemporary gallery; exhibitions parsed from the Squarespace /exhibitions page (current + upcoming, stored as date ranges)'
+    },
+    'craig_krull': {
+        'name': 'Craig Krull Gallery',
+        'url': 'https://www.craigkrullgallery.com/current-exhibitions',
+        'enabled': True,
+        'uses_api': False,
+        'note': 'Bergamot Station (B3) gallery; current/next/future Squarespace listings plus show pages (capped detail fetches) for opening receptions and artist talks that state a date and time'
+    },
     'sounds_like_la': {
         'name': 'Sounds Like LA',
         'url': 'https://soundslikela.org/calendar/',
