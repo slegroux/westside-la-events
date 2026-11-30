@@ -67,6 +67,7 @@ from .santamonica_events import SantaMonicaEventsScraper
 from .skirball import SkirballScraper
 from .sm_farmers_market import SantaMonicaFarmersMarketScraper
 from .sounds_like_la import SoundsLikeLAScraper
+from .the_crow import TheCrowScraper
 from .the_wallis import TheWallisScraper
 from .timeout import TimeoutScraper
 from .tockify import PhilosophicalResearchSocietyScraper, WorldStageScraper
@@ -189,6 +190,7 @@ SCRAPER_MAP: Dict[str, Type] = {
     'sm_farmers_market': SantaMonicaFarmersMarketScraper,
     'william_turner': WilliamTurnerScraper,
     'sounds_like_la': SoundsLikeLAScraper,
+    'the_crow': TheCrowScraper,
     'brightside': BrightsideScraper,
     'old_town_music_hall': OldTownMusicHallScraper,
     'tripp': TrippScraper,
