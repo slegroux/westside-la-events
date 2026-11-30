@@ -26,8 +26,8 @@ class TheCrowScraper(BaseScraper):
 
     VENUE_NAME = 'The Crow (Bergamot Station F4)'
     VENUE_ADDRESS = '2525 Michigan Ave, Unit F4, Santa Monica, CA 90404'
-    VENUE_LAT = 34.0287
-    VENUE_LNG = -118.4781
+    VENUE_LAT = 34.0283044
+    VENUE_LNG = -118.4676682
 
     RENDER_TIMEOUT_MS = 30000
 
