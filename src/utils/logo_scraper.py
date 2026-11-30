@@ -177,6 +177,7 @@ class LogoScraper:
         'MUD\\WTR :gather': 'https://images.squarespace-cdn.com/content/v1/655100b54c023d4139e41375/7f13fce4-ed7a-4844-a017-d5a1153bd5dc/gather-logo.png',
         'Brightside California Kitchen': 'https://static.spotapps.co/website_images/ab_websites/19630_website_v1/logo.png',
         'Sounds Like LA': 'https://soundslikela.org/wp-content/uploads/2024/06/logo-SLL-RGB.svg',
+        'The Crow': 'https://images.squarespace-cdn.com/content/v1/623892e6ffda2e62858c7af3/97215e33-283b-4f82-b0f3-80e0e3cc5435/black.png?format=300w',
         'Beyond Baroque': 'https://www.beyondbaroque.org/images/Logo%20for%20new%20website%20copy.jpg',
         'Tripp': 'https://static.wixstatic.com/media/b1ebb4_8d9e8e4c1caa4e4c9f8d8e4c1caa4e4c~mv2.png',
         'The Victorian': 'https://static.wixstatic.com/media/60d1c0_981c8cc2eca6480eb4ce978bc9c58db6~mv2.png/v1/fill/w_314,h_184,al_c,q_85,usm_0.66_1.00_0.01,enc_avif,quality_auto/vic-logo_bw-SM-1.png',

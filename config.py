@@ -686,6 +686,13 @@ EVENT_SOURCES = {
         'uses_api': False,
         'note': 'Free public music series in LA parks featuring local artists'
     },
+    'the_crow': {
+        'name': 'The Crow',
+        'url': 'https://www.crowcomedy.com/shows',
+        'enabled': True,
+        'uses_api': False,
+        'note': 'Comedy shows at The Crow (Bergamot Station F4). Squarespace page with an eventscalendar.co widget drawn client-side in a shadow root; rendered with Playwright and parsed from the venue\'s own page (widget API not called directly). Lists the next ~30 shows; multi-week class series are listed at their first session.'
+    },
     'old_town_music_hall': {
         'name': 'Old Town Music Hall',
         'url': 'https://prod5.agileticketing.net/websales/pages/list.aspx?epguid=046f24e9-20f3-4095-9ab6-2596f53377e0&',
