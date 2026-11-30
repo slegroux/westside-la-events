@@ -19,6 +19,7 @@ from .artlogic import (
 )
 from .aviator_dreamland import AviatorDreamlandScraper
 from .aviator_nation import AviatorNationScraper
+from .bergamot_squarespace import CraigKrullGalleryScraper, RichardHellerGalleryScraper
 from .bergamot_station import BergamotStationScraper
 from .beyond_baroque import BeyondBaroqueScraper
 from .boulevard_music import BoulevardMusicScraper
@@ -200,6 +201,8 @@ SCRAPER_MAP: Dict[str, Type] = {
     'fowler_museum': FowlerMuseumScraper,
     'sm_farmers_market': SantaMonicaFarmersMarketScraper,
     'william_turner': WilliamTurnerScraper,
+    'richard_heller': RichardHellerGalleryScraper,
+    'craig_krull': CraigKrullGalleryScraper,
     'sounds_like_la': SoundsLikeLAScraper,
     'brightside': BrightsideScraper,
     'old_town_music_hall': OldTownMusicHallScraper,
