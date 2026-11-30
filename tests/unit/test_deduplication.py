@@ -161,6 +161,50 @@ class TestEventsAreDuplicates:
         assert is_dup is True
         assert scores['match_method'] == 'geo_date'
 
+    def test_shared_boilerplate_prefix_does_not_geo_merge(self):
+        """Two galleries' receptions at one complex, same hour, are different events.
+
+        Bergamot Station galleries share coordinates; "Opening Reception: X" vs
+        "Opening Reception: Y" scored 0.56 on the whole title and merged.
+        """
+        a = Event(
+            title="Opening Reception: Daniel Robinson: 46 to Harmony",
+            venue_name="Peter Fetterman Gallery (Bergamot Station A1)",
+            event_date=datetime(2026, 12, 5, 15, 0),
+            source="Peter Fetterman Gallery",
+            latitude=34.0283044, longitude=-118.4676682,
+        )
+        b = Event(
+            title="Opening Reception: Peter Stephens",
+            venue_name="N\u00fcart Gallery (Bergamot Station B4)",
+            event_date=datetime(2026, 12, 5, 15, 0),
+            source="Nuart Gallery",
+            latitude=34.0283044, longitude=-118.4676682,
+        )
+        is_dup, scores = events_are_duplicates(a, b)
+        assert is_dup is False
+        assert scores['distinct_title_similarity'] < 0.45
+
+    def test_shared_prefix_with_matching_rest_still_geo_merges(self):
+        """A shared prefix doesn't block a real cross-source duplicate."""
+        a = Event(
+            title="Opening Reception: Peter Stephens Song Book",
+            venue_name="Nuart Gallery",
+            event_date=datetime(2026, 12, 5, 15, 0),
+            source="Nuart Gallery",
+            latitude=34.0283044, longitude=-118.4676682,
+        )
+        b = Event(
+            title="Opening Reception: Song Book by Peter Stephens",
+            venue_name="Bergamot Station Arts Center",
+            event_date=datetime(2026, 12, 5, 15, 30),
+            source="Bergamot Station Arts Center",
+            latitude=34.0283, longitude=-118.46767,
+        )
+        is_dup, scores = events_are_duplicates(a, b)
+        assert is_dup is True
+        assert scores['match_method'] == 'geo_date'
+
     def test_similar_title_with_quotes(self):
         """Should detect duplicates despite quote differences."""
         event1 = Event(

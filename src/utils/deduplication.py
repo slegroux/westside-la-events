@@ -32,6 +32,26 @@ def _geo_distance_km(lat1: float, lon1: float, lat2: float, lon2: float) -> floa
     return R * 2 * math.atan2(math.sqrt(a), math.sqrt(1 - a))
 
 
+def _distinct_title_similarity(title1: str, title2: str) -> float:
+    """Similarity of two normalized titles once a shared leading run of words is
+    removed, when both titles still have words left after it.
+
+    Boilerplate prefixes inflate SequenceMatcher: "opening reception peter
+    stephens" vs "opening reception daniel robinson 46 to harmony" scores 0.56,
+    above _DIFF_TITLE_FLOOR, although the two receptions are different events
+    (two galleries in one complex share coordinates and an hour). When one
+    title is a word-prefix of the other ("tauk" vs "tauk at the venice west")
+    nothing distinct is left on one side, so the plain similarity is used.
+    """
+    words1, words2 = title1.split(), title2.split()
+    shared = 0
+    while shared < min(len(words1), len(words2)) and words1[shared] == words2[shared]:
+        shared += 1
+    if shared == 0 or shared == len(words1) or shared == len(words2):
+        return calculate_similarity(title1, title2)
+    return calculate_similarity(' '.join(words1[shared:]), ' '.join(words2[shared:]))
+
+
 def calculate_similarity(text1: str, text2: str) -> float:
     """
     Calculate similarity ratio between two strings.
@@ -308,14 +328,19 @@ def events_are_duplicates(
     # threshold rationale). The "EVENT at VENUE" case is handled by rule 3 above.
 
     # 4. Same venue + tight date window — different-title cross-source events
+    # Proximity rules compare only what distinguishes the titles, so a shared
+    # boilerplate prefix ("Opening Reception: ...") can't carry them over the floor.
+    distinct_similarity = _distinct_title_similarity(title1, title2)
+    scores['distinct_title_similarity'] = distinct_similarity
+
     if (date_diff <= same_venue_date_hours
             and scores['venue_similarity'] >= 0.85
-            and scores['title_similarity'] >= _DIFF_TITLE_FLOOR):
+            and distinct_similarity >= _DIFF_TITLE_FLOOR):
         scores['match_method'] = 'venue_date'
         return True, scores
 
     # 5. Same GPS location + tight date window — venue names differ, location matches
-    if date_diff <= same_venue_date_hours and scores['title_similarity'] >= _DIFF_TITLE_FLOOR:
+    if date_diff <= same_venue_date_hours and distinct_similarity >= _DIFF_TITLE_FLOOR:
         lat1, lon1 = getattr(event1, 'latitude', None), getattr(event1, 'longitude', None)
         lat2, lon2 = getattr(event2, 'latitude', None), getattr(event2, 'longitude', None)
         if lat1 and lon1 and lat2 and lon2:
