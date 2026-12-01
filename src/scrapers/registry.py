@@ -22,11 +22,13 @@ from .aviator_nation import AviatorNationScraper
 from .bergamot_squarespace import CraigKrullGalleryScraper, RichardHellerGalleryScraper
 from .bergamot_station import BergamotStationScraper
 from .beyond_baroque import BeyondBaroqueScraper
+from .blue_note_la import BlueNoteLAScraper
 from .boulevard_music import BoulevardMusicScraper
 from .broad_stage import BroadStageScraper
 from .brightside import BrightsideScraper
 from .cap_ucla import CAPUCLAScraper
 from .casual_creative import CasualCreativeScraper
+from .catalina_jazz_club import CatalinaJazzClubScraper
 from .corner_door import CornerDoorScraper
 from .culver_city import CulverCityScraper
 from .culver_steps import CulverStepsScraper
@@ -71,6 +73,7 @@ from .resident_advisor import ResidentAdvisorScraper
 from .io_music_academy import IOMusicAcademyScraper
 from .santa_monica import SantaMonicaScraper
 from .santamonica_events import SantaMonicaEventsScraper
+from .session_room import SessionRoomScraper
 from .skirball import SkirballScraper
 from .sparc import SparcScraper
 from .sm_farmers_market import SantaMonicaFarmersMarketScraper
@@ -150,6 +153,9 @@ SCRAPER_MAP: Dict[str, Type] = {
     'westside_comedy': WestsideComedyScraper,
     'townhouse_venice': TownhouseVeniceScraper,
     'zebulon': ZebulonScraper,
+    'blue_note_la': BlueNoteLAScraper,
+    'catalina_jazz_club': CatalinaJazzClubScraper,
+    'session_room': SessionRoomScraper,
     'harvelles': HarvellesScraper,
     'vatmh': VATMHScraper,
     'aviator_nation': AviatorNationScraper,

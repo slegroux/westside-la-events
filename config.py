@@ -287,6 +287,30 @@ EVENT_SOURCES = {
         'region': 'beyond',
         'note': 'Frogtown adventurous-music club (2478 Fletcher Dr). Events are read from the JSON-LD on the public DICE venue page (dice.fm/venue/zebulon-y8bv). Outside the Westside box, shown in the beyond tab'
     },
+    'blue_note_la': {
+        'name': 'Blue Note Los Angeles',
+        'url': 'https://www.bluenotejazz.com/la/shows/',
+        'enabled': True,
+        'uses_api': False,
+        'region': 'beyond',
+        'note': 'Hollywood jazz club (6372 W Sunset Blvd). Scrapes the server-rendered month grid for the current and next month; one event per show at its first set, both sets in the description. Beyond tab'
+    },
+    'catalina_jazz_club': {
+        'name': 'Catalina Jazz Club',
+        'url': 'https://catalinajazzclub.com/',
+        'enabled': True,
+        'uses_api': False,
+        'region': 'beyond',
+        'note': 'Hollywood jazz club (6725 W Sunset Blvd). Reads only the home page TicketWeb list (other paths 403); year inferred from the weekday. Beyond tab'
+    },
+    'session_room': {
+        'name': 'The Session Room',
+        'url': 'https://sessionroom.co/',
+        'enabled': True,
+        'uses_api': False,
+        'region': 'beyond',
+        'note': 'Gardena jazz supper club. Reads the srEvents JSON on the home page (falls back to the year-less dates list); no street address is published, so events sit at Gardena city centre. Beyond tab'
+    },
     'harvelles': {
         'name': "Harvelle's",
         'url': 'https://santamonica.harvelles.com/',

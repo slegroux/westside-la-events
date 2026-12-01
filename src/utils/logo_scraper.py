@@ -141,6 +141,8 @@ class LogoScraper:
         "M.I.'s Westside Comedy Theater": 'https://westsidecomedy.com/wp-content/uploads/2025/03/WSC-logo.png',
         'Townhouse & Del Monte': 'https://dice-media.imgix.net/attachments/2024-12-09/334163d4-e394-4536-843f-9c099fbc958a.jpg?rect=0%2C0%2C1470%2C1470&w=256',
         'Zebulon': 'https://dice-media.imgix.net/attachments/2021-03-18/9a27338f-1fc4-41be-8bfb-64ad9ab04f53.jpg?rect=0%2C8%2C386%2C386&w=256',
+        'Blue Note Los Angeles': 'https://www.bluenotejazz.com/la/wp-content/uploads/sites/16/2024/10/cropped-fav-192x192.png',
+        'The Session Room': 'https://sessionroom.co/static/images/web/logo_nav.png?v=3',
         "Harvelle's": 'https://files.seatengine.com/styles/logos/435/original/logo.png?1631247224',
         'Villa Aurora & Thomas Mann House': 'https://www.vatmh.org/files/theme/img/vatmh-mob.svg',
         'Resident Advisor': 'https://ra.co/images/logos/ra-logo.svg',
