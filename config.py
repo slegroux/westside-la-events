@@ -334,6 +334,34 @@ EVENT_SOURCES = {
         'uses_api': False,
         'note': "Harvelle's Santa Monica blues, jazz and funk club (1432 4th St). SeatEngine JSON-LD on santamonica.harvelles.com (falls back to harvelles.com); Long Beach events are dropped"
     },
+    'jazz_bakery': {
+        'name': 'Jazz Bakery',
+        'url': 'https://www.jazzbakery.org/shows/',
+        'enabled': True,
+        'uses_api': False,
+        'note': "Jazz Bakery concerts at The Village Studios (1616 Butler Ave, West LA). Plain HTML /shows/ page for the date and title; each show's page adds the time and ticket price (the WP REST API is blocked by ModSecurity, so it is not used)"
+    },
+    'sofitel_riviera31': {
+        'name': 'Sofitel Riviera 31',
+        'url': 'https://www.sofitel-los-angeles.com/dining-lounge/happenings/',
+        'enabled': True,
+        'uses_api': False,
+        'note': "Monday Jazz Night at Riviera 31, Sofitel Los Angeles (8555 Beverly Blvd). Recurring: the next 8 Mondays are generated only while the page still says 'Every Monday ... Show start at 8:30pm'; free while 'No Cover' is stated"
+    },
+    'georgian_room': {
+        'name': 'Georgian Room',
+        'url': 'https://www.thegeorgian.com/dining/the-georgian-room/',
+        'enabled': True,
+        'uses_api': False,
+        'note': "Live-music residencies in The Georgian Room (The Georgian Hotel, 1415 Ocean Ave, Santa Monica). Series cards from the room's Happenings slider; each series' /events/<slug>/ page gives every date and its hours (capped detail fetches). Non-music hotel happenings are dropped"
+    },
+    'culver_hotel_jazz': {
+        'name': 'Culver Hotel Jazz',
+        'url': 'https://www.culverhotel.com/culver-city-california-events',
+        'enabled': True,
+        'uses_api': False,
+        'note': "Grand Lobby jazz at The Culver Hotel (9400 Culver Blvd). Recurring: the standing hours in the page's 'Jazz Nights' block (e.g. Tue-Thu 7-10pm) are expanded over the next 8 weeks. The artist lineup is a PDF and is not read"
+    },
     'vatmh': {
         'name': 'Villa Aurora & Thomas Mann House',
         'url': 'https://www.vatmh.org/en/program/current.html',

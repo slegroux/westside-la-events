@@ -146,6 +146,13 @@ class LogoScraper:
         'Blue Note Los Angeles': 'https://www.bluenotejazz.com/la/wp-content/uploads/sites/16/2024/10/cropped-fav-192x192.png',
         'The Session Room': 'https://sessionroom.co/static/images/web/logo_nav.png?v=3',
         "Harvelle's": 'https://files.seatengine.com/styles/logos/435/original/logo.png?1631247224',
+        'Jazz Bakery': 'https://www.jazzbakery.org/cms/wp-content/uploads/2025/08/cropped-favicon-192x192.jpg',
+        'Sofitel Riviera 31': 'https://www.sofitel-los-angeles.com/wp-content/themes/sofitel-template/images/favicon/apple-touch-icon-180x180.png',
+        'Georgian Room': 'https://thegeorgian-cdn.zambezimarketing.io/assets/files/1/favicon-96x96.png',
+        # The hotel's own wordmark is white on transparent (invisible on cards),
+        # so static/logos/culver_hotel_jazz.svg is that same SVG recoloured dark
+        # and committed; download_logo uses the committed file before this URL.
+        'Culver Hotel Jazz': 'https://www.culverhotel.com/assets/svg/culver-hotel-logo.svg',
         'Villa Aurora & Thomas Mann House': 'https://www.vatmh.org/files/theme/img/vatmh-mob.svg',
         'Resident Advisor': 'https://ra.co/images/logos/ra-logo.svg',
         'The Venice West': 'https://cdn.prod.website-files.com/67520e05423749e937df7101/6758e7e1b4d718be007546e4_Venice-wht-500.png',
