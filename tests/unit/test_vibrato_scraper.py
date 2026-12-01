@@ -12,6 +12,7 @@ from zoneinfo import ZoneInfo
 import pytest
 
 from src.scrapers.vibrato import VibratoScraper
+from src.scrapers.weekly import la_now
 
 LA = ZoneInfo('America/Los_Angeles')
 
@@ -21,7 +22,7 @@ def _ms(dt):
 
 
 def _day(days, hour=16, minute=30):
-    return (datetime.now() + timedelta(days=days)).replace(
+    return (la_now() + timedelta(days=days)).replace(
         hour=hour, minute=minute, second=0, microsecond=0)
 
 
@@ -71,11 +72,61 @@ def test_parses_item_and_uses_show_time(mock_geocoding_service):
 
 
 @pytest.mark.unit
-def test_start_time_kept_when_excerpt_has_no_show_time(mock_geocoding_service):
+def test_start_time_kept_when_excerpt_has_no_time(mock_geocoding_service):
     start = _day(5, hour=17, minute=0)
+    events, _ = _run([_item('Bee Gees Gold', start, 'bee', excerpt='<p>Hits.</p>')])
+    assert events[0].event_date == start
+
+
+@pytest.mark.unit
+def test_unlabelled_times_line_moves_the_start_to_the_first_show(mock_geocoding_service):
+    """Regression: '6:30pm & 9pm' kept the 4:30pm Squarespace placeholder."""
+    start = _day(5)
     events, _ = _run([_item('Bee Gees Gold', start, 'bee',
                             excerpt='<p>Hits.</p><p>6:30pm &amp; 9pm</p>')])
+    assert events[0].event_date == start.replace(hour=18, minute=30)
+
+
+@pytest.mark.unit
+def test_doors_time_never_moves_the_start_earlier(mock_geocoding_service):
+    """Regression: 'Doors: 5pm' moved a 5:30pm start to 5pm."""
+    start = _day(5, hour=17, minute=30)
+    events, _ = _run([_item('The Summit', start, 'summit', excerpt='<p>Doors: 5pm</p>')])
     assert events[0].event_date == start
+
+
+@pytest.mark.unit
+def test_show_time_wins_over_doors(mock_geocoding_service):
+    start = _day(5, hour=17, minute=0)
+    events, _ = _run([_item('Quartet', start, 'q',
+                            excerpt='<p>Doors: 6pm</p><p>Shows: 8pm &amp; 10pm</p>')])
+    assert events[0].event_date == start.replace(hour=20, minute=0)
+
+
+@pytest.mark.unit
+def test_doors_time_can_move_a_placeholder_start_later(mock_geocoding_service):
+    start = _day(5, hour=16, minute=30)
+    events, _ = _run([_item('Quartet', start, 'q', excerpt='<p>Doors: 6pm</p>')])
+    assert events[0].event_date == start.replace(hour=18, minute=0)
+
+
+@pytest.mark.unit
+def test_times_are_whole_minutes(mock_geocoding_service):
+    """Regression: epoch-millisecond noise stored as 16:30:00.159."""
+    start = _day(5)
+    item = _item('Noisy', start, 'noisy', excerpt='')
+    item['startDate'] += 159
+    item['endDate'] += 421
+    events, _ = _run([item])
+    e = events[0]
+    assert (e.event_date.second, e.event_date.microsecond) == (0, 0)
+    assert (e.end_date.second, e.end_date.microsecond) == (0, 0)
+
+
+@pytest.mark.unit
+def test_a_malformed_item_drops_only_itself(mock_geocoding_service):
+    events, _ = _run(['not a dict', {'title': 'No dates'}, _item('Good', _day(4), 'good')])
+    assert [e.title for e in events] == ['Good']
 
 
 @pytest.mark.unit
@@ -93,8 +144,8 @@ def test_drops_past_and_undated_items(mock_geocoding_service):
     past = _item('Old Show', _day(-3), 'old')
     undated = _item('No Date', _day(3), 'nodate')
     del undated['startDate']
-    tonight = _item('Tonight', datetime.now() - timedelta(hours=1), 'tonight',
-                    end=datetime.now() + timedelta(hours=3), excerpt='')
+    tonight = _item('Tonight', la_now() - timedelta(hours=1), 'tonight',
+                    end=la_now() + timedelta(hours=3), excerpt='')
     events, _ = _run([past, undated, tonight, _item('Future', _day(9), 'fut')])
     assert [e.title for e in events] == ['Tonight', 'Future']
 

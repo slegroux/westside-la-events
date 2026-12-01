@@ -4,8 +4,10 @@ Source: https://www.vibratogrilljazz.com/music
 
 The music page is a Squarespace events collection; events are read from its
 ``?format=json`` feed (see SquarespaceEventsScraper). The Squarespace start is
-usually the doors time, so the first "Show(s):" / "Doors:" time stated in each
-item's excerpt is used as the start time when there is one.
+usually the doors time, so the first "Show(s):" time stated in each item's
+excerpt is used as the start time when there is one. Failing that, a line of
+bare times ("6:30pm & 9pm") or a "Doors:" time may move the start later, never
+earlier.
 
 2930 Beverly Glen Circle sits just north of the Westside coverage box, so
 REGION opts it into the separate tab; events are checked against LA County.
@@ -30,4 +32,5 @@ class VibratoScraper(SquarespaceEventsScraper):
 
     # "Closed - Private Event", "Closed" (holidays).
     SKIP_TITLE_RE = re.compile(r'^\s*closed\b', re.I)
-    SHOW_TIME_RE = re.compile(r'\b(?:Shows?|Doors):\s*(\d{1,2}(?::\d{2})?\s*[ap]m)', re.I)
+    SHOW_TIME_RE = re.compile(r'\bShows?:\s*(\d{1,2}(?::\d{2})?\s*[ap]m)', re.I)
+    DOORS_TIME_RE = re.compile(r'\bDoors:\s*(\d{1,2}(?::\d{2})?\s*[ap]m)', re.I)

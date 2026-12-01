@@ -15,7 +15,7 @@ WEEKDAYS = {
 
 LA_TZ = ZoneInfo('America/Los_Angeles')
 
-_CLOCK_RE = re.compile(r'(\d{1,2})(?::(\d{2}))?\s*([ap])\.?m', re.I)
+_CLOCK_RE = re.compile(r'\b(\d{1,2})(?::(\d{2}))?\s*([ap])\.?m\b', re.I)
 
 
 def la_now() -> datetime:
@@ -25,13 +25,15 @@ def la_now() -> datetime:
 
 def parse_clock(text: str) -> Optional[tuple]:
     """First '8pm' / '8:30 pm' in text as (hour24, minute), or None."""
-    match = _CLOCK_RE.search(text or '')
-    if not match:
-        return None
-    hour = int(match.group(1)) % 12
-    if match.group(3).lower() == 'p':
-        hour += 12
-    return hour, int(match.group(2) or 0)
+    for match in _CLOCK_RE.finditer(text or ''):
+        hour12, minute = int(match.group(1)), int(match.group(2) or 0)
+        if not 1 <= hour12 <= 12 or minute > 59:
+            continue
+        hour = hour12 % 12
+        if match.group(3).lower() == 'p':
+            hour += 12
+        return hour, minute
+    return None
 
 
 def weekly_occurrences(weekdays: Iterable[int], clock: tuple, weeks: int = 8,
