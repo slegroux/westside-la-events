@@ -22,6 +22,7 @@ from .aviator_nation import AviatorNationScraper
 from .bergamot_squarespace import CraigKrullGalleryScraper, RichardHellerGalleryScraper
 from .bergamot_station import BergamotStationScraper
 from .beyond_baroque import BeyondBaroqueScraper
+from .birds_of_a_feather import BirdsOfAFeatherScraper
 from .boulevard_music import BoulevardMusicScraper
 from .broad_stage import BroadStageScraper
 from .brightside import BrightsideScraper
@@ -192,6 +193,7 @@ SCRAPER_MAP: Dict[str, Type] = {
     'mccabes': McCabesScraper,
     'prs_la': PhilosophicalResearchSocietyScraper,
     'world_stage': WorldStageScraper,
+    'birds_of_a_feather': BirdsOfAFeatherScraper,
     'monday_evening_concerts': MondayEveningConcertsScraper,
     'bergamot_station': BergamotStationScraper,
     'sparc': SparcScraper,

@@ -594,6 +594,14 @@ EVENT_SOURCES = {
         'region': 'beyond',
         'note': "Leimert Park jazz venue: concerts, jam sessions and workshops; Tockify JSON API, 60-day window, children's workshops skipped"
     },
+    'birds_of_a_feather': {
+        'name': 'Birds of a Feather Jazz Lounge',
+        'url': 'https://www.birdsofafeatherjazzlounge.com/home',
+        'enabled': True,
+        'uses_api': False,
+        'region': 'beyond',
+        'note': 'Downtown LA jazz lounge behind Au Lac; Wix Events list embedded in the home page, venue pinned (Wix pin is wrong)'
+    },
     'monday_evening_concerts': {
         'name': 'Monday Evening Concerts',
         'url': 'https://www.mondayeveningconcerts.org',
