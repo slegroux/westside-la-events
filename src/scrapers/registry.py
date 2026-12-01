@@ -29,12 +29,14 @@ from .cap_ucla import CAPUCLAScraper
 from .casual_creative import CasualCreativeScraper
 from .corner_door import CornerDoorScraper
 from .culver_city import CulverCityScraper
+from .culver_hotel_jazz import CulverHotelJazzScraper
 from .culver_steps import CulverStepsScraper
 from .discover_la import DiscoverLAScraper
 from .eventbrite import EventbriteScraper
 from .filmbot import BrainDeadStudiosScraper, VidiotsScraper
 from .fowler_museum import FowlerMuseumScraper
 from .geffen_playhouse import GeffenPlayhouseScraper
+from .georgian_room import GeorgianRoomScraper
 from .grateful_giraffes import GratefulGiraffesScraper
 from .getty_center import GettyCenterScraper
 from .getty_villa import GettyVillaScraper
@@ -44,6 +46,7 @@ from .harvelles import HarvellesScraper
 from .iic_la import IICLAScraper
 from .itk_la import ITKLAScraper
 from .jamesons_pub import JamesonsPubScraper
+from .jazz_bakery import JazzBakeryScraper
 from .kcrw import KCRWScraper
 from .kinn import KinnScraper
 from .lacma import LACMAScraper
@@ -74,6 +77,7 @@ from .santamonica_events import SantaMonicaEventsScraper
 from .skirball import SkirballScraper
 from .sparc import SparcScraper
 from .sm_farmers_market import SantaMonicaFarmersMarketScraper
+from .sofitel_riviera31 import SofitelRiviera31Scraper
 from .sounds_like_la import SoundsLikeLAScraper
 from .the_crow import TheCrowScraper
 from .the_wallis import TheWallisScraper
@@ -151,6 +155,10 @@ SCRAPER_MAP: Dict[str, Type] = {
     'townhouse_venice': TownhouseVeniceScraper,
     'zebulon': ZebulonScraper,
     'harvelles': HarvellesScraper,
+    'jazz_bakery': JazzBakeryScraper,
+    'sofitel_riviera31': SofitelRiviera31Scraper,
+    'georgian_room': GeorgianRoomScraper,
+    'culver_hotel_jazz': CulverHotelJazzScraper,
     'vatmh': VATMHScraper,
     'aviator_nation': AviatorNationScraper,
     'aviator_dreamland': AviatorDreamlandScraper,

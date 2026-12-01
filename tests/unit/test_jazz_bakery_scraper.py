@@ -1,0 +1,111 @@
+"""
+Unit tests for the Jazz Bakery scraper.
+
+Fully offline: fetch_page and prefetch_pages are replaced with hand-trimmed
+copies of the /shows/ listing and a show page. Dates are relative to today.
+"""
+from datetime import datetime, timedelta
+
+import pytest
+
+from src.scrapers.jazz_bakery import JazzBakeryScraper
+
+SHOWS_URL = 'https://www.jazzbakery.org/shows/'
+
+
+def _day(days):
+    return (datetime.now() + timedelta(days=days)).strftime('%B %-d, %Y')
+
+
+def _show(title, days, slug, venue='The Village Studios [Auditorium]'):
+    return f'''
+<div class="show">
+  <div class="show-image"><img src="https://img.example/{slug}.jpg" class="show-grid-large" /></div>
+  <div class="show-info">
+    <div class="show-date-info"><span class="show-dow">Saturday</span>
+      <span class="show-date">{_day(days)}</span></div>
+    <div class="show-title-info"><p class="show-title">{title}</p></div>
+    <div class="show-location-time"><span class="show-location">{venue}</span></div>
+  </div>
+  <div class="show-ctas">
+    <a href="https://events.humanitix.com/{slug}" class="button">Tickets</a>
+    <a href="https://www.jazzbakery.org/event/{slug}/" class="button">Info</a>
+  </div>
+</div>'''
+
+
+def _listing(*shows):
+    return f'<html><body><div class="show-wrapper">{"".join(shows)}</div></body></html>'
+
+
+def _detail(time='8:00 pm', price='$50 GA', street='1616 Butler Ave'):
+    return f'''<html><body>
+<span class="show-time d-block">{time}</span>
+<p class="wp-block-paragraph">A great trio.</p>
+<div class="show-fineprint"><p><strong>LOCATION</strong>
+<span class="d-block"><strong>The Village Studios [Auditorium]</strong></span>
+<span class="d-block">{street}</span><span class="d-block"></span>
+<span class="d-block">West Los Angeles, CA 90023</span></p>
+<p><strong>{price}</strong></p></div></body></html>'''
+
+
+def _run(listing, details=None):
+    details = details or {}
+    scraper = JazzBakeryScraper()
+    scraper.fetch_page = lambda url, retry=3: listing if url == SHOWS_URL else details.get(url)
+    scraper.prefetch_pages = lambda urls, max_concurrent=5: None
+    return scraper.scrape()
+
+
+@pytest.mark.unit
+def test_show_gets_time_price_and_village_location(mock_geocoding_service):
+    info = 'https://www.jazzbakery.org/event/trio/'
+    events = _run(_listing(_show('Kurt Trio', 20, 'trio')), {info: _detail()})
+
+    assert len(events) == 1
+    e = events[0]
+    assert e.title == 'Kurt Trio'
+    assert e.event_date.date() == (datetime.now() + timedelta(days=20)).date()
+    assert (e.event_date.hour, e.event_date.minute) == (20, 0)
+    assert e.price == 50.0 and not e.is_free and e.price_note == ''
+    assert e.category == 'Music'
+    assert e.url == info
+    assert e.venue_name == 'The Village Studios [Auditorium]'
+    # The site prints the wrong ZIP; the scraper's own address is used.
+    assert e.address == '1616 Butler Ave, Los Angeles, CA 90025'
+    assert abs(e.latitude - 34.0451869) < 1e-6
+    assert e.region == 'westside'
+    assert e.image_url == 'https://img.example/trio.jpg'
+
+
+@pytest.mark.unit
+def test_past_show_is_dropped(mock_geocoding_service):
+    events = _run(_listing(_show('Old Show', -3, 'old'), _show('New Show', 9, 'new')))
+
+    assert [e.title for e in events] == ['New Show']
+
+
+@pytest.mark.unit
+def test_show_page_failure_keeps_listing_date_without_time(mock_geocoding_service):
+    """The listing's date is real; with no show page the time stays unknown (midnight)."""
+    events = _run(_listing(_show('Trio', 12, 'trio')))
+
+    assert len(events) == 1
+    e = events[0]
+    assert (e.event_date.hour, e.event_date.minute) == (0, 0)
+    assert e.price is None and e.price_note == ''
+
+
+@pytest.mark.unit
+def test_undated_show_is_skipped(mock_geocoding_service):
+    broken = _show('No Date', 5, 'nodate').replace(_day(5), 'TBA')
+
+    events = _run(_listing(broken, _show('Dated', 6, 'dated')))
+
+    assert [e.title for e in events] == ['Dated']
+
+
+@pytest.mark.unit
+@pytest.mark.parametrize('page', ['<html><body><h1>Upcoming Performances</h1></body></html>', None])
+def test_empty_or_unfetchable_page_returns_nothing(mock_geocoding_service, page):
+    assert _run(page) == []
