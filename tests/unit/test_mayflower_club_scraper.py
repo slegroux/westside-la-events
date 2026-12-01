@@ -97,6 +97,7 @@ def test_keeps_only_jazz_family_events(mock_geocoding_service):
         _node('Dixieland Sunday', 6),
         _node('Trad Jazz Afternoon', 7),
         _node('Cool Cats', 8, description='An evening of swing and jazz standards.'),
+        _node('BBF Woody James Legacy Band', 8, description=''),
         _node('Private Event  |  Holiday Party', 9),
         _node('Celtic Arts Center', 10),
         _node('West Coast Swing (WCS) Class  |  TENTATIVE DATES', 11),
@@ -105,6 +106,7 @@ def test_keeps_only_jazz_family_events(mock_geocoding_service):
 
     assert [e.title for e in events] == [
         'Flight 584 Big Band', 'Dixieland Sunday', 'Trad Jazz Afternoon', 'Cool Cats',
+        'BBF Woody James Legacy Band',
     ]
 
 

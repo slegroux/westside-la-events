@@ -5,7 +5,7 @@ Source: https://mayflowerclub.com/
 The home page's events calendar publishes one schema.org Event JSON-LD block per
 occurrence, but the club hosts private parties, classes and meetings as well, so
 only jazz-family items are kept: an event stays when its title or description
-matches ``JAZZ_RE`` (big band, jazz, swing, dixieland) and no ``NOT_MUSIC_RE``
+matches ``JAZZ_RE`` (big band, BBF = Big Band Friday, jazz, swing, dixieland) and no ``NOT_MUSIC_RE``
 word (class, lesson, workshop, rehearsal) says it is instruction. The kept and
 dropped counts are logged on every run.
 
@@ -70,7 +70,7 @@ class MayflowerClubScraper(BaseScraper):
     VENUE_LAT = 34.186605
     VENUE_LNG = -118.372467
 
-    JAZZ_RE = re.compile(r'\b(big band|jazz|swing|dixieland)\b', re.IGNORECASE)
+    JAZZ_RE = re.compile(r'\b(big band|bbf|jazz|swing|dixieland)\b', re.IGNORECASE)
     NOT_MUSIC_RE = re.compile(r'\b(class|lesson|workshop|rehearsal)\b', re.IGNORECASE)
 
     def __init__(self):
