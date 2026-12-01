@@ -360,7 +360,7 @@ EVENT_SOURCES = {
         'url': 'https://www.culverhotel.com/culver-city-california-events',
         'enabled': True,
         'uses_api': False,
-        'note': "Grand Lobby jazz at The Culver Hotel (9400 Culver Blvd). Recurring: the standing hours in the page's 'Jazz Nights' block (e.g. Tue-Thu 7-10pm) are expanded over the next 8 weeks. The artist lineup is a PDF and is not read"
+        'note': "Grand Lobby jazz at The Culver Hotel (9400 Culver Blvd). Recurring: the standing hours in the page's 'Jazz Nights' block (e.g. Tue-Thu 7-10pm) are expanded over the next 2 weeks. The artist lineup is a PDF and is not read"
     },
     'vatmh': {
         'name': 'Villa Aurora & Thomas Mann House',

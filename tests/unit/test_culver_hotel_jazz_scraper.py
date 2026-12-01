@@ -31,13 +31,13 @@ def _run(html):
 
 
 @pytest.mark.unit
-def test_expands_each_stated_slot_for_eight_weeks(mock_geocoding_service):
+def test_expands_each_stated_slot_for_two_weeks(mock_geocoding_service):
     events = _run(f'<html><body>{BLOCK}</body></html>')
 
     today = la_now().date()
     assert events
     for e in events:
-        assert today <= e.event_date.date() <= today + timedelta(days=56)
+        assert today <= e.event_date.date() <= today + timedelta(days=14)
         assert e.title == 'Live Jazz in the Grand Lobby'
         assert e.category == 'Music'
         assert e.region == 'westside'
@@ -55,8 +55,8 @@ def test_expands_each_stated_slot_for_eight_weeks(mock_geocoding_service):
         if e.event_date.weekday() == 5:
             saturdays.setdefault(e.event_date.date(), []).append(e.event_date.hour)
     assert saturdays and all(sorted(h) == [13, 20] for h in list(saturdays.values())[1:])
-    # 8 weeks x 7 slots a week, minus whatever already passed today.
-    assert 49 <= len(events) <= 56
+    # 2 weeks x 7 slots a week, minus whatever already passed today.
+    assert 7 <= len(events) <= 14
 
 
 @pytest.mark.unit

@@ -7,7 +7,7 @@ The events page states the lobby's standing hours in a "Jazz Nights" block:
     TUESDAY-THURSDAY | 7PM-10PM | FRIDAY-SATURDAY | 8PM-11PM | SATURDAY-SUNDAY | 1PM-4PM
 
 The nightly lineup is only published as a PDF, which is deliberately not read.
-Each stated slot is expanded over the next 8 weeks. Nothing is generated when
+Each stated slot is expanded over the next 2 weeks. Nothing is generated when
 the block is missing, so a page redesign yields no events instead of stale ones.
 """
 import re
@@ -36,7 +36,9 @@ class CulverHotelJazzScraper(BaseScraper):
     VENUE_LAT = 34.0237827
     VENUE_LNG = -118.3942011
 
-    WEEKS = 8
+    # Two weeks: the hotel names no performers, so a longer window only adds
+    # identical cards. The scrape runs daily, so the window rolls forward.
+    WEEKS = 2
     MAX_HEADING_GAP = 300  # characters between the heading and its first hours line
 
     def __init__(self):
