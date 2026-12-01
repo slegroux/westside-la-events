@@ -22,19 +22,25 @@ from .aviator_nation import AviatorNationScraper
 from .bergamot_squarespace import CraigKrullGalleryScraper, RichardHellerGalleryScraper
 from .bergamot_station import BergamotStationScraper
 from .beyond_baroque import BeyondBaroqueScraper
+from .birds_of_a_feather import BirdsOfAFeatherScraper
+from .blue_note_la import BlueNoteLAScraper
 from .boulevard_music import BoulevardMusicScraper
 from .broad_stage import BroadStageScraper
 from .brightside import BrightsideScraper
 from .cap_ucla import CAPUCLAScraper
 from .casual_creative import CasualCreativeScraper
+from .catalina_jazz_club import CatalinaJazzClubScraper
+from .cicada_club import CicadaClubScraper
 from .corner_door import CornerDoorScraper
 from .culver_city import CulverCityScraper
+from .culver_hotel_jazz import CulverHotelJazzScraper
 from .culver_steps import CulverStepsScraper
 from .discover_la import DiscoverLAScraper
 from .eventbrite import EventbriteScraper
 from .filmbot import BrainDeadStudiosScraper, VidiotsScraper
 from .fowler_museum import FowlerMuseumScraper
 from .geffen_playhouse import GeffenPlayhouseScraper
+from .georgian_room import GeorgianRoomScraper
 from .grateful_giraffes import GratefulGiraffesScraper
 from .getty_center import GettyCenterScraper
 from .getty_villa import GettyVillaScraper
@@ -44,6 +50,8 @@ from .harvelles import HarvellesScraper
 from .iic_la import IICLAScraper
 from .itk_la import ITKLAScraper
 from .jamesons_pub import JamesonsPubScraper
+from .jazz_bakery import JazzBakeryScraper
+from .jazz_salon import JazzSalonScraper
 from .kcrw import KCRWScraper
 from .kinn import KinnScraper
 from .lacma import LACMAScraper
@@ -52,6 +60,8 @@ from .laist import LAistScraper
 from .la_puglia import LaPugliaScraper
 from .losangelesfunevents import LosAngelesFunEventsScraper
 from .latechevents import LATechEventsScraper
+from .lighthouse_cafe import LighthouseCafeScraper
+from .mayflower_club import MayflowerClubScraper
 from .mccabes import McCabesScraper
 from .meetup import MeetupScraper
 from .monday_evening_concerts import MondayEveningConcertsScraper
@@ -71,9 +81,12 @@ from .resident_advisor import ResidentAdvisorScraper
 from .io_music_academy import IOMusicAcademyScraper
 from .santa_monica import SantaMonicaScraper
 from .santamonica_events import SantaMonicaEventsScraper
+from .session_room import SessionRoomScraper
 from .skirball import SkirballScraper
+from .soraya_jazz import SorayaJazzScraper
 from .sparc import SparcScraper
 from .sm_farmers_market import SantaMonicaFarmersMarketScraper
+from .sofitel_riviera31 import SofitelRiviera31Scraper
 from .sounds_like_la import SoundsLikeLAScraper
 from .the_crow import TheCrowScraper
 from .the_wallis import TheWallisScraper
@@ -90,6 +103,7 @@ from .venice_beach import VeniceBeachScraper
 from .village_well import VillageWellScraper
 from .vatmh import VATMHScraper
 from .venice_west import VeniceWestScraper
+from .vibrato import VibratoScraper
 from .victorian import VictorianScraper
 from .west_hollywood import WestHollywoodScraper
 from .wende_museum import WendeMuseumScraper
@@ -149,8 +163,17 @@ SCRAPER_MAP: Dict[str, Type] = {
     'winston_house': WinstonHouseScraper,
     'westside_comedy': WestsideComedyScraper,
     'townhouse_venice': TownhouseVeniceScraper,
+    'soraya_jazz': SorayaJazzScraper,
+    'jazz_salon': JazzSalonScraper,
     'zebulon': ZebulonScraper,
+    'blue_note_la': BlueNoteLAScraper,
+    'catalina_jazz_club': CatalinaJazzClubScraper,
+    'session_room': SessionRoomScraper,
     'harvelles': HarvellesScraper,
+    'jazz_bakery': JazzBakeryScraper,
+    'sofitel_riviera31': SofitelRiviera31Scraper,
+    'georgian_room': GeorgianRoomScraper,
+    'culver_hotel_jazz': CulverHotelJazzScraper,
     'vatmh': VATMHScraper,
     'aviator_nation': AviatorNationScraper,
     'aviator_dreamland': AviatorDreamlandScraper,
@@ -186,12 +209,17 @@ SCRAPER_MAP: Dict[str, Type] = {
     'broad_stage': BroadStageScraper,
     'the_wallis': TheWallisScraper,
     'sam_first': SamFirstScraper,
+    'vibrato': VibratoScraper,
+    'lighthouse_cafe': LighthouseCafeScraper,
     'highways': HighwaysScraper,
     'pepperdine_arts': PepperdineArtsScraper,
     'nuart_theatre': NuartTheatreScraper,
     'mccabes': McCabesScraper,
     'prs_la': PhilosophicalResearchSocietyScraper,
     'world_stage': WorldStageScraper,
+    'birds_of_a_feather': BirdsOfAFeatherScraper,
+    'mayflower_club': MayflowerClubScraper,
+    'cicada_club': CicadaClubScraper,
     'monday_evening_concerts': MondayEveningConcertsScraper,
     'bergamot_station': BergamotStationScraper,
     'sparc': SparcScraper,

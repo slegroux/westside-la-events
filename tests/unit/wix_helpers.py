@@ -59,10 +59,10 @@ def home_page(raw_events, has_more=False):
     return f'<html><body><script id="wix-warmup-data" type="application/json">{blob}</script></body></html>'
 
 
-def sitemap(entries):
+def sitemap(entries, base='https://www.samfirstbar.com', path='/events'):
     """entries: [(slug, 'YYYY-MM-DD' lastmod)]."""
     urls = ''.join(
-        f'<url><loc>https://www.samfirstbar.com/events/{slug}</loc><lastmod>{mod}</lastmod></url>'
+        f'<url><loc>{base}{path}/{slug}</loc><lastmod>{mod}</lastmod></url>'
         for slug, mod in entries
     )
     return f'<?xml version="1.0"?><urlset>{urls}</urlset>'

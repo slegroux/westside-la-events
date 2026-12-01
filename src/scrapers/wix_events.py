@@ -41,9 +41,6 @@ _SKIP_STATUSES = (2, 3)
 _EVENTS_BLOB = re.compile(r'"events"\s*:\s*\{\s*"events"\s*:\s*\[')
 _HAS_MORE = re.compile(r'"hasMore"\s*:\s*(true|false)')
 _LD_JSON = re.compile(r'<script type="application/ld\+json"[^>]*>(.*?)</script>', re.S)
-_SITEMAP_ENTRY = re.compile(
-    r'<loc>[^<]*?/events/([^<]+)</loc>\s*<lastmod>([^<]+)</lastmod>'
-)
 
 
 def _parse_instant(value: str) -> Optional[datetime]:
@@ -143,7 +140,8 @@ class WixEventsScraper(BaseScraper):
 
         location = raw.get('location') or {}
         coords = location.get('coordinates') or {}
-        ticketing = (raw.get('registration') or {}).get('ticketing') or {}
+        registration = raw.get('registration') or {}
+        ticketing = registration.get('ticketing') or {}
         low = (ticketing.get('lowestTicketPrice') or {}).get('amount')
 
         description = self.clean_text(raw.get('description'))
@@ -162,7 +160,10 @@ class WixEventsScraper(BaseScraper):
             'lat': coords.get('lat'),
             'lng': coords.get('lng'),
             'price': low,
-            'sold_out': bool(ticketing.get('soldOut')),
+            # Wix reports soldOut=true for events that sell nothing on Wix
+            # (registration type 3 = external, 4 = none); only Wix ticketing
+            # (type 2) makes the flag meaningful.
+            'sold_out': bool(ticketing.get('soldOut')) and registration.get('type', 2) == 2,
         }
 
     # -- events past the widget's first page --------------------------------
@@ -173,7 +174,10 @@ class WixEventsScraper(BaseScraper):
             self.log("hasMore is set but the event sitemap is unavailable; listing may be truncated")
             return []
 
-        lastmods = dict(_SITEMAP_ENTRY.findall(sitemap))
+        entry = re.compile(
+            rf'<loc>[^<]*?{re.escape(self.EVENT_PATH)}/([^<]+)</loc>\s*<lastmod>([^<]+)</lastmod>'
+        )
+        lastmods = dict(entry.findall(sitemap))
         listed_mods = [lastmods[s] for s in listed if s in lastmods]
         if not listed_mods:
             return []

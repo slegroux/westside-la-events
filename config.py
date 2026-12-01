@@ -279,6 +279,22 @@ EVENT_SOURCES = {
         'uses_api': False,
         'note': 'Historic Venice bar (52 Windward Ave) with live jazz, DJ nights and comedy. The calendar is ticketed through DICE, so events are read from the JSON-LD on the public DICE venue page (dice.fm/venue/townhouse-venice-d8ve)'
     },
+    'soraya_jazz': {
+        'name': 'Jazz at The Soraya',
+        'url': 'https://thesoraya.org/en/jazz-at-naz/',
+        'enabled': True,
+        'uses_api': False,
+        'region': 'beyond',
+        'note': 'Jazz at Naz and Jazz Club shows at The Soraya (CSUN, 18111 Nordhoff St, Northridge). Server-rendered series page; the year is inferred from "Thu Feb 11 | 8PM" and checked against the printed weekday. Outside the Westside box, shown in the beyond tab'
+    },
+    'jazz_salon': {
+        'name': 'The Jazz Salon',
+        'url': 'https://jazzsalon.org/',
+        'enabled': True,
+        'uses_api': False,
+        'region': 'beyond',
+        'note': "Sunday night jazz at Vitello's (4349 Tujunga Ave, Studio City). Hand-typed WordPress lineup (\"SUNDAY, December 6, 2026 6:30 - 9:00 PM\") parsed per dated entry; dark Sundays are skipped. Outside the Westside box, shown in the beyond tab"
+    },
     'zebulon': {
         'name': 'Zebulon',
         'url': 'https://zebulon.la',
@@ -287,12 +303,64 @@ EVENT_SOURCES = {
         'region': 'beyond',
         'note': 'Frogtown adventurous-music club (2478 Fletcher Dr). Events are read from the JSON-LD on the public DICE venue page (dice.fm/venue/zebulon-y8bv). Outside the Westside box, shown in the beyond tab'
     },
+    'blue_note_la': {
+        'name': 'Blue Note Los Angeles',
+        'url': 'https://www.bluenotejazz.com/la/shows/',
+        'enabled': True,
+        'uses_api': False,
+        'region': 'beyond',
+        'note': 'Hollywood jazz club (6372 W Sunset Blvd). Scrapes the server-rendered month grid for the current and next month; one event per show at its first set, both sets in the description. Beyond tab'
+    },
+    'catalina_jazz_club': {
+        'name': 'Catalina Jazz Club',
+        'url': 'https://catalinajazzclub.com/',
+        'enabled': True,
+        'uses_api': False,
+        'region': 'beyond',
+        'note': 'Hollywood jazz club (6725 W Sunset Blvd). Reads only the home page TicketWeb list (other paths 403); year inferred from the weekday. Beyond tab'
+    },
+    'session_room': {
+        'name': 'The Session Room',
+        'url': 'https://sessionroom.co/',
+        'enabled': True,
+        'uses_api': False,
+        'region': 'beyond',
+        'note': 'Gardena jazz supper club. Reads the srEvents JSON on the home page (falls back to the year-less dates list); no street address is published, so events sit at Gardena city centre. Beyond tab'
+    },
     'harvelles': {
         'name': "Harvelle's",
         'url': 'https://santamonica.harvelles.com/',
         'enabled': True,
         'uses_api': False,
         'note': "Harvelle's Santa Monica blues, jazz and funk club (1432 4th St). SeatEngine JSON-LD on santamonica.harvelles.com (falls back to harvelles.com); Long Beach events are dropped"
+    },
+    'jazz_bakery': {
+        'name': 'Jazz Bakery',
+        'url': 'https://www.jazzbakery.org/shows/',
+        'enabled': True,
+        'uses_api': False,
+        'note': "Jazz Bakery concerts at The Village Studios (1616 Butler Ave, West LA). Plain HTML /shows/ page for the date and title; each show's page adds the time and ticket price (the WP REST API is blocked by ModSecurity, so it is not used)"
+    },
+    'sofitel_riviera31': {
+        'name': 'Sofitel Riviera 31',
+        'url': 'https://www.sofitel-los-angeles.com/dining-lounge/happenings/',
+        'enabled': True,
+        'uses_api': False,
+        'note': "Monday Jazz Night at Riviera 31, Sofitel Los Angeles (8555 Beverly Blvd). Recurring: the next 8 Mondays are generated only while the page still says 'Every Monday ... Show start at 8:30pm'; free while 'No Cover' is stated"
+    },
+    'georgian_room': {
+        'name': 'Georgian Room',
+        'url': 'https://www.thegeorgian.com/dining/the-georgian-room/',
+        'enabled': True,
+        'uses_api': False,
+        'note': "Live-music residencies in The Georgian Room (The Georgian Hotel, 1415 Ocean Ave, Santa Monica). Series cards from the room's Happenings slider; each series' /events/<slug>/ page gives every date and its hours (capped detail fetches). Non-music hotel happenings are dropped"
+    },
+    'culver_hotel_jazz': {
+        'name': 'Culver Hotel Jazz',
+        'url': 'https://www.culverhotel.com/culver-city-california-events',
+        'enabled': True,
+        'uses_api': False,
+        'note': "Grand Lobby jazz at The Culver Hotel (9400 Culver Blvd). Recurring: the standing hours in the page's 'Jazz Nights' block (e.g. Tue-Thu 7-10pm) are expanded over the next 2 weeks. The artist lineup is a PDF and is not read"
     },
     'vatmh': {
         'name': 'Villa Aurora & Thomas Mann House',
@@ -550,6 +618,22 @@ EVENT_SOURCES = {
         'uses_api': False,
         'note': 'Westchester jazz club; Wix Events data embedded in the home page, plus event pages for the overflow'
     },
+    'vibrato': {
+        'name': 'Vibrato Grill Jazz',
+        'url': 'https://www.vibratogrilljazz.com/music',
+        'enabled': True,
+        'uses_api': True,
+        'region': 'beyond',
+        'note': "Herb Alpert's Bel Air jazz club; Squarespace events collection read as JSON (?format=json), show time from the excerpt"
+    },
+    'lighthouse_cafe': {
+        'name': 'The Lighthouse Cafe',
+        'url': 'https://www.thelighthousecafe.net/',
+        'enabled': True,
+        'uses_api': False,
+        'region': 'beyond',
+        'note': 'Hermosa Beach live-music room; daily lines of the home page calendar, only the jazz items (Sunday Jazz Brunch, Monday Jazz Jam) kept'
+    },
     'highways': {
         'name': 'Highways Performance Space',
         'url': 'https://www.highwaysperformance.org/',
@@ -593,6 +677,30 @@ EVENT_SOURCES = {
         'uses_api': True,
         'region': 'beyond',
         'note': "Leimert Park jazz venue: concerts, jam sessions and workshops; Tockify JSON API, 60-day window, children's workshops skipped"
+    },
+    'birds_of_a_feather': {
+        'name': 'Birds of a Feather Jazz Lounge',
+        'url': 'https://www.birdsofafeatherjazzlounge.com/home',
+        'enabled': True,
+        'uses_api': False,
+        'region': 'beyond',
+        'note': 'Downtown LA jazz lounge behind Au Lac; Wix Events list embedded in the home page, venue pinned (Wix pin is wrong)'
+    },
+    'mayflower_club': {
+        'name': 'The Mayflower Club',
+        'url': 'https://mayflowerclub.com/',
+        'enabled': True,
+        'uses_api': False,
+        'region': 'beyond',
+        'note': 'North Hollywood social club; schema.org Event JSON-LD on the home page (lenient dates), only big band / jazz / swing / dixieland items kept'
+    },
+    'cicada_club': {
+        'name': 'Cicada Club',
+        'url': 'https://www.cicadarestaurant.com/calendar',
+        'enabled': True,
+        'uses_api': False,
+        'region': 'beyond',
+        'note': 'Downtown LA swing and jazz supper club; Wix rich-text repeater rendered with Playwright (plain GET shows times shifted 8 h), past shows dropped'
     },
     'monday_evening_concerts': {
         'name': 'Monday Evening Concerts',
