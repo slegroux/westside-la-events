@@ -10,9 +10,11 @@ with ``soldOut: true`` on every event.
 import pytest
 
 from src.scrapers.birds_of_a_feather import BirdsOfAFeatherScraper
-from tests.unit.wix_helpers import future, home_page, raw_event, run
+from tests.unit.wix_helpers import event_page, future, home_page, raw_event, run, sitemap
 
 HOME = BirdsOfAFeatherScraper.LISTING_URL
+SITEMAP = BirdsOfAFeatherScraper.SITEMAP_URL
+BASE = BirdsOfAFeatherScraper.BASE_URL
 
 
 def _birds_event(slug, title, start, **kw):
@@ -83,3 +85,28 @@ def test_empty_or_unrecognised_page_yields_nothing(mock_geocoding_service):
     assert run(BirdsOfAFeatherScraper(), {}) == []
     assert run(BirdsOfAFeatherScraper(), {HOME: '<html><body>Coming soon</body></html>'}) == []
     assert run(BirdsOfAFeatherScraper(), {HOME: home_page([])}) == []
+
+
+@pytest.mark.unit
+def test_has_more_reads_overflow_from_event_details_sitemap(mock_geocoding_service):
+    """Birds' pages live under /event-details/, not /events/; the sitemap regex
+    must follow EVENT_PATH or the overflow events are silently lost."""
+    page = home_page([_birds_event('listed', 'Listed Show', future(20))], has_more=True)
+    smap = sitemap(
+        [('listed', '2026-10-26'), ('later-show', '2026-11-10'), ('old-show', '2024-01-01')],
+        base=BASE, path='/event-details',
+    )
+    pages = {
+        HOME: page,
+        SITEMAP: smap,
+        f'{BASE}/event-details/later-show': event_page('Later Show', future(40), low='28'),
+        f'{BASE}/event-details/old-show': event_page('Old Show', future(50)),
+    }
+
+    events = run(BirdsOfAFeatherScraper(), pages)
+
+    assert sorted(e.title for e in events) == ['Later Show', 'Listed Show']
+    later = next(e for e in events if e.title == 'Later Show')
+    assert later.url == f'{BASE}/event-details/later-show'
+    assert later.event_date == future(40)
+    assert abs(later.latitude - BirdsOfAFeatherScraper.VENUE_LAT) < 1e-6

@@ -3,13 +3,14 @@ Unit tests for The Mayflower Club scraper (schema.org Event JSON-LD).
 
 Offline: fetch_page is replaced with a hand-built home page. The fixtures use
 the club's real quirks: non-zero-padded dates with a bare offset
-(``2026-12-2T19:30-8:00``), recurring items that reuse a permalink with a
-``/var/ri-N.l-L1`` suffix, an end time before the start, and a mix of jazz,
-dance classes and private parties. Dates are relative to today and expected
-values go through zoneinfo, so nothing depends on PST/PDT.
+(``2026-12-2T19:30-8:00``; the site emits a fixed -8:00 even in summer, so the
+offset is ignored and the wall clock is the LA time), recurring items that
+reuse a permalink with a ``/var/ri-N.l-L1`` suffix, an end time before the
+start, and a mix of jazz, dance classes and private parties. Dates are
+relative to today in LA time.
 """
 import json
-from datetime import datetime, timedelta, timezone
+from datetime import datetime, timedelta
 from zoneinfo import ZoneInfo
 
 import pytest
@@ -17,7 +18,6 @@ import pytest
 from src.scrapers.mayflower_club import MayflowerClubScraper, parse_lenient_datetime
 
 LA = ZoneInfo('America/Los_Angeles')
-OFFSET = timezone(timedelta(hours=-8))
 
 
 def _day(days):
@@ -31,7 +31,7 @@ def _stamp(days, hh=19, mm=30, offset='-8:00'):
 
 def _expected_local(days, hh=19, mm=30):
     d = _day(days)
-    return datetime(d.year, d.month, d.day, hh, mm, tzinfo=OFFSET).astimezone(LA).replace(tzinfo=None)
+    return datetime(d.year, d.month, d.day, hh, mm)
 
 
 def _node(title, days, url=None, description='', status='EventScheduled', end=None, start=None):
@@ -64,11 +64,11 @@ def _scrape(nodes=None, html=None):
 
 @pytest.mark.unit
 def test_lenient_datetime_parsing():
-    dt = parse_lenient_datetime('2026-12-2T19:30-8:00')
-    assert dt == datetime(2026, 12, 2, 19, 30, tzinfo=OFFSET)
-    assert parse_lenient_datetime('2027-1-4T9:05+5:30').utcoffset() == timedelta(hours=5, minutes=30)
-    assert parse_lenient_datetime('2026-12-02T19:30:00Z').utcoffset() == timedelta(0)
-    assert parse_lenient_datetime('2026-12-02T19:30').tzinfo is None
+    # Any offset is ignored: the wall clock is returned as naive LA time.
+    assert parse_lenient_datetime('2026-12-2T19:30-8:00') == datetime(2026, 12, 2, 19, 30)
+    assert parse_lenient_datetime('2027-1-4T9:05+5:30') == datetime(2027, 1, 4, 9, 5)
+    assert parse_lenient_datetime('2026-12-02T19:30:00Z') == datetime(2026, 12, 2, 19, 30)
+    assert parse_lenient_datetime('2026-12-02T19:30') == datetime(2026, 12, 2, 19, 30)
     assert parse_lenient_datetime('2027-1-1') is None  # date with no time
     assert parse_lenient_datetime('2026-13-40T10:00-8:00') is None
     assert parse_lenient_datetime('') is None and parse_lenient_datetime(None) is None
@@ -108,6 +108,61 @@ def test_keeps_only_jazz_family_events(mock_geocoding_service):
         'Flight 584 Big Band', 'Dixieland Sunday', 'Trad Jazz Afternoon', 'Cool Cats',
         'BBF Woody James Legacy Band',
     ]
+
+
+@pytest.mark.unit
+def test_summer_stamp_keeps_wall_clock_despite_fixed_winter_offset(mock_geocoding_service):
+    """The site stamps -8:00 even in PDT; a 19:30 summer show must stay 19:30, not 20:30."""
+    d = _day(30)
+    (e,) = _scrape([_node('Summer Big Band', 30, start=f'{d.year}-{d.month}-{d.day}T19:30-8:00',
+                          end=f'{d.year}-{d.month}-{d.day}T22:00-8:00')])
+
+    assert e.event_date == datetime(d.year, d.month, d.day, 19, 30)
+    assert e.end_date == datetime(d.year, d.month, d.day, 22, 0)
+
+
+@pytest.mark.unit
+def test_class_exclusion_ignores_hyphenated_world_class(mock_geocoding_service):
+    events = _scrape([
+        _node('World-Class Big Band Showcase', 5),
+        _node('Big Band Dance Class', 6),
+        _node('Jazz Classes with Ann', 7),
+        _node('Big Band Lesson', 8),
+    ])
+
+    assert [e.title for e in events] == ['World-Class Big Band Showcase']
+
+
+@pytest.mark.unit
+def test_swing_dance_socials_are_dropped_but_big_band_shows_kept(mock_geocoding_service):
+    events = _scrape([
+        _node('WCS Social Night', 5, description='West Coast Swing dancing'),
+        _node('Swing Dance Social', 6),
+        _node('Lindy Hop Swing Social', 7),
+        _node('Saturday Night Social Dance', 8, description='Live swing music'),
+        _node('Big Band Swing Dance Night', 9),
+        _node('Flight 584 Big Band', 10, description='Swing and dance the night away'),
+    ])
+
+    assert [e.title for e in events] == [
+        'Big Band Swing Dance Night', 'Flight 584 Big Band',
+    ]
+
+
+@pytest.mark.unit
+def test_kept_count_excludes_cancelled_and_past(mock_geocoding_service):
+    scraper = MayflowerClubScraper()
+    logged = []
+    scraper.log = logged.append
+    scraper.fetch_page = lambda url, retry=3: _page([
+        _node('Live Big Band', 4),
+        _node('Past Big Band', -6),
+        _node('Cancelled Big Band', 5, status='EventCancelled'),
+        _node('Celtic Arts Center', 6),
+    ])
+
+    assert len(scraper.scrape()) == 1
+    assert any('kept 1 upcoming, dropped 1' in line for line in logged)
 
 
 @pytest.mark.unit

@@ -41,9 +41,6 @@ _SKIP_STATUSES = (2, 3)
 _EVENTS_BLOB = re.compile(r'"events"\s*:\s*\{\s*"events"\s*:\s*\[')
 _HAS_MORE = re.compile(r'"hasMore"\s*:\s*(true|false)')
 _LD_JSON = re.compile(r'<script type="application/ld\+json"[^>]*>(.*?)</script>', re.S)
-_SITEMAP_ENTRY = re.compile(
-    r'<loc>[^<]*?/events/([^<]+)</loc>\s*<lastmod>([^<]+)</lastmod>'
-)
 
 
 def _parse_instant(value: str) -> Optional[datetime]:
@@ -177,7 +174,10 @@ class WixEventsScraper(BaseScraper):
             self.log("hasMore is set but the event sitemap is unavailable; listing may be truncated")
             return []
 
-        lastmods = dict(_SITEMAP_ENTRY.findall(sitemap))
+        entry = re.compile(
+            rf'<loc>[^<]*?{re.escape(self.EVENT_PATH)}/([^<]+)</loc>\s*<lastmod>([^<]+)</lastmod>'
+        )
+        lastmods = dict(entry.findall(sitemap))
         listed_mods = [lastmods[s] for s in listed if s in lastmods]
         if not listed_mods:
             return []

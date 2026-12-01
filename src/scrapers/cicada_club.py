@@ -2,45 +2,40 @@
 Scraper for the Cicada Club (Downtown LA), a swing and jazz supper club.
 Source: https://www.cicadarestaurant.com/calendar
 
-A Wix site without a Wix Events blob: the calendar is a repeater of rich-text
-blocks, one repeater item per show, whose element ids end in the item's UUID
-(``comp-xxxx__<uuid>``). Per item, in order:
+A Wix site whose calendar is a repeater over the ``CicadaEvents`` CMS
+collection. Wix server-renders that collection into the page as JSON::
 
-    title, "Friday, December 18, 2026", doors time, "Doors Open", "Showtime",
-    show time, description, price text, (zero-width space), subtitle
+    "recordsByCollectionId":{"CicadaEvents":{"<uuid>":{
+        "title", "eventSubTittle" (sic), "date": "2026-12-04",
+        "showTime": "20:00:00.000", "doorsOpenTime": "18:30:00.000",
+        "description", "ticketsInfo", "_publishStatus"}, ...}}
 
-The subtitle is the second half of the billing ("Esquires" + "Small Band").
+The date and times are LA wall-clock values (no zone), so a plain GET is
+enough: no browser and no time-zone conversion. (The *rendered text* in the
+server HTML is shifted eight hours, and only the browser corrects it, which
+is why the JSON is read instead of the text.)
 
-The times are the catch. The server-rendered HTML shows them shifted by eight
-hours (an 8:00 PM show reads "12:00 PM"); the browser corrects them. So the
-page is fetched with Playwright (whose context is pinned to America/Los_Angeles)
-and the plain-GET HTML is never used. If the browser fetch fails the scraper
-returns nothing rather than fall back to the shifted times.
-
-Times are never invented: the show time is the event time; if only doors is
-given, doors is used and the description says so; with neither, the item is
-skipped. Past items are dropped. Outside the Westside box: REGION = 'beyond'.
+Times are never invented: showTime is the event time; if only doors is given,
+doors is used and the description says so; with neither, the item is skipped.
+The subtitle is the record's own ``eventSubTittle`` field and is appended to
+the title when present. Past items are dropped. Outside the Westside box:
+REGION = 'beyond'.
 """
+import json
 import re
-from collections import OrderedDict
 from datetime import datetime
 from typing import List, Optional
-
-from bs4 import BeautifulSoup
 
 from .base import LA_TZ, BaseScraper
 from src.data.models import Event
 
 
-_ITEM_SUFFIX = re.compile(r'__([0-9a-f]{8}-[0-9a-f]{4}-[0-9a-f]{4}-[0-9a-f]{4}-[0-9a-f]{12})$')
-_DATE_LINE = re.compile(r'^(?:Mon|Tues|Wednes|Thurs|Fri|Satur|Sun)day,\s+([A-Z][a-z]+ \d{1,2}, \d{4})$')
-_TIME_LINE = re.compile(r'^(\d{1,2}:\d{2}\s*[AP]M)$', re.IGNORECASE)
-_PRICE_LINE = re.compile(r'^(?:show cover|admission|\$)', re.IGNORECASE)
+_RECORDS = '"recordsByCollectionId":{"CicadaEvents":'
 _DOLLARS = re.compile(r'\$\s?(\d+(?:\.\d{1,2})?)')
 
 
 class CicadaClubScraper(BaseScraper):
-    """Shows at the Cicada Club, read from the calendar page's rich-text items."""
+    """Shows at the Cicada Club, read from the calendar page's embedded CMS records."""
 
     REGION = 'beyond'
 
@@ -57,17 +52,17 @@ class CicadaClubScraper(BaseScraper):
 
     def scrape(self) -> List[Event]:
         self.log("Starting scrape of Cicada Club...")
-        html = self.fetch_page_js(self.CALENDAR_URL)
+        html = self.fetch_page(self.CALENDAR_URL)
         if not html:
             self.log("Failed to fetch the calendar page")
             return []
 
         events: List[Event] = []
-        for item in self._items(html):
+        for record in self._records(html):
             try:
-                event = self._parse_item(item)
+                event = self._parse_record(record)
             except Exception as e:
-                self.log(f"  x error parsing item {item[:2]}: {e}")
+                self.log(f"  x error parsing record {record.get('title')!r}: {e}")
                 continue
             if event:
                 events.append(event)
@@ -77,32 +72,32 @@ class CicadaClubScraper(BaseScraper):
         self.log(f"Scraped {len(events)} upcoming event(s)")
         return events
 
-    @staticmethod
-    def _items(html: str) -> List[List[str]]:
-        """Text of each rich-text element, grouped per repeater item, in page order."""
-        items: 'OrderedDict[str, List[str]]' = OrderedDict()
-        for el in BeautifulSoup(html, 'lxml').select('[data-testid="richTextElement"]'):
-            m = _ITEM_SUFFIX.search(el.get('id', ''))
-            if not m:
-                continue
-            text = ' '.join(el.get_text(' ').replace('​', ' ').split())
-            if text:
-                items.setdefault(m.group(1), []).append(text)
-        return list(items.values())
+    def _records(self, html: str) -> List[dict]:
+        """The CicadaEvents CMS records embedded in the page, in date order."""
+        i = html.find(_RECORDS)
+        if i < 0:
+            self.log("Embedded CicadaEvents records not found")
+            return []
+        try:
+            data, _ = json.JSONDecoder().raw_decode(html, i + len(_RECORDS))
+        except json.JSONDecodeError as e:
+            self.log(f"Failed to parse embedded CicadaEvents JSON: {e}")
+            return []
+        records = [r for r in data.values() if isinstance(r, dict)] if isinstance(data, dict) else []
+        return sorted(records, key=lambda r: str(r.get('date') or ''))
 
-    def _parse_item(self, lines: List[str]) -> Optional[Event]:
-        date_idx = next((i for i, t in enumerate(lines) if _DATE_LINE.match(t)), None)
-        if date_idx is None or date_idx == 0:
+    def _parse_record(self, record: dict) -> Optional[Event]:
+        title = self.clean_text(record.get('title'))
+        if not title or record.get('_publishStatus', 'PUBLISHED') != 'PUBLISHED':
             return None
-        title = lines[date_idx - 1]
-        day = datetime.strptime(_DATE_LINE.match(lines[date_idx]).group(1), '%B %d, %Y')
+        try:
+            day = datetime.strptime(str(record.get('date') or '')[:10], '%Y-%m-%d')
+        except ValueError:
+            self.log(f"  - no usable date, skipping: {title}")
+            return None
 
-        doors = show = None
-        for i, t in enumerate(lines):
-            if t.lower() == 'doors open' and i > 0 and _TIME_LINE.match(lines[i - 1]):
-                doors = self._clock(lines[i - 1])
-            elif t.lower() == 'showtime' and i + 1 < len(lines) and _TIME_LINE.match(lines[i + 1]):
-                show = self._clock(lines[i + 1])
+        show = self._clock(record.get('showTime'))
+        doors = self._clock(record.get('doorsOpenTime'))
         start_clock = show or doors
         if not start_clock:
             self.log(f"  - no time given, skipping: {title} on {day:%Y-%m-%d}")
@@ -111,20 +106,16 @@ class CicadaClubScraper(BaseScraper):
         if start < datetime.now(LA_TZ).replace(tzinfo=None):
             return None
 
-        body_start = max(i for i, t in enumerate(lines) if _TIME_LINE.match(t) or t.lower() in ('doors open', 'showtime')) + 1
-        rest = lines[body_start:]
-        price_idx = next((i for i, t in enumerate(rest) if _PRICE_LINE.match(t)), None)
-        description = ' '.join(rest[:price_idx] if price_idx is not None else rest[:1])
-        price_text = rest[price_idx] if price_idx is not None else ''
-        tail = rest[price_idx + 1:] if price_idx is not None else rest[1:]
-        subtitle = tail[-1] if tail else ''
+        subtitle = self.clean_text(str(record.get('eventSubTittle') or '').replace('\u200b', ' '))
         if subtitle:
             title = f'{title} {subtitle}'
 
+        description = self.clean_text(record.get('description'))
         if not show:
             note = f"Doors open at {doors[2]}; showtime not listed."
             description = f'{description} {note}'.strip()
 
+        price_text = ' '.join(str(record.get('ticketsInfo') or '').split())
         amounts = [float(a) for a in _DOLLARS.findall(price_text)]
         price_note = price_text.split(' Diners,')[0][:120].strip() if amounts else ''
 
@@ -143,8 +134,10 @@ class CicadaClubScraper(BaseScraper):
         )
 
     @staticmethod
-    def _clock(text: str):
-        """'6:30 PM' -> (18, 30, '6:30 PM')."""
-        m = re.match(r'(\d{1,2}):(\d{2})\s*([AP])M', text.strip(), re.IGNORECASE)
-        hour = int(m.group(1)) % 12 + (12 if m.group(3).upper() == 'P' else 0)
-        return hour, int(m.group(2)), text.strip()
+    def _clock(value):
+        """'20:00:00.000' -> (20, 0, '8:00 PM'); None when absent or malformed."""
+        m = re.match(r'(\d{1,2}):(\d{2})', str(value or ''))
+        if not m or int(m.group(1)) > 23:
+            return None
+        hour, minute = int(m.group(1)), int(m.group(2))
+        return hour, minute, f'{hour % 12 or 12}:{minute:02d} {"PM" if hour >= 12 else "AM"}'
