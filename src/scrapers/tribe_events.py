@@ -234,7 +234,7 @@ class TribeEventsScraper(BaseScraper):
         An absent cost stays an empty note so the card renders no price badge,
         per the project-wide "unknown price" convention.
         """
-        text = str(cost or '').strip()
+        text = _html.unescape(str(cost or '')).strip()
         if not text:
             return None, False, ''
         if text.lower() in ('free', '0', '$0', 'free admission'):

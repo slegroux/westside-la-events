@@ -143,7 +143,8 @@ class WixEventsScraper(BaseScraper):
 
         location = raw.get('location') or {}
         coords = location.get('coordinates') or {}
-        ticketing = (raw.get('registration') or {}).get('ticketing') or {}
+        registration = raw.get('registration') or {}
+        ticketing = registration.get('ticketing') or {}
         low = (ticketing.get('lowestTicketPrice') or {}).get('amount')
 
         description = self.clean_text(raw.get('description'))
@@ -162,7 +163,10 @@ class WixEventsScraper(BaseScraper):
             'lat': coords.get('lat'),
             'lng': coords.get('lng'),
             'price': low,
-            'sold_out': bool(ticketing.get('soldOut')),
+            # Wix reports soldOut=true for events that sell nothing on Wix
+            # (registration type 3 = external, 4 = none); only Wix ticketing
+            # (type 2) makes the flag meaningful.
+            'sold_out': bool(ticketing.get('soldOut')) and registration.get('type', 2) == 2,
         }
 
     # -- events past the widget's first page --------------------------------

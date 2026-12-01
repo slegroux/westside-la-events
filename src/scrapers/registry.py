@@ -22,6 +22,7 @@ from .aviator_nation import AviatorNationScraper
 from .bergamot_squarespace import CraigKrullGalleryScraper, RichardHellerGalleryScraper
 from .bergamot_station import BergamotStationScraper
 from .beyond_baroque import BeyondBaroqueScraper
+from .birds_of_a_feather import BirdsOfAFeatherScraper
 from .blue_note_la import BlueNoteLAScraper
 from .boulevard_music import BoulevardMusicScraper
 from .broad_stage import BroadStageScraper
@@ -29,6 +30,7 @@ from .brightside import BrightsideScraper
 from .cap_ucla import CAPUCLAScraper
 from .casual_creative import CasualCreativeScraper
 from .catalina_jazz_club import CatalinaJazzClubScraper
+from .cicada_club import CicadaClubScraper
 from .corner_door import CornerDoorScraper
 from .culver_city import CulverCityScraper
 from .culver_hotel_jazz import CulverHotelJazzScraper
@@ -59,6 +61,7 @@ from .la_puglia import LaPugliaScraper
 from .losangelesfunevents import LosAngelesFunEventsScraper
 from .latechevents import LATechEventsScraper
 from .lighthouse_cafe import LighthouseCafeScraper
+from .mayflower_club import MayflowerClubScraper
 from .mccabes import McCabesScraper
 from .meetup import MeetupScraper
 from .monday_evening_concerts import MondayEveningConcertsScraper
@@ -214,6 +217,9 @@ SCRAPER_MAP: Dict[str, Type] = {
     'mccabes': McCabesScraper,
     'prs_la': PhilosophicalResearchSocietyScraper,
     'world_stage': WorldStageScraper,
+    'birds_of_a_feather': BirdsOfAFeatherScraper,
+    'mayflower_club': MayflowerClubScraper,
+    'cicada_club': CicadaClubScraper,
     'monday_evening_concerts': MondayEveningConcertsScraper,
     'bergamot_station': BergamotStationScraper,
     'sparc': SparcScraper,
