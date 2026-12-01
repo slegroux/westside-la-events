@@ -279,6 +279,22 @@ EVENT_SOURCES = {
         'uses_api': False,
         'note': 'Historic Venice bar (52 Windward Ave) with live jazz, DJ nights and comedy. The calendar is ticketed through DICE, so events are read from the JSON-LD on the public DICE venue page (dice.fm/venue/townhouse-venice-d8ve)'
     },
+    'soraya_jazz': {
+        'name': 'Jazz at The Soraya',
+        'url': 'https://thesoraya.org/en/jazz-at-naz/',
+        'enabled': True,
+        'uses_api': False,
+        'region': 'beyond',
+        'note': 'Jazz at Naz and Jazz Club shows at The Soraya (CSUN, 18111 Nordhoff St, Northridge). Server-rendered series page; the year is inferred from "Thu Feb 11 | 8PM" and checked against the printed weekday. Outside the Westside box, shown in the beyond tab'
+    },
+    'jazz_salon': {
+        'name': 'The Jazz Salon',
+        'url': 'https://jazzsalon.org/',
+        'enabled': True,
+        'uses_api': False,
+        'region': 'beyond',
+        'note': "Sunday night jazz at Vitello's (4349 Tujunga Ave, Studio City). Hand-typed WordPress lineup (\"SUNDAY, December 6, 2026 6:30 - 9:00 PM\") parsed per dated entry; dark Sundays are skipped. Outside the Westside box, shown in the beyond tab"
+    },
     'zebulon': {
         'name': 'Zebulon',
         'url': 'https://zebulon.la',

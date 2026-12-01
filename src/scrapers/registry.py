@@ -44,6 +44,7 @@ from .harvelles import HarvellesScraper
 from .iic_la import IICLAScraper
 from .itk_la import ITKLAScraper
 from .jamesons_pub import JamesonsPubScraper
+from .jazz_salon import JazzSalonScraper
 from .kcrw import KCRWScraper
 from .kinn import KinnScraper
 from .lacma import LACMAScraper
@@ -72,6 +73,7 @@ from .io_music_academy import IOMusicAcademyScraper
 from .santa_monica import SantaMonicaScraper
 from .santamonica_events import SantaMonicaEventsScraper
 from .skirball import SkirballScraper
+from .soraya_jazz import SorayaJazzScraper
 from .sparc import SparcScraper
 from .sm_farmers_market import SantaMonicaFarmersMarketScraper
 from .sounds_like_la import SoundsLikeLAScraper
@@ -149,6 +151,8 @@ SCRAPER_MAP: Dict[str, Type] = {
     'winston_house': WinstonHouseScraper,
     'westside_comedy': WestsideComedyScraper,
     'townhouse_venice': TownhouseVeniceScraper,
+    'soraya_jazz': SorayaJazzScraper,
+    'jazz_salon': JazzSalonScraper,
     'zebulon': ZebulonScraper,
     'harvelles': HarvellesScraper,
     'vatmh': VATMHScraper,
