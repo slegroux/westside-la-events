@@ -28,6 +28,7 @@ from .broad_stage import BroadStageScraper
 from .brightside import BrightsideScraper
 from .cap_ucla import CAPUCLAScraper
 from .casual_creative import CasualCreativeScraper
+from .cicada_club import CicadaClubScraper
 from .corner_door import CornerDoorScraper
 from .culver_city import CulverCityScraper
 from .culver_steps import CulverStepsScraper
@@ -196,6 +197,7 @@ SCRAPER_MAP: Dict[str, Type] = {
     'world_stage': WorldStageScraper,
     'birds_of_a_feather': BirdsOfAFeatherScraper,
     'mayflower_club': MayflowerClubScraper,
+    'cicada_club': CicadaClubScraper,
     'monday_evening_concerts': MondayEveningConcertsScraper,
     'bergamot_station': BergamotStationScraper,
     'sparc': SparcScraper,

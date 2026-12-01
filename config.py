@@ -610,6 +610,14 @@ EVENT_SOURCES = {
         'region': 'beyond',
         'note': 'North Hollywood social club; schema.org Event JSON-LD on the home page (lenient dates), only big band / jazz / swing / dixieland items kept'
     },
+    'cicada_club': {
+        'name': 'Cicada Club',
+        'url': 'https://www.cicadarestaurant.com/calendar',
+        'enabled': True,
+        'uses_api': False,
+        'region': 'beyond',
+        'note': 'Downtown LA swing and jazz supper club; Wix rich-text repeater rendered with Playwright (plain GET shows times shifted 8 h), past shows dropped'
+    },
     'monday_evening_concerts': {
         'name': 'Monday Evening Concerts',
         'url': 'https://www.mondayeveningconcerts.org',
