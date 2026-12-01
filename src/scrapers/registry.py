@@ -52,6 +52,7 @@ from .laist import LAistScraper
 from .la_puglia import LaPugliaScraper
 from .losangelesfunevents import LosAngelesFunEventsScraper
 from .latechevents import LATechEventsScraper
+from .lighthouse_cafe import LighthouseCafeScraper
 from .mccabes import McCabesScraper
 from .meetup import MeetupScraper
 from .monday_evening_concerts import MondayEveningConcertsScraper
@@ -90,6 +91,7 @@ from .venice_beach import VeniceBeachScraper
 from .village_well import VillageWellScraper
 from .vatmh import VATMHScraper
 from .venice_west import VeniceWestScraper
+from .vibrato import VibratoScraper
 from .victorian import VictorianScraper
 from .west_hollywood import WestHollywoodScraper
 from .wende_museum import WendeMuseumScraper
@@ -186,6 +188,8 @@ SCRAPER_MAP: Dict[str, Type] = {
     'broad_stage': BroadStageScraper,
     'the_wallis': TheWallisScraper,
     'sam_first': SamFirstScraper,
+    'vibrato': VibratoScraper,
+    'lighthouse_cafe': LighthouseCafeScraper,
     'highways': HighwaysScraper,
     'pepperdine_arts': PepperdineArtsScraper,
     'nuart_theatre': NuartTheatreScraper,

@@ -550,6 +550,22 @@ EVENT_SOURCES = {
         'uses_api': False,
         'note': 'Westchester jazz club; Wix Events data embedded in the home page, plus event pages for the overflow'
     },
+    'vibrato': {
+        'name': 'Vibrato Grill Jazz',
+        'url': 'https://www.vibratogrilljazz.com/music',
+        'enabled': True,
+        'uses_api': True,
+        'region': 'beyond',
+        'note': "Herb Alpert's Bel Air jazz club; Squarespace events collection read as JSON (?format=json), show time from the excerpt"
+    },
+    'lighthouse_cafe': {
+        'name': 'The Lighthouse Cafe',
+        'url': 'https://www.thelighthousecafe.net/',
+        'enabled': True,
+        'uses_api': False,
+        'region': 'beyond',
+        'note': 'Hermosa Beach live-music room; daily lines of the home page calendar, only the jazz items (Sunday Jazz Brunch, Monday Jazz Jam) kept'
+    },
     'highways': {
         'name': 'Highways Performance Space',
         'url': 'https://www.highwaysperformance.org/',
