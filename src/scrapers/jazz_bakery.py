@@ -47,14 +47,25 @@ class JazzBakeryScraper(BaseScraper):
                 self.log('No upcoming performances listed; no events')
                 return []
 
-            cards = [self._card(show) for show in shows]
-            cards = [c for c in cards if c]
+            cards = []
+            for show in shows:
+                try:
+                    card = self._card(show)
+                except Exception as e:
+                    self.log(f'Skipping unreadable show card: {e}')
+                    continue
+                if card:
+                    cards.append(card)
             self.prefetch_pages([c['info'] for c in cards if c['info']])
 
             now = la_now()
             events = []
             for card in cards:
-                event = self._event(card, now)
+                try:
+                    event = self._event(card, now)
+                except Exception as e:
+                    self.log(f"Skipping '{card['title']}': {e}")
+                    continue
                 if event:
                     events.append(event)
             self.log(f'Successfully scraped {len(events)} events')
@@ -91,14 +102,14 @@ class JazzBakeryScraper(BaseScraper):
         detail = self.fetch_page(card['info']) if card['info'] else None
         soup = self.parse_html(detail) if detail else None
         moment, price, description, address = card['day'], None, '', ''
+        price_note, is_free = '', False
         if soup:
             time_tag = soup.select_one('.show-time')
             clock = parse_clock(time_tag.get_text(' ', strip=True)) if time_tag else None
             if clock:
                 moment = moment.replace(hour=clock[0], minute=clock[1])
             fine = soup.select_one('.show-fineprint')
-            amount = re.search(r'\$\s*(\d+(?:\.\d{2})?)', fine.get_text(' ', strip=True)) if fine else None
-            price = float(amount.group(1)) if amount else None
+            price, price_note, is_free = self._price(soup, fine)
             para = soup.select_one('p.wp-block-paragraph')
             description = self.clean_text(para.get_text(' ', strip=True)) if para else ''
             spans = [s.get_text(strip=True) for s in fine.select('span.d-block')] if fine else []
@@ -112,15 +123,38 @@ class JazzBakeryScraper(BaseScraper):
             title=card['title'],
             description=description,
             venue_name=venue,
-            address=self.VILLAGE_ADDRESS if at_village or not address else address,
+            address=self.VILLAGE_ADDRESS if at_village else address,
             event_date=moment,
             url=card['info'] or card['tickets'] or self.events_url,
             image_url=card['image'],
             category='Music',
             price=price,
+            price_note=price_note,
+            is_free=is_free,
             latitude=self.VILLAGE_LAT if at_village else None,
             longitude=self.VILLAGE_LNG if at_village else None,
         )
+
+    @staticmethod
+    def _price(soup, fine) -> tuple:
+        """(price, price_note, is_free) from the bold lines of the show page.
+
+        The price is its own bold line ("$50 GA"); the other bold lines are
+        labels, and the fine print also says "Free parking", so only bold lines
+        count. A GA/general amount is preferred over a student or member price.
+        """
+        bold = [b.get_text(' ', strip=True) for b in fine.find_all('strong')] if fine else []
+        buttons = [a.get_text(' ', strip=True) for a in soup.select('a.button')]
+        if any(re.search(r'sold\s*out', t, re.I) for t in bold + buttons):
+            return None, 'Sold out', False
+        general = [m for t in bold for m in [re.search(
+            r'\$\s*(\d+(?:\.\d{2})?)\s*(?:GA|general)\b', t, re.I)] if m]
+        amounts = [m for t in bold for m in [re.search(r'\$\s*(\d+(?:\.\d{2})?)', t)] if m]
+        if amounts:
+            return float((general or amounts)[0].group(1)), '', False
+        if any(re.match(r'\W*(?:admission\W+)?free\b', t, re.I) for t in bold):
+            return None, '', True
+        return None, '', False
 
     @staticmethod
     def _parse_day(text: str) -> Optional[datetime]:

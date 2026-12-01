@@ -8,6 +8,7 @@ from datetime import datetime, timedelta
 import pytest
 
 from src.scrapers.sofitel_riviera31 import SofitelRiviera31Scraper
+from src.scrapers.weekly import la_now
 
 URL = 'https://www.sofitel-los-angeles.com/dining-lounge/happenings/'
 
@@ -31,7 +32,7 @@ def test_generates_next_eight_mondays(mock_geocoding_service):
     events = _run(f'<html><body>{JAZZ}{BURLESQUE}</body></html>')
 
     assert 7 <= len(events) <= 8
-    today = datetime.now().date()
+    today = la_now().date()
     for e in events:
         assert e.event_date.weekday() == 0
         assert (e.event_date.hour, e.event_date.minute) == (20, 30)
@@ -63,3 +64,24 @@ def test_burlesque_copy_alone_does_not_make_a_monday_show(mock_geocoding_service
 @pytest.mark.parametrize('html', ['<html><body><p>Closed for renovation.</p></body></html>', None])
 def test_missing_sentence_or_page_returns_nothing(mock_geocoding_service, html):
     assert _run(html) == []
+
+
+@pytest.mark.unit
+def test_monday_copy_without_a_time_does_not_borrow_the_friday_time(mock_geocoding_service):
+    """Regression: the Friday 'Show start at 10pm' was read as the Monday time."""
+    monday_no_time = JAZZ.replace('Show start at 8:30pm.', 'Call for details.')
+
+    assert _run(f'<html><body>{monday_no_time}{BURLESQUE}</body></html>') == []
+
+
+@pytest.mark.unit
+def test_act_is_named_only_when_the_monday_block_names_it(mock_geocoding_service):
+    named = JAZZ.replace(
+        'Jazz Temple.', 'Jazz Temple! Cello Maestro Ryan Cross and his band play jazz &amp; blues.')
+    (first, *_) = _run(f'<html><body>{named}</body></html>')
+    assert 'with Cello Maestro Ryan Cross and his band' in first.description
+
+    (first, *_) = _run(f'<html><body>{JAZZ}</body></html>')
+    assert 'with' not in first.description
+    assert 'Ryan Cross' not in first.description
+    assert first.description.startswith('Live jazz and blues every Monday at Riviera 31')

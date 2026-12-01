@@ -9,17 +9,18 @@ from datetime import datetime, timedelta
 import pytest
 
 from src.scrapers.georgian_room import GeorgianRoomScraper
+from src.scrapers.weekly import la_now
 
 ROOM_URL = 'https://www.thegeorgian.com/dining/the-georgian-room/'
 
 
 def _long(days):
-    d = datetime.now() + timedelta(days=days)
+    d = la_now() + timedelta(days=days)
     return f'{d:%B} {d.day}, {d.year}'
 
 
 def _full(days, hours='6:00 pm - 9:00 pm'):
-    d = datetime.now() + timedelta(days=days)
+    d = la_now() + timedelta(days=days)
     return f'{d:%A} {d:%B} {d.day}, {d.year}<br>{hours}'
 
 
@@ -74,7 +75,7 @@ def test_series_expands_to_every_detail_page_date(mock_geocoding_service):
     assert first.title == 'Adam Chester Live'
     assert (first.event_date.hour, first.end_date.hour) == (18, 21)
     assert (third.event_date.hour, third.event_date.minute, third.end_date.hour) == (19, 30, 22)
-    assert first.url == f'{_url("adam-chester")}#{first.event_date:%Y-%m-%d}'
+    assert first.url == f'{_url("adam-chester")}#{first.event_date:%Y-%m-%dT%H:%M}'
     assert len({e.url for e in events}) == 3
     assert first.category == 'Music' and first.price is None and first.price_note == ''
     assert first.venue_name == 'The Georgian Room'
@@ -110,7 +111,7 @@ def test_past_dates_are_dropped(mock_geocoding_service):
     events = _run(room, pages)
 
     assert len(events) == 1
-    assert events[0].event_date.date() == (datetime.now() + timedelta(days=1)).date()
+    assert events[0].event_date.date() == (la_now() + timedelta(days=1)).date()
 
 
 @pytest.mark.unit
@@ -121,7 +122,7 @@ def test_detail_page_failure_falls_back_to_the_cards_next_date(mock_geocoding_se
     events = _run(room)
 
     assert len(events) == 1
-    assert events[0].event_date.date() == (datetime.now() + timedelta(days=5)).date()
+    assert events[0].event_date.date() == (la_now() + timedelta(days=5)).date()
     # Hours unknown without the detail page: stored as midnight, which cards hide.
     assert (events[0].event_date.hour, events[0].event_date.minute) == (0, 0)
 
@@ -133,3 +134,60 @@ def test_detail_page_failure_falls_back_to_the_cards_next_date(mock_geocoding_se
 ])
 def test_empty_or_unfetchable_page_returns_nothing(mock_geocoding_service, html):
     assert _run(html) == []
+
+
+@pytest.mark.unit
+def test_two_sets_on_one_day_are_two_events(mock_geocoding_service):
+    """Regression: a date-only URL fragment merged two timed sets on the same day."""
+    room = _room(_card('duo', 'Duo Nights', f'Upcoming: {_long(3)}', 'Live music in the room.'))
+    pages = {_url('duo'): _series_page(_full(3, '1:00 pm - 3:00 pm'), _full(3, '7:00 pm - 9:00 pm'))}
+
+    events = _run(room, pages)
+
+    assert [e.event_date.hour for e in events] == [13, 19]
+    assert len({e.url for e in events}) == 2
+
+
+@pytest.mark.unit
+@pytest.mark.parametrize('blurb', [
+    'Bring your husband for a festive dinner.',
+    'Get your wristband at the door.',
+    'A patriotic brunch.',
+    'Late Night Menu until midnight.',
+])
+def test_music_filter_uses_whole_words(mock_geocoding_service, blurb):
+    room = _room(_card('x', 'Dinner Special', f'Upcoming: {_long(3)}', blurb))
+
+    assert _run(room, {_url('x'): _one_off_page(3)}) == []
+
+
+@pytest.mark.unit
+@pytest.mark.parametrize('blurb', [
+    'A jazz trio plays.', 'Live music nightly.', 'Pianist Javier Santiago.', 'The house band returns.',
+])
+def test_music_filter_still_matches_real_music_copy(mock_geocoding_service, blurb):
+    room = _room(_card('x', 'Evening', f'Upcoming: {_long(3)}', blurb))
+
+    assert len(_run(room, {_url('x'): _one_off_page(3)})) == 1
+
+
+@pytest.mark.unit
+def test_one_unreadable_series_page_does_not_drop_the_rest(mock_geocoding_service, monkeypatch):
+    room = _room(
+        _card('bad', 'Bad Trio', f'Upcoming: {_long(3)}', 'Jazz trio.'),
+        _card('good', 'Good Trio', f'Upcoming: {_long(4)}', 'Jazz trio.'),
+    )
+    real = GeorgianRoomScraper._detail_dates
+
+    def flaky(self, html):
+        if 'BOOM' in html:
+            raise ValueError('boom')
+        return real(self, html)
+
+    monkeypatch.setattr(GeorgianRoomScraper, '_detail_dates', flaky)
+
+    events = _run(room, {_url('bad'): '<html>BOOM</html>', _url('good'): _one_off_page(4)})
+
+    # The unreadable page falls back to its card's own next date; the other series is intact.
+    assert [e.title for e in events] == ['Bad Trio', 'Good Trio']
+    assert (events[1].event_date.hour, events[1].end_date.hour) == (18, 21)

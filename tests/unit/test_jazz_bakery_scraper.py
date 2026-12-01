@@ -9,12 +9,13 @@ from datetime import datetime, timedelta
 import pytest
 
 from src.scrapers.jazz_bakery import JazzBakeryScraper
+from src.scrapers.weekly import la_now
 
 SHOWS_URL = 'https://www.jazzbakery.org/shows/'
 
 
 def _day(days):
-    return (datetime.now() + timedelta(days=days)).strftime('%B %-d, %Y')
+    return (la_now() + timedelta(days=days)).strftime('%B %-d, %Y')
 
 
 def _show(title, days, slug, venue='The Village Studios [Auditorium]'):
@@ -65,7 +66,7 @@ def test_show_gets_time_price_and_village_location(mock_geocoding_service):
     assert len(events) == 1
     e = events[0]
     assert e.title == 'Kurt Trio'
-    assert e.event_date.date() == (datetime.now() + timedelta(days=20)).date()
+    assert e.event_date.date() == (la_now() + timedelta(days=20)).date()
     assert (e.event_date.hour, e.event_date.minute) == (20, 0)
     assert e.price == 50.0 and not e.is_free and e.price_note == ''
     assert e.category == 'Music'
@@ -109,3 +110,47 @@ def test_undated_show_is_skipped(mock_geocoding_service):
 @pytest.mark.parametrize('page', ['<html><body><h1>Upcoming Performances</h1></body></html>', None])
 def test_empty_or_unfetchable_page_returns_nothing(mock_geocoding_service, page):
     assert _run(page) == []
+
+
+@pytest.mark.unit
+def test_off_site_show_without_an_address_keeps_no_village_address(mock_geocoding_service):
+    """Regression: a non-Village show with no address was pinned at the Village Studios."""
+    # No show page was fetched, so the address is unknown.
+    events = _run(_listing(_show('Away Trio', 12, 'away', venue='Santa Monica Hall')))
+
+    (e,) = events
+    assert e.venue_name == 'Santa Monica Hall'
+    assert '1616 Butler' not in e.address
+    assert e.address == ''
+    assert e.latitude != 34.0451869
+
+
+@pytest.mark.unit
+def test_sold_out_and_free_and_ga_price(mock_geocoding_service):
+    sold = 'https://www.jazzbakery.org/event/sold/'
+    free = 'https://www.jazzbakery.org/event/free/'
+    multi = 'https://www.jazzbakery.org/event/multi/'
+    events = _run(_listing(_show('Sold', 10, 'sold'), _show('Free', 11, 'free'), _show('Multi', 12, 'multi')), {
+        sold: _detail(price='SOLD OUT'),
+        free: _detail(price='FREE'),
+        multi: _detail(price='$20 Student / $50 GA'),
+    })
+
+    by_title = {e.title: e for e in events}
+    assert by_title['Sold'].price is None and by_title['Sold'].price_note == 'Sold out'
+    assert by_title['Free'].is_free and by_title['Free'].price is None
+    assert by_title['Multi'].price == 50.0 and not by_title['Multi'].is_free
+
+
+@pytest.mark.unit
+def test_bad_clock_on_a_show_page_drops_no_other_show(mock_geocoding_service):
+    """Regression: '8:75 pm' raised in replace() and emptied the whole scrape."""
+    bad = 'https://www.jazzbakery.org/event/bad/'
+    events = _run(_listing(_show('Bad Clock', 10, 'bad'), _show('Fine', 11, 'fine')),
+                  {bad: _detail(time='8:75 pm'),
+                   'https://www.jazzbakery.org/event/fine/': _detail()})
+
+    assert [e.title for e in events] == ['Bad Clock', 'Fine']
+    assert (events[0].event_date.hour, events[0].event_date.minute) == (0, 0)
+    assert events[1].event_date.hour == 20
+

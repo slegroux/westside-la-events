@@ -8,6 +8,7 @@ from datetime import datetime, timedelta
 import pytest
 
 from src.scrapers.culver_hotel_jazz import CulverHotelJazzScraper
+from src.scrapers.weekly import la_now
 
 PAGE_URL = 'https://www.culverhotel.com/culver-city-california-events'
 
@@ -33,7 +34,7 @@ def _run(html):
 def test_expands_each_stated_slot_for_eight_weeks(mock_geocoding_service):
     events = _run(f'<html><body>{BLOCK}</body></html>')
 
-    today = datetime.now().date()
+    today = la_now().date()
     assert events
     for e in events:
         assert today <= e.event_date.date() <= today + timedelta(days=56)
@@ -73,3 +74,13 @@ def test_tree_lighting_and_other_page_times_are_not_jazz(mock_geocoding_service)
 ])
 def test_no_stated_hours_returns_nothing(mock_geocoding_service, html):
     assert _run(html) == []
+
+
+@pytest.mark.unit
+def test_faq_mention_of_jazz_nights_does_not_lend_opening_hours(mock_geocoding_service):
+    """Regression: a later 'jazz nights' (FAQ) with no Schedule stop read office hours as jazz."""
+    faq = ('<h2>FAQ</h2><p>Are there jazz nights?</p>' + '<p>' + 'x ' * 250 + '</p>'
+           '<p>Front desk: MONDAY-FRIDAY | 9AM-5PM</p>')
+
+    assert _run(f'<html><body>{faq}</body></html>') == []
+

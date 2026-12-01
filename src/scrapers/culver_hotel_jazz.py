@@ -37,6 +37,7 @@ class CulverHotelJazzScraper(BaseScraper):
     VENUE_LNG = -118.3942011
 
     WEEKS = 8
+    MAX_HEADING_GAP = 300  # characters between the heading and its first hours line
 
     def __init__(self):
         super().__init__('Culver Hotel Jazz')
@@ -83,6 +84,12 @@ class CulverHotelJazzScraper(BaseScraper):
             stop = re.search(r'\bSchedule\b|Reserve a table', block, re.I)
             if stop:
                 block = block[:stop.start()]
+
+            # The hours follow the heading directly; a later mention of "jazz
+            # nights" (the FAQ) must not lend it unrelated opening hours.
+            first = _SLOT_RE.search(block)
+            if not first or first.start() > self.MAX_HEADING_GAP:
+                continue
 
             slots = []
             for match in _SLOT_RE.finditer(block):

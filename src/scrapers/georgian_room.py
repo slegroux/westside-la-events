@@ -33,9 +33,10 @@ _DATE_RE = re.compile(
     r'(?:\s+(?P<start>(?i:\d{1,2}(?::\d{2})?\s*[ap]m))\s*-\s*(?P<end>(?i:\d{1,2}(?::\d{2})?\s*[ap]m)))?'
 )
 
+# Whole words only: "husband", "wristband" and "patriotic" are not live music.
 _MUSIC_RE = re.compile(
-    r'live music|late night|vocal|singer|pianist|piano|band\b|trio|quartet|jazz|'
-    r'musician|songwriter|artist in residence|evenings in the georgian room',
+    r'\b(?:live music|vocal(?:s|ists?)?|singers?|pianists?|piano|bands?|trios?|quartets?|jazz|'
+    r'musicians?|songwriters?|artist in residence|evenings in the georgian room)\b',
     re.I,
 )
 
@@ -69,6 +70,9 @@ class GeorgianRoomScraper(BaseScraper):
                      f"dropped: {[c['title'] for c in cards if c not in music]}")
             if not music:
                 return []
+            if len(music) > self.MAX_DETAIL_FETCHES:
+                self.log(f"Capping detail fetches at {self.MAX_DETAIL_FETCHES}; not fetched: "
+                         f"{[c['title'] for c in music[self.MAX_DETAIL_FETCHES:]]}")
             music = music[:self.MAX_DETAIL_FETCHES]
 
             self.prefetch_pages([c['url'] for c in music])
@@ -76,7 +80,11 @@ class GeorgianRoomScraper(BaseScraper):
             events, seen = [], set()
             for card in music:
                 detail = self.fetch_page(card['url'])
-                dates = self._detail_dates(detail) if detail else []
+                try:
+                    dates = self._detail_dates(detail) if detail else []
+                except Exception as e:
+                    self.log(f"Unreadable detail page for '{card['title']}': {e}")
+                    dates = []
                 if not dates:
                     # Detail page unreachable or unreadable: the card's own next date is still real.
                     dates = [d for d in [card['next']] if d]
@@ -86,19 +94,24 @@ class GeorgianRoomScraper(BaseScraper):
                             or (card['url'], moment) in seen:
                         continue
                     seen.add((card['url'], moment))
-                    event = self.create_event(
-                        title=card['title'],
-                        description=card['description'],
-                        venue_name=self.VENUE_NAME,
-                        address=self.VENUE_ADDRESS,
-                        event_date=moment,
-                        end_date=end,
-                        url=f"{card['url']}#{moment:%Y-%m-%d}",
-                        image_url=card['image'],
-                        category='Music',
-                        latitude=self.VENUE_LAT,
-                        longitude=self.VENUE_LNG,
-                    )
+                    try:
+                        # One URL per set: two sets on a day must not merge.
+                        event = self.create_event(
+                            title=card['title'],
+                            description=card['description'],
+                            venue_name=self.VENUE_NAME,
+                            address=self.VENUE_ADDRESS,
+                            event_date=moment,
+                            end_date=end,
+                            url=f"{card['url']}#{moment:%Y-%m-%dT%H:%M}",
+                            image_url=card['image'],
+                            category='Music',
+                            latitude=self.VENUE_LAT,
+                            longitude=self.VENUE_LNG,
+                        )
+                    except Exception as e:
+                        self.log(f"Skipping '{card['title']}' on {moment:%Y-%m-%d}: {e}")
+                        continue
                     if event:
                         events.append(event)
             events.sort(key=lambda e: e.event_date)
@@ -112,24 +125,33 @@ class GeorgianRoomScraper(BaseScraper):
         soup = self.parse_html(html)
         cards, seen = [], set()
         for link in soup.select('a[href^="/events/"]'):
-            href = link['href'].split('#')[0]
-            title_tag = link.find('h3')
-            if href.rstrip('/') == '/events' or not title_tag or href in seen:
+            try:
+                card = self._card(link, seen)
+            except Exception as e:
+                self.log(f'Skipping unreadable happenings card: {e}')
                 continue
-            seen.add(href)
-            paragraphs = [self.clean_text(p.get_text(' ', strip=True)) for p in link.find_all('p')]
-            label = paragraphs[0] if paragraphs else ''
-            blurb = paragraphs[-1] if len(paragraphs) > 1 else ''
-            image = link.find_previous('img', attrs={'uk-img': True})
-            src = (image.get('src') if image else '') or ''
-            cards.append({
-                'url': self.normalize_url(href, self.base_url),
-                'title': self.clean_text(title_tag.get_text(' ', strip=True)),
-                'description': blurb,
-                'next': self._parse_date(label),
-                'image': ('https:' + src) if src.startswith('//') else src,
-            })
+            if card:
+                cards.append(card)
         return cards
+
+    def _card(self, link, seen: set) -> Optional[dict]:
+        href = link['href'].split('#')[0]
+        title_tag = link.find('h3')
+        if href.rstrip('/') == '/events' or not title_tag or href in seen:
+            return None
+        seen.add(href)
+        paragraphs = [self.clean_text(p.get_text(' ', strip=True)) for p in link.find_all('p')]
+        label = paragraphs[0] if paragraphs else ''
+        blurb = paragraphs[-1] if len(paragraphs) > 1 else ''
+        image = link.find_previous('img', attrs={'uk-img': True})
+        src = (image.get('src') if image else '') or ''
+        return {
+            'url': self.normalize_url(href, self.base_url),
+            'title': self.clean_text(title_tag.get_text(' ', strip=True)),
+            'description': blurb,
+            'next': self._parse_date(label),
+            'image': ('https:' + src) if src.startswith('//') else src,
+        }
 
     def _detail_dates(self, html: str) -> List[Tuple[datetime, Optional[datetime]]]:
         """Dates from a series page's 'All upcoming dates' list."""

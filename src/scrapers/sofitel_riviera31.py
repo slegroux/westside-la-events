@@ -27,13 +27,18 @@ class SofitelRiviera31Scraper(BaseScraper):
 
     WEEKS = 8
 
-    # "Every Monday ... Show start at 8:30pm. No Cover": the Friday burlesque
-    # copy has its own "Every Friday", so it can't lend its times.
+    # "Every Monday ... Show start at 8:30pm. No Cover". The window may not cross
+    # another weekday's "Every Friday ..." copy, or that block would lend its
+    # time (a Monday block with no time would read the Friday 10pm).
+    _OTHER_DAY = r'(?:Tues|Wednes|Thurs|Fri|Satur|Sun)day'
     _RULE_RE = re.compile(
-        r'Every\s+Monday\b.{0,800}?Show\s+starts?\s+at\s+'
+        rf'Every\s+Monday\b(?:(?!Every\s+{_OTHER_DAY}\b).){{0,800}}?Show\s+starts?\s+at\s+'
         r'(?P<time>\d{1,2}(?::\d{2})?\s*[ap]\.?m\.?)(?P<tail>.{0,40})',
         re.I,
     )
+    # "Cello Maestro Ryan Cross and his band": the act, only if the Monday block
+    # names one in its own words (the start of the sentence up to "and his band").
+    _ACT_RE = re.compile(r'(?:^|[.!?]\s+)([^.!?]{3,60}?\s+and\s+(?:his|her|their)\s+band)\b')
 
     def __init__(self):
         super().__init__('Sofitel Riviera 31')
@@ -55,14 +60,15 @@ class SofitelRiviera31Scraper(BaseScraper):
                 self.log('Page no longer states "Every Monday ... Show start at"; no events')
                 return []
             free = bool(re.search(r'no\s+cover', rule.group('tail'), re.I))
+            act = self._ACT_RE.search(rule.group(0))
+            who = f' with {act.group(1)}' if act else ''
 
             events = []
             for moment in weekly_occurrences([WEEKDAYS['monday']], clock, self.WEEKS):
                 event = self.create_event(
                     title='Jazz Night at Riviera 31',
-                    description=('Live jazz and blues every Monday with cellist Ryan Cross and his '
-                                 'band at Riviera 31, Sofitel Los Angeles. Seating is by bottle '
-                                 'service. 21+.'),
+                    description=(f'Live jazz and blues every Monday{who} at Riviera 31, '
+                                 'Sofitel Los Angeles. Seating is by bottle service. 21+.'),
                     venue_name=self.VENUE_NAME,
                     address=self.VENUE_ADDRESS,
                     event_date=moment,
