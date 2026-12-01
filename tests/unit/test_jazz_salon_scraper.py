@@ -10,6 +10,7 @@ from datetime import datetime, timedelta
 import pytest
 
 from src.scrapers.jazz_salon import JazzSalonScraper
+from src.scrapers.weekly import la_now
 
 
 def _heading(dt, times='6:30 &#8211; 9:00 PM', weekday=None):
@@ -46,7 +47,7 @@ def _run(html):
 
 
 def _next_sunday(weeks=2):
-    d = datetime.now() + timedelta(days=(6 - datetime.now().weekday()) % 7 + 7 * weeks)
+    d = la_now() + timedelta(days=(6 - la_now().weekday()) % 7 + 7 * weeks)
     return d.replace(hour=0, minute=0, second=0, microsecond=0)
 
 
@@ -150,3 +151,18 @@ def test_no_minimum_note_when_page_omits_it(mock_geocoding_service):
 ])
 def test_empty_or_unrecognised_page_returns_nothing(mock_geocoding_service, html):
     assert _run(html) == []
+
+
+@pytest.mark.unit
+def test_dark_in_a_song_title_is_not_a_closed_night(mock_geocoding_service):
+    """Regression: a bare 'dark' match dropped real shows such as 'Dark Eyes'."""
+    sunday = _next_sunday()
+    html = _page(_entry(
+        _heading(sunday),
+        'Dark Eyes: A Night of Russian Jazz!',
+        '<p>A dark-toned sax meets the standards, including Dark Eyes.</p>',
+    ))
+
+    events = _run(html)
+
+    assert [e.title for e in events] == ['Jazz Salon: Dark Eyes: A Night of Russian Jazz']

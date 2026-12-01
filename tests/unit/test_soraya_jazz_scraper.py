@@ -10,6 +10,7 @@ from datetime import datetime, timedelta
 import pytest
 
 from src.scrapers.soraya_jazz import SorayaJazzScraper
+from src.scrapers.weekly import la_now
 
 
 def _stamp(dt, hour_label='8PM'):
@@ -44,7 +45,7 @@ def _run(html):
 
 
 def _future(days=20):
-    return datetime.now() + timedelta(days=days)
+    return la_now() + timedelta(days=days)
 
 
 @pytest.mark.unit
@@ -64,7 +65,7 @@ def test_parses_card_and_infers_year(mock_geocoding_service):
     assert e.venue_name == 'The Soraya'
     assert e.latitude == SorayaJazzScraper.VENUE_LAT
     assert e.price is None and e.price_note == ''
-    assert e.url == f'https://thesoraya.org/whats-on/en/tb/#{when:%Y-%m-%d}'
+    assert e.url == f'https://thesoraya.org/whats-on/en/tb/#{when:%Y-%m-%d}T20:00'
     assert e.image_url.endswith('resize=640%2C400&gravity')
 
 
@@ -93,7 +94,7 @@ def test_half_hour_start(mock_geocoding_service):
 @pytest.mark.unit
 def test_past_evening_is_dropped(mock_geocoding_service):
     """Yesterday still resolves to this year, then fails the past check."""
-    yesterday = datetime.now() - timedelta(days=1)
+    yesterday = la_now() - timedelta(days=1)
     html = _page(_card('Gone', [_stamp(yesterday)], 'gone'),
                  _card('Soon', [_stamp(_future())], 'soon'))
 
@@ -123,3 +124,15 @@ def test_weekday_mismatch_is_skipped(mock_geocoding_service):
 ])
 def test_empty_or_unrecognised_page_returns_nothing(mock_geocoding_service, html):
     assert _run(html) == []
+
+
+@pytest.mark.unit
+def test_matinee_and_evening_on_one_day_are_two_events(mock_geocoding_service):
+    """Regression: a date-only URL fragment let `seen` drop the second show."""
+    when = _future()
+    html = _page(_card('Matinee Quartet', [_stamp(when, '2PM'), _stamp(when, '8PM')], 'mq'))
+
+    events = _run(html)
+
+    assert [e.event_date.hour for e in events] == [14, 20]
+    assert len({e.url for e in events}) == 2

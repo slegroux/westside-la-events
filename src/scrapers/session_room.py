@@ -26,10 +26,14 @@ from datetime import datetime, timedelta
 from typing import List, Optional
 
 from .base import BaseScraper
+from .weekly import WEEKDAYS, la_now
 from src.data.models import Event
 
 _MONTHS = {m: i for i, m in enumerate(
     ['jan', 'feb', 'mar', 'apr', 'may', 'jun', 'jul', 'aug', 'sep', 'oct', 'nov', 'dec'], 1)}
+
+
+_WEEKDAY_ABBR = {name[:3]: i for name, i in WEEKDAYS.items()}
 
 
 class SessionRoomScraper(BaseScraper):
@@ -48,6 +52,7 @@ class SessionRoomScraper(BaseScraper):
 
     _TIME_RE = re.compile(r'(\d{1,2})(?::(\d{2}))?\s*([ap]m)', re.I)
     _DOORS_RE = re.compile(r'Doors\s+(\d{1,2})(?::(\d{2}))?', re.I)
+    _WEEKDAY_RE = re.compile(r'\b(Mon|Tue|Wed|Thu|Fri|Sat|Sun)[a-z]*\b', re.I)
     _MD_RE = re.compile(r'([A-Za-z]{3})[a-z]*\.?\s+(\d{1,2})')
     _PRICE_RE = re.compile(r'\$\s*(\d+(?:\.\d+)?)')
 
@@ -72,7 +77,7 @@ class SessionRoomScraper(BaseScraper):
             self.log("No srEvents JSON; falling back to the dates list (year inferred)")
             items = self._items_from_list(listed, schedule)
 
-        now = datetime.now()
+        now = la_now()
         seen = set()
         for item in items:
             try:
@@ -109,7 +114,9 @@ class SessionRoomScraper(BaseScraper):
             who = li.select_one('.who')
             note = li.select_one('.muted')
             price = self._PRICE_RE.search(li.select_one('.seat').get_text()) if li.select_one('.seat') else None
+            wd = self._WEEKDAY_RE.search(strong.get_text(' ', strip=True))
             listed[(month, int(m.group(2)))] = {
+                'weekday': _WEEKDAY_ABBR[wd.group(1).lower()] if wd else None,
                 'who': self.clean_text(who.get_text(' ', strip=True)) if who else '',
                 'note': self.clean_text(note.get_text(' ', strip=True)) if note else '',
                 'price': float(price.group(1)) if price else None,
@@ -127,21 +134,33 @@ class SessionRoomScraper(BaseScraper):
             return []
         return [d for d in data if isinstance(d, dict)] if isinstance(data, list) else []
 
+    # A year-less date is read as an upcoming one only within this many days
+    # ahead (about two months, which covers a Nov/Dec page listing Jan/Feb). A
+    # date further out is a stale entry, not a show to move forward a year.
+    _LIST_HORIZON_DAYS = 92
+
     def _items_from_list(self, listed: dict, schedule: str) -> List[dict]:
-        """Build items from the year-less list: next occurrence of each date."""
-        floor = (datetime.now() - timedelta(days=1)).replace(hour=0, minute=0, second=0, microsecond=0)
+        """Build items from the year-less list; stale dates are dropped."""
+        floor = (la_now() - timedelta(days=1)).replace(hour=0, minute=0, second=0, microsecond=0)
+        horizon = floor + timedelta(days=self._LIST_HORIZON_DAYS)
         items = []
         for (month, day), info in listed.items():
+            if not info['who']:
+                continue
             date = None
             for year in (floor.year, floor.year + 1):
                 try:
                     candidate = datetime(year, month, day)
                 except ValueError:
                     continue
-                if candidate >= floor:
-                    date = candidate
-                    break
-            if not date or not info['who']:
+                if not floor <= candidate <= horizon:
+                    continue
+                if info.get('weekday') is not None and candidate.weekday() != info['weekday']:
+                    continue
+                date = candidate
+                break
+            if not date:
+                self.log(f"  - dropping year-less date {month}/{day} (stale or weekday mismatch): {info['who']}")
                 continue
             items.append({
                 'date': date.strftime('%Y-%m-%d'),
@@ -172,8 +191,11 @@ class SessionRoomScraper(BaseScraper):
         description = self.clean_text(' '.join(
             p for p in (item.get('desc', ''), schedule) if p))
 
-        base = str(item.get('href') or self.JAZZ_URL)
-        url = base if '#' in base else f"{base}#{day:%Y-%m-%d}"
+        # One URL per night: keep the page's own anchor for deep-linking but
+        # always add the date, so a shared anchor cannot merge several nights.
+        base, _, anchor = self.normalize_url(
+            str(item.get('href') or self.JAZZ_URL), self.HOME_URL).partition('#')
+        url = f"{base}#{anchor + '-' if anchor else ''}{day:%Y-%m-%d}"
 
         return self.create_event(
             title=title,

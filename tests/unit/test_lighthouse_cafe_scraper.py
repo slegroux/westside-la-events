@@ -10,6 +10,7 @@ from datetime import datetime, timedelta
 import pytest
 
 from src.scrapers.lighthouse_cafe import LighthouseCafeScraper
+from src.scrapers.weekly import la_now
 
 
 def _ordinal(n):
@@ -21,7 +22,7 @@ def _label(dt):
 
 
 def _day(days):
-    return (datetime.now() + timedelta(days=days)).replace(
+    return (la_now() + timedelta(days=days)).replace(
         hour=0, minute=0, second=0, microsecond=0)
 
 
@@ -99,3 +100,20 @@ def test_no_jazz_or_unrecognised_page_returns_nothing(mock_geocoding_service):
     s = LighthouseCafeScraper()
     s.fetch_page = lambda url, retry=3: None
     assert s.scrape() == []
+
+
+@pytest.mark.unit
+def test_january_line_under_a_december_heading_belongs_to_next_year(mock_geocoding_service, monkeypatch):
+    """Regression: a January line still under 'December 2026' resolved to 2026 and was lost."""
+    from datetime import datetime as real_datetime
+    monkeypatch.setattr('src.scrapers.lighthouse_cafe.la_now', lambda: real_datetime(2026, 12, 20, 12))
+    html = _page(
+        'Friday January 8th: Jazz Brunch Matt Greif 10am',
+        'Thursday December 31st: Jazz Jam Session 8pm',
+        heading='December 2026',
+    )
+
+    events = _run(html)
+
+    assert sorted(e.event_date for e in events) == [
+        real_datetime(2026, 12, 31, 20), real_datetime(2027, 1, 8, 10)]

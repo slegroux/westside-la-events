@@ -24,6 +24,7 @@ from datetime import datetime
 from typing import List, Optional
 
 from .base import BaseScraper
+from .weekly import la_now
 from src.data.models import Event
 from src.utils.dates import named_weekday, resolve_year
 
@@ -63,7 +64,7 @@ class CatalinaJazzClubScraper(BaseScraper):
         sections = self.parse_html(html).select('.tw-section')
         self.log(f"Found {len(sections)} listed show(s)")
 
-        now = datetime.now()
+        now = la_now()
         seen = set()
         for section in sections:
             try:

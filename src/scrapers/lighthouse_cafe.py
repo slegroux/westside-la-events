@@ -24,6 +24,7 @@ from datetime import datetime, timedelta
 from typing import List, Optional
 
 from .base import BaseScraper
+from .weekly import la_now
 from src.data.models import Event
 
 
@@ -66,22 +67,24 @@ class LighthouseCafeScraper(BaseScraper):
             return []
 
         soup = self.parse_html(html)
-        now = datetime.now()
+        now = la_now()
         events: List[Event] = []
         seen = set()
         kept = dropped = 0
         year: Optional[int] = None
+        heading_month = 0
 
         for el in soup.find_all(['h1', 'h2', 'h3', 'p']):
             text = self.clean_text(el.get_text(' ', strip=True))
             heading = self._HEADING_RE.match(text) if el.name != 'p' else None
             if heading and heading.group(1).lower() in self._MONTHS:
                 year = int(heading.group(2))
+                heading_month = self._MONTHS[heading.group(1).lower()]
                 continue
             day = self._DAY_RE.match(text)
             if not day:
                 continue
-            date = self._resolve_date(day, year)
+            date = self._resolve_date(day, year, heading_month)
             if not date:
                 self.log(f"  - skipping line with an inconsistent date: {text[:60]}")
                 continue
@@ -112,12 +115,20 @@ class LighthouseCafeScraper(BaseScraper):
                  f"{len(events)} upcoming event(s)")
         return events
 
-    def _resolve_date(self, day, year: Optional[int]):
+    def _resolve_date(self, day, year: Optional[int], heading_month: int = 0):
+        """The line's date, checked against its printed weekday.
+
+        The year comes from the nearest month heading above the line. A line
+        whose month is much earlier than that heading's ("January 1st" still
+        under "December 2026") belongs to the following year.
+        """
         weekday, month_name, day_s = day.group(1), day.group(2), day.group(3)
         month = self._MONTHS.get(month_name.lower())
         if not month:
             return None
-        today = datetime.now().year
+        if year and heading_month - month >= 6:
+            year += 1
+        today = la_now().year
         for y in ([year] if year else [today, today + 1]):
             try:
                 d = datetime(y, month, int(day_s))

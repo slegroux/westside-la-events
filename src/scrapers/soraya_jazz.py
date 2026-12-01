@@ -15,14 +15,16 @@ More Info link, and one date line per performance:
 Dates carry a weekday but no year. The year is the next one on or after
 yesterday in which that month/day exists; the printed weekday must then match,
 otherwise the date is skipped and logged rather than guessed. One card can list
-several performances, so each occurrence gets a ``#YYYY-MM-DD`` URL fragment to
-keep consecutive nights from collapsing into one event on insert.
+several performances, so each occurrence gets a ``#YYYY-MM-DDTHH:MM`` URL
+fragment: consecutive nights, and a matinee plus an evening show on one day,
+must not collapse into one event on insert.
 """
 import re
 from datetime import date, datetime, timedelta
 from typing import List, Optional
 
 from .base import BaseScraper
+from .weekly import la_now
 from src.data.models import Event
 
 
@@ -73,8 +75,8 @@ class SorayaJazzScraper(BaseScraper):
             self.log("No event cards on the page; returning no events")
             return events
 
-        now = datetime.now()
-        today = date.today()
+        now = la_now()
+        today = now.date()
         seen = set()
         skipped = 0
         for card in cards:
@@ -142,7 +144,7 @@ class SorayaJazzScraper(BaseScraper):
                 venue_name=self.VENUE_NAME,
                 address=self.VENUE_ADDRESS,
                 event_date=start,
-                url=f"{link_url.split('#')[0]}#{start:%Y-%m-%d}",
+                url=f"{link_url.split('#')[0]}#{start:%Y-%m-%dT%H:%M}",
                 image_url=image_url,
                 category='Music',
                 latitude=self.VENUE_LAT,

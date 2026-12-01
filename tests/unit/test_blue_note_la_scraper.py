@@ -11,6 +11,7 @@ from datetime import datetime, timedelta
 import pytest
 
 from src.scrapers.blue_note_la import BlueNoteLAScraper
+from src.scrapers.weekly import la_now
 
 SLUG = 'https://www.bluenotejazz.com/la/tm-event/{}/'
 
@@ -58,7 +59,7 @@ def _serve(scraper, shows):
 
 
 def _future(days=10):
-    return (datetime.now() + timedelta(days=days)).replace(hour=0, minute=0, second=0, microsecond=0)
+    return (la_now() + timedelta(days=days)).replace(hour=0, minute=0, second=0, microsecond=0)
 
 
 @pytest.mark.unit
@@ -136,7 +137,7 @@ def test_fetches_current_and_next_month_only(mock_geocoding_service):
 
     scraper.scrape()
 
-    now = datetime.now()
+    now = la_now()
     nxt = now.replace(day=1) + timedelta(days=32)
     assert len(fetched) == 2
     assert f'month={now.month}&yr={now.year}' in fetched[0]

@@ -25,6 +25,7 @@ from datetime import datetime
 from typing import List, Optional
 
 from .base import BaseScraper
+from .weekly import la_now
 from src.data.models import Event
 
 
@@ -50,7 +51,7 @@ class BlueNoteLAScraper(BaseScraper):
     def scrape(self) -> List[Event]:
         self.log("Starting scrape of Blue Note Los Angeles...")
         events: List[Event] = []
-        now = datetime.now()
+        now = la_now()
         seen = set()
 
         for offset in range(self.MONTHS_AHEAD):

@@ -27,6 +27,7 @@ from datetime import datetime
 from typing import List, Optional, Tuple
 
 from .base import BaseScraper
+from .weekly import la_now
 from src.data.models import Event
 
 
@@ -61,7 +62,11 @@ class JazzSalonScraper(BaseScraper):
         re.I,
     )
     _MINIMUM_RE = re.compile(r'\$\d+\s*/\s*person minimum[^.]*', re.I)
-    _DARK_RE = re.compile(r'\bdark\b|buyout', re.I)
+    # Only phrases that say the room is closed: a bare "dark" would drop a real
+    # show such as "Dark Eyes" or "a dark-toned sax".
+    _DARK_RE = re.compile(
+        r'\bdark\s+(?:tonight|this\s+\w+|on\s+\w+)\b|\b(?:will\s+be|is|are)\s+dark\b|\bbuyout\b',
+        re.I)
 
     # A first line this short is just a label for the next line ("Val Monroe!").
     _SHORT_LINE = 30
@@ -86,7 +91,7 @@ class JazzSalonScraper(BaseScraper):
             return events
 
         note = self._minimum_note(soup)
-        now = datetime.now()
+        now = la_now()
         seen = set()
         for header, lines, image in entries:
             try:
