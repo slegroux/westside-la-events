@@ -602,6 +602,14 @@ EVENT_SOURCES = {
         'region': 'beyond',
         'note': 'Downtown LA jazz lounge behind Au Lac; Wix Events list embedded in the home page, venue pinned (Wix pin is wrong)'
     },
+    'mayflower_club': {
+        'name': 'The Mayflower Club',
+        'url': 'https://mayflowerclub.com/',
+        'enabled': True,
+        'uses_api': False,
+        'region': 'beyond',
+        'note': 'North Hollywood social club; schema.org Event JSON-LD on the home page (lenient dates), only big band / jazz / swing / dixieland items kept'
+    },
     'monday_evening_concerts': {
         'name': 'Monday Evening Concerts',
         'url': 'https://www.mondayeveningconcerts.org',

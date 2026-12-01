@@ -53,6 +53,7 @@ from .laist import LAistScraper
 from .la_puglia import LaPugliaScraper
 from .losangelesfunevents import LosAngelesFunEventsScraper
 from .latechevents import LATechEventsScraper
+from .mayflower_club import MayflowerClubScraper
 from .mccabes import McCabesScraper
 from .meetup import MeetupScraper
 from .monday_evening_concerts import MondayEveningConcertsScraper
@@ -194,6 +195,7 @@ SCRAPER_MAP: Dict[str, Type] = {
     'prs_la': PhilosophicalResearchSocietyScraper,
     'world_stage': WorldStageScraper,
     'birds_of_a_feather': BirdsOfAFeatherScraper,
+    'mayflower_club': MayflowerClubScraper,
     'monday_evening_concerts': MondayEveningConcertsScraper,
     'bergamot_station': BergamotStationScraper,
     'sparc': SparcScraper,
