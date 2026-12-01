@@ -108,7 +108,7 @@ class MeetupScraper(BaseScraper):
                 pass
 
         # Group info (for location context)
-        group_ref = event_data.get('group', {}).get('__ref')
+        group_ref = (event_data.get('group') or {}).get('__ref')
         group_name = ''
         if group_ref and group_ref in apollo_state:
             group = apollo_state[group_ref]
@@ -144,7 +144,7 @@ class MeetupScraper(BaseScraper):
 
         # Image
         image_url = ""
-        photo_ref = event_data.get('featuredEventPhoto', {}).get('__ref')
+        photo_ref = (event_data.get('featuredEventPhoto') or {}).get('__ref')
         if photo_ref and photo_ref in apollo_state:
             photo = apollo_state[photo_ref]
             base_url = photo.get('baseUrl', '')
@@ -163,7 +163,7 @@ class MeetupScraper(BaseScraper):
             is_free = False
 
         # RSVP count (could be useful)
-        rsvp_data = event_data.get('rsvps', {})
+        rsvp_data = event_data.get('rsvps') or {}
         attendee_count = rsvp_data.get('totalCount', 0)
 
         # Category - will be auto-classified

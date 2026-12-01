@@ -9,6 +9,21 @@ from .base import BaseScraper
 from src.data.models import Event
 
 
+# Westwood campus (Royce Quad). Events listed by building name alone, with no
+# location, or online are placed here: the geocoder cannot resolve a bare
+# building name, and "Los Angeles, CA 90095" resolves to downtown LA.
+UCLA_CAMPUS = (34.0722, -118.4427)
+UCLA_CAMPUS_ADDRESS = 'UCLA, Los Angeles, CA 90095'
+
+# Bare venue names that are UCLA's but not on the Westwood campus; they are
+# geocoded from these addresses instead.
+OFF_CAMPUS_VENUES = {
+    'hammer museum': '10899 Wilshire Blvd, Los Angeles, CA 90024',
+    'billy wilder theater': '10899 Wilshire Blvd, Los Angeles, CA 90024',
+    'william andrews clark memorial library': '2520 Cimarron St, Los Angeles, CA 90018',
+}
+
+
 class UCLAScraper(BaseScraper):
     """Scraper for UCLA community events."""
 
@@ -106,11 +121,22 @@ class UCLAScraper(BaseScraper):
         is_virtual = bool(card.select_one('.event-card-virtuallocation')) or \
             location_text.lower() in ('zoom', 'digital event', 'online', 'virtual')
 
+        latitude = longitude = None
         if is_virtual or not location_text:
             venue_name = 'UCLA'
-            address = 'Los Angeles, CA 90095'
+            address = UCLA_CAMPUS_ADDRESS
+            latitude, longitude = UCLA_CAMPUS
+        elif location_text.lower() in OFF_CAMPUS_VENUES:
+            venue_name = location_text
+            address = OFF_CAMPUS_VENUES[location_text.lower()]
+        elif ',' not in location_text and '\u2022' not in location_text:
+            # A bare building or room name ("Powell 186", "John Wooden Center").
+            # Off-campus listings carry a city ("Venue \u2022 City") or an address.
+            venue_name = location_text
+            address = f"{location_text}, {UCLA_CAMPUS_ADDRESS}"
+            latitude, longitude = UCLA_CAMPUS
         else:
-            # location_text is usually "Venue, Street, City, State Zip".
+            # "Venue, Street, City, State Zip" or "Venue \u2022 City State".
             venue_name = location_text.split(',')[0].strip()
             address = location_text
 
@@ -135,4 +161,6 @@ class UCLAScraper(BaseScraper):
             url=url,
             image_url=image_url,
             is_free=True,
+            latitude=latitude,
+            longitude=longitude,
         )
