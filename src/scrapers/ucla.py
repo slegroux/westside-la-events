@@ -23,6 +23,12 @@ OFF_CAMPUS_VENUES = {
     'william andrews clark memorial library': '2520 Cimarron St, Los Angeles, CA 90018',
 }
 
+# Words that mark a bare name as a venue that may be off campus (UCLA football
+# at the Rose Bowl, a game at an arena). Those go to the geocoder and the geo
+# filter rather than being pinned to campus.
+OFF_CAMPUS_WORDS = ('bowl', 'stadium', 'arena', 'lodge', 'park', 'beach', 'hotel')
+VIRTUAL_LOCATIONS = ('zoom', 'digital event', 'online', 'virtual')
+
 
 class UCLAScraper(BaseScraper):
     """Scraper for UCLA community events."""
@@ -118,8 +124,9 @@ class UCLAScraper(BaseScraper):
         # Location text drives the geo-fence (e.g. an off-campus Hammer address).
         loc_elem = card.select_one('.event-card-location')
         location_text = self.clean_text(loc_elem.get_text()) if loc_elem else ''
-        is_virtual = bool(card.select_one('.event-card-virtuallocation')) or \
-            location_text.lower() in ('zoom', 'digital event', 'online', 'virtual')
+        # A card can carry both a stream link and a physical place; the place
+        # decides where the event is.
+        is_virtual = location_text.lower() in VIRTUAL_LOCATIONS
 
         latitude = longitude = None
         if is_virtual or not location_text:
@@ -129,6 +136,12 @@ class UCLAScraper(BaseScraper):
         elif location_text.lower() in OFF_CAMPUS_VENUES:
             venue_name = location_text
             address = OFF_CAMPUS_VENUES[location_text.lower()]
+        elif (',' not in location_text and '\u2022' not in location_text
+              and any(w in location_text.lower().split() for w in OFF_CAMPUS_WORDS)):
+            # A bare stadium/arena name may or may not be on campus; geocode it
+            # in Los Angeles (bare, "Drake Stadium" resolves to Iowa).
+            venue_name = location_text
+            address = f"{location_text}, Los Angeles, CA"
         elif ',' not in location_text and '\u2022' not in location_text:
             # A bare building or room name ("Powell 186", "John Wooden Center").
             # Off-campus listings carry a city ("Venue \u2022 City") or an address.

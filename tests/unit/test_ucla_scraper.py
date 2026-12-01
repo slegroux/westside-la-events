@@ -78,3 +78,24 @@ def test_known_off_campus_venue_is_geocoded_from_its_address():
     assert event is not None
     assert geo.calls and '10899 Wilshire Blvd' in geo.calls[0]
     assert (event.latitude, event.longitude) == (34.0597, -118.4434)
+
+
+def test_hybrid_card_follows_its_physical_location():
+    geo = _Recorder(coords=(33.7701, -118.1937))  # Long Beach
+    event = _scraper(geo)._parse_card(_card('Watch Me! Sports Bar • Long Beach', virtual=True))
+    assert event is None
+    assert geo.calls == ['Watch Me! Sports Bar • Long Beach']
+
+
+def test_bare_stadium_name_is_geocoded_in_los_angeles():
+    geo = _Recorder(coords=(34.1613, -118.1677))  # Pasadena
+    event = _scraper(geo)._parse_card(_card('Rose Bowl'))
+    assert event is None
+    assert geo.calls == ['Rose Bowl, Los Angeles, CA']
+
+
+def test_comma_location_is_geocoded_verbatim():
+    geo = _Recorder(coords=(34.2700, -118.7800))  # Simi Valley
+    event = _scraper(geo)._parse_card(_card('Iceoplex, Simi Valley'))
+    assert event is None
+    assert geo.calls == ['Iceoplex, Simi Valley']

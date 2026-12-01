@@ -33,3 +33,16 @@ def test_event_with_null_photo_rsvps_and_group_still_parses(mock_geocoding_servi
     assert event is not None
     assert event.venue_name == 'The Victorian'
     assert not event.image_url
+
+
+def test_null_venue_fields_and_title_do_not_raise(mock_geocoding_service):
+    state = {'Venue:2': {'__typename': 'Venue', 'name': None, 'address': '2640 Main St',
+                         'city': 'Santa Monica', 'state': None, 'zip': None}}
+    scraper = MeetupScraper()
+    assert scraper._parse_event_from_apollo({'title': None}, state) is None
+    event = scraper._parse_event_from_apollo({
+        'title': 'Beach Cleanup', 'description': None, 'eventUrl': None,
+        'dateTime': '2099-01-14T09:00:00-08:00', 'venue': {'__ref': 'Venue:2'},
+    }, state)
+    assert event is not None
+    assert event.address == '2640 Main St, Santa Monica, CA'

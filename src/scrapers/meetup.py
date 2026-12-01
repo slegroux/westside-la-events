@@ -88,15 +88,15 @@ class MeetupScraper(BaseScraper):
             Event object or None if parsing fails
         """
         # Title
-        title = event_data.get('title', '')
+        title = event_data.get('title') or ''
         if not title:
             return None
 
         # Description
-        description = event_data.get('description', '')
+        description = event_data.get('description') or ''
 
         # URL
-        url = event_data.get('eventUrl', '')
+        url = event_data.get('eventUrl') or ''
 
         # Date
         event_date = None
@@ -112,7 +112,7 @@ class MeetupScraper(BaseScraper):
         group_name = ''
         if group_ref and group_ref in apollo_state:
             group = apollo_state[group_ref]
-            group_name = group.get('name', '')
+            group_name = group.get('name') or ''
 
         # Venue/Location - extract from venue object in Apollo state
         venue_name = ""
@@ -127,11 +127,11 @@ class MeetupScraper(BaseScraper):
             venue_data = apollo_state.get(venue_data['__ref'], {})
 
         if isinstance(venue_data, dict) and venue_data.get('__typename') == 'Venue':
-            venue_name = venue_data.get('name', '')
+            venue_name = venue_data.get('name') or ''
             street = (venue_data.get('address') or '').strip().rstrip(',')
-            city = venue_data.get('city', '')
-            state = venue_data.get('state', 'CA')
-            zip_code = venue_data.get('zip', '')
+            city = venue_data.get('city') or ''
+            state = venue_data.get('state') or 'CA'
+            zip_code = venue_data.get('zip') or ''
             parts = [p for p in [street, city, state, zip_code] if p]
             if parts:
                 address = ', '.join(parts)
