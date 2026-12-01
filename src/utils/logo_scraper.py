@@ -140,6 +140,8 @@ class LogoScraper:
         'Eventbrite': 'https://cdn.evbstatic.com/s3-build/fe/build/images/eblogo_white.72eb78bc.svg',
         "M.I.'s Westside Comedy Theater": 'https://westsidecomedy.com/wp-content/uploads/2025/03/WSC-logo.png',
         'Townhouse & Del Monte': 'https://dice-media.imgix.net/attachments/2024-12-09/334163d4-e394-4536-843f-9c099fbc958a.jpg?rect=0%2C0%2C1470%2C1470&w=256',
+        'Jazz at The Soraya': 'https://thesoraya.org/themes/childtheme/static/favicon/apple-touch-icon.png',
+        'The Jazz Salon': 'https://static.wixstatic.com/media/60a318_1cd130674cb7459ba0e595e4216eb661%7Emv2.png/v1/fill/w_192%2Ch_192%2Clg_1%2Cusm_0.66_1.00_0.01/60a318_1cd130674cb7459ba0e595e4216eb661%7Emv2.png',
         'Zebulon': 'https://dice-media.imgix.net/attachments/2021-03-18/9a27338f-1fc4-41be-8bfb-64ad9ab04f53.jpg?rect=0%2C8%2C386%2C386&w=256',
         "Harvelle's": 'https://files.seatengine.com/styles/logos/435/original/logo.png?1631247224',
         'Villa Aurora & Thomas Mann House': 'https://www.vatmh.org/files/theme/img/vatmh-mob.svg',
