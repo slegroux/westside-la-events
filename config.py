@@ -1216,6 +1216,54 @@ EVENT_SOURCES = {
         'region': 'beyond',
         'note': 'Historic Filipinotown arts space (2220 Beverly Blvd); concerts, screenings, readings. The site only embeds a DICE widget, so events are read from the JSON-LD on the public DICE venue page (dice.fm/venue/2220-arts--archives-bdyv). Outside the Westside box, shown in the beyond tab'
     },
+    'ica_la': {
+        'name': 'ICA LA',
+        'url': 'https://www.theicala.org/en/calendar',
+        'enabled': True,
+        'uses_api': False,
+        'region': 'beyond',
+        'note': 'DTLA Arts District contemporary art museum (1717 E 7th St); talks, tours, screenings, performances with start times. Read from the server-rendered calendar HTML (year inferred; offsite events dropped). Outside the Westside box, shown in the beyond tab'
+    },
+    'armory_arts': {
+        'name': 'Armory Center for the Arts',
+        'url': 'https://armoryarts.org/calendar/events',
+        'enabled': True,
+        'uses_api': False,
+        'region': 'beyond',
+        'note': 'Pasadena arts center (145 N Raymond Ave); workshops, talks, sales, free community events. Upcoming cards from the HTML listing, times and price from the JSON-LD Event on each event page. Outside the Westside box, shown in the beyond tab'
+    },
+    'charlie_james': {
+        'name': 'Charlie James Gallery',
+        'url': 'https://www.cjamesgallery.com/exhibitions',
+        'enabled': True,
+        'uses_api': False,
+        'region': 'beyond',
+        'note': 'Chinatown gallery (969 Chung King Rd); current exhibition and its stated opening reception. Squarespace blog JSON; the run and reception dates are read from the post text. Outside the Westside box, shown in the beyond tab'
+    },
+    'one_archives': {
+        'name': 'ONE Archives at USC',
+        'url': 'https://one.usc.edu/events',
+        'enabled': True,
+        'uses_api': False,
+        'region': 'beyond',
+        'note': 'West Adams LGBTQ archive and museum (909 W Adams Blvd, USC Libraries); exhibitions kept while on view plus timed programs. Drupal HTML event cards. Outside the Westside box, shown in the beyond tab'
+    },
+    'lace': {
+        'name': 'LACE',
+        'url': 'https://welcometolace.org/events/',
+        'enabled': True,
+        'uses_api': False,
+        'region': 'beyond',
+        'note': 'Hollywood contemporary art space (6522 Hollywood Blvd); mostly off-site events and benefits. WordPress posts whose date, time, venue and address are read from the excerpt text. Outside the Westside box, shown in the beyond tab'
+    },
+    'corey_helford': {
+        'name': 'Corey Helford Gallery',
+        'url': 'https://coreyhelfordgallery.com/shows/corey-helford/year:2026/',
+        'enabled': True,
+        'uses_api': False,
+        'region': 'beyond',
+        'note': 'Boyle Heights lowbrow and pop-surrealist gallery (571 S Anderson St); solo shows kept while on view. Hand-built HTML show grid by year, dates only. Outside the Westside box, shown in the beyond tab'
+    },
     'social_lingo_la': {
         'name': 'Social Lingo LA',
         'url': 'https://www.meetup.com/social-lingo-la/',
