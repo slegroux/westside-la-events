@@ -550,6 +550,13 @@ EVENT_SOURCES = {
         'uses_api': False,
         'note': "Live-music residencies in The Georgian Room (The Georgian Hotel, 1415 Ocean Ave, Santa Monica). Series cards from the room's Happenings slider; each series' /events/<slug>/ page gives every date and its hours (capped detail fetches). Non-music hotel happenings are dropped"
     },
+    'casa_del_mar': {
+        'name': 'Hotel Casa del Mar',
+        'url': 'https://www.hotelcasadelmar.com/dining/lobby-lounge/',
+        'enabled': True,
+        'uses_api': False,
+        'note': "Nightly live music in the Lobby Lounge at Hotel Casa del Mar (1910 Ocean Way, Santa Monica). Reads the page's server-rendered Live Entertainment calendar (about two weeks ahead): performer, set times, bio. Other hotel happenings come via Visit Santa Monica"
+    },
     'culver_hotel_jazz': {
         'name': 'Culver Hotel Jazz',
         'url': 'https://www.culverhotel.com/culver-city-california-events',

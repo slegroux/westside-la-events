@@ -155,6 +155,7 @@ class LogoScraper:
         'Jazz Bakery': 'https://www.jazzbakery.org/cms/wp-content/uploads/2025/08/cropped-favicon-192x192.jpg',
         'Sofitel Riviera 31': 'https://www.sofitel-los-angeles.com/wp-content/themes/sofitel-template/images/favicon/apple-touch-icon-180x180.png',
         'Georgian Room': 'https://thegeorgian-cdn.zambezimarketing.io/assets/files/1/favicon-96x96.png',
+        'Hotel Casa del Mar': 'https://s3.amazonaws.com/uploads.edwardthomasco.com/uploads/sites/2/2024/12/11095718/Casa_Logo_Teal_TextOnly.svg',
         # The hotel's own wordmark is white on transparent (invisible on cards),
         # so static/logos/culver_hotel_jazz.svg is that same SVG recoloured dark
         # and committed; download_logo uses the committed file before this URL.

@@ -40,6 +40,7 @@ from .broad_stage import BroadStageScraper
 from .brightside import BrightsideScraper
 from .caam import CAAMScraper
 from .cap_ucla import CAPUCLAScraper
+from .casa_del_mar import CasaDelMarScraper
 from .charlie_james import CharlieJamesGalleryScraper
 from .corey_helford import CoreyHelfordGalleryScraper
 from .craft_contemporary import CraftContemporaryScraper
@@ -245,6 +246,7 @@ SCRAPER_MAP: Dict[str, Type] = {
     'jazz_bakery': JazzBakeryScraper,
     'sofitel_riviera31': SofitelRiviera31Scraper,
     'georgian_room': GeorgianRoomScraper,
+    'casa_del_mar': CasaDelMarScraper,
     'culver_hotel_jazz': CulverHotelJazzScraper,
     'vatmh': VATMHScraper,
     'aviator_nation': AviatorNationScraper,
