@@ -79,6 +79,7 @@ from .kcrw import KCRWScraper
 from .kidspace import KidspaceScraper
 from .kinn import KinnScraper
 from .kulaks_woodshed import KulaksWoodshedScraper
+from .la_audubon import LAAudubonScraper
 from .la_galleries import KarmaGalleryScraper, MatthewMarksGalleryScraper, SpruethMagersGalleryScraper
 from .laband_gallery import LabandGalleryScraper
 from .lace import LACEScraper
@@ -93,6 +94,7 @@ from .losangelesfunevents import LosAngelesFunEventsScraper
 from .latechevents import LATechEventsScraper
 from .lighthouse_cafe import LighthouseCafeScraper
 from .lodge_room import LodgeRoomScraper
+from .macaroni_kid import MacaroniKidSantaMonicaScraper
 from .mak_center import MakCenterScraper
 from .mayflower_club import MayflowerClubScraper
 from .mccabes import McCabesScraper
@@ -118,9 +120,11 @@ from .redcat import RedcatScraper
 from .recreation_cafe import RecreationCafeScraper
 from .resident_advisor import ResidentAdvisorScraper
 from .rockhouse_1720 import Rockhouse1720Scraper
+from .runway_playa_vista import RunwayPlayaVistaScraper
 from .io_music_academy import IOMusicAcademyScraper
 from .saban_theatre import SabanTheatreScraper
 from .santa_monica import SantaMonicaScraper
+from .santa_monica_place import SantaMonicaPlaceScraper
 from .santamonica_events import SantaMonicaEventsScraper
 from .session_room import SessionRoomScraper
 from .skirball import SkirballScraper
@@ -132,12 +136,14 @@ from .sounds_like_la import SoundsLikeLAScraper
 from .teragram_ballroom import TeragramBallroomScraper
 from .the_broad import TheBroadScraper
 from .the_crow import TheCrowScraper
+from .the_grove import TheGroveScraper
 from .the_mint import TheMintScraper
 from .the_smell import TheSmellScraper
 from .the_wallis import TheWallisScraper
 from .timeout import TimeoutScraper
 from .tockify import PhilosophicalResearchSocietyScraper, WorldStageScraper
 from .townhouse_venice import TownhouseVeniceScraper
+from .treepeople import TreePeopleScraper
 from .tripp import TrippScraper
 from .troubadour import TroubadourScraper
 from .ucla import UCLAScraper
@@ -155,6 +161,7 @@ from .vibrato import VibratoScraper
 from .victorian import VictorianScraper
 from .west_hollywood import WestHollywoodScraper
 from .wende_museum import WendeMuseumScraper
+from .westfield_century_city import WestfieldCenturyCityScraper
 from .westside_comedy import WestsideComedyScraper
 from .william_turner import WilliamTurnerScraper
 from .wix_events import HighwaysScraper, SamFirstScraper
@@ -262,6 +269,13 @@ SCRAPER_MAP: Dict[str, Type] = {
     'raymond_kabbaz': RaymondKabbazScraper,
     'ucla_botanical': UCLABotanicalScraper,
     'parks_ca': ParksCaliforniaScraper,
+    'macaroni_kid': MacaroniKidSantaMonicaScraper,
+    'santa_monica_place': SantaMonicaPlaceScraper,
+    'westfield_century_city': WestfieldCenturyCityScraper,
+    'the_grove': TheGroveScraper,
+    'runway_playa_vista': RunwayPlayaVistaScraper,
+    'la_audubon': LAAudubonScraper,
+    'treepeople': TreePeopleScraper,
     'kinn': KinnScraper,
     'casual_creative': CasualCreativeScraper,
     'latechevents': LATechEventsScraper,
