@@ -426,6 +426,20 @@ def _prefer_timed(primary_dt, secondary_dt):
     return primary_dt or secondary_dt
 
 
+def _merged_region(primary: Event, secondary: Event) -> str:
+    """Region of a merged event.
+
+    A re-scrape by the same source is the source's current word on its tab, so
+    it wins: moving a scraper to another region (REGION) moves its stored
+    events on the next scrape. Across sources the primary's region is kept,
+    since its source is the one kept; falling back to the 'westside' default
+    there would quietly move a curated out-of-area event into the main tab.
+    """
+    if primary.source == secondary.source and getattr(secondary, 'region', None):
+        return secondary.region
+    return getattr(primary, 'region', None) or getattr(secondary, 'region', None) or 'westside'
+
+
 def merge_event_data(primary: Event, secondary: Event) -> Event:
     """
     Merge data from two duplicate events, preferring non-empty values.
@@ -464,10 +478,7 @@ def merge_event_data(primary: Event, secondary: Event) -> Event:
         price=secondary.price if secondary.price is not None or sold_out else primary.price,
         is_free=secondary.is_free if secondary.is_free is not None else primary.is_free,
         price_note=secondary.price_note,  # Always use secondary's price_note (may be empty to clear old value)
-        # Region follows the primary, whose source is the one being kept. Left
-        # unset it would fall back to the 'westside' default, quietly moving a
-        # curated out-of-area event into the main tab on the next re-scrape.
-        region=getattr(primary, 'region', None) or getattr(secondary, 'region', None) or 'westside',
+        region=_merged_region(primary, secondary),
         created_at=primary.created_at,
         updated_at=datetime.now()
     )

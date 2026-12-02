@@ -551,6 +551,22 @@ class TestMergeEventData:
         assert merged.source == "Primary"
         assert merged.id == 1
 
+    def test_same_source_rescrape_updates_region(self):
+        """A source moved to another tab moves its stored events on re-scrape."""
+        stored = Event(id=1, title="Show", source="Vibrato Grill Jazz",
+                       event_date=datetime(2025, 11, 12), region="beyond")
+        rescraped = Event(title="Show", source="Vibrato Grill Jazz",
+                          event_date=datetime(2025, 11, 12), region="westside")
+        assert merge_event_data(stored, rescraped).region == "westside"
+
+    def test_other_source_does_not_change_region(self):
+        """A duplicate from another source keeps the kept source's region."""
+        stored = Event(id=1, title="Show", source="Lodge Room",
+                       event_date=datetime(2025, 11, 12), region="beyond")
+        other = Event(title="Show", source="Resident Advisor",
+                      event_date=datetime(2025, 11, 12), region="westside")
+        assert merge_event_data(stored, other).region == "beyond"
+
     def test_fills_missing_fields(self):
         """Should fill missing fields from secondary."""
         primary = Event(
