@@ -82,6 +82,16 @@ def test_parse_show_time_price_and_fields(mock_geocoding_service):
 
 
 @pytest.mark.unit
+def test_price_after_a_long_bio_is_still_read(mock_geocoding_service):
+    bio = 'A long artist biography sentence. ' * 25  # past the 600-character cut
+    events = _run(_page(_ld('Long Bio Show', _future(hour=19), bio + 'Tickets $49 / $129.')))
+
+    (e,) = events
+    assert e.price == 49.0 and e.price_note == '$49–$129'
+    assert e.description.endswith('…')
+
+
+@pytest.mark.unit
 def test_unpadded_date_and_bogus_summer_offset(mock_geocoding_service):
     """A single-digit month/day/hour parses; the constant -8:00 offset is ignored."""
     when = datetime(datetime.now().year + 1, 7, 4, 9, 30)

@@ -97,7 +97,11 @@ class KulaksWoodshedScraper(BaseScraper):
 
         seen = set()
         for block_heading, lines in blocks:
-            event = self._parse_block(block_heading, lines, now)
+            try:
+                event = self._parse_block(block_heading, lines, now)
+            except Exception as e:  # one malformed entry must not lose the rest
+                self.log(f"  - skipping '{lines[0] if lines else '?'}': {e}")
+                continue
             if not event or event.url in seen:
                 continue
             seen.add(event.url)

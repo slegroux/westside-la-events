@@ -88,8 +88,13 @@ class TroubadourScraper(BaseScraper):
             detail_fetches += 1
             start, doors = self._detail_times(url)
             if not start:
-                self.log(f"  - skipping '{title}': no start time on its page")
-                continue
+                # No "Event Starts" line: the doors time is the earliest stated
+                # time, as Teragram and 1720 store it.
+                doors_time = parse_time_range(doors, default_pm=False) if doors else None
+                if not doors_time:
+                    self.log(f"  - skipping '{title}': no start or doors time on its page")
+                    continue
+                start = doors_time[0]
 
             when = datetime.combine(day, start)
             if when < now:
@@ -97,8 +102,11 @@ class TroubadourScraper(BaseScraper):
 
             tagline = item.select_one('h4.tagline')
             parts = []
-            if tagline and self.clean_text(tagline.get_text(' ')):
-                parts.append(f"With {self.clean_text(tagline.get_text(' '))}")
+            tag = self.clean_text(tagline.get_text(' ')) if tagline else ''
+            if tag:
+                acts = re.sub(r'^(?:with|w/)\s+', '', tag, flags=re.IGNORECASE)
+                # A tour name is shown as is; anything else names support acts.
+                parts.append(tag if re.search(r'\btour\b', tag, re.IGNORECASE) else f"With {acts}")
             if doors:
                 parts.append(f"Doors {doors}")
 

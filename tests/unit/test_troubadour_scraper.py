@@ -32,8 +32,9 @@ def _item(slug, title, when, tagline='', button='Buy Tickets'):
 
 def _detail(start='7:00 PM', doors='7:00 PM'):
     starts = f'<li class="item sidebar_event_starts"><div class="label">Event Starts</div><span> {start}</span></li>' if start else ''
+    doors_li = f'<li class="item sidebar_doors_open"><div class="label">Doors Open</div><span>{doors}</span></li>' if doors else ''
     return f'''<html><body><ul class="eventDetailList">{starts}
-      <li class="item sidebar_doors_open"><div class="label">Doors Open</div><span>{doors}</span></li></ul></body></html>'''
+      {doors_li}</ul></body></html>'''
 
 
 def _run(items, details=None):
@@ -80,13 +81,17 @@ def test_skips_private_sold_out_flag_and_missing_time(mock_geocoding_service):
         [
             _item('private-event', 'PRIVATE EVENT', _day(3)),
             _item('sold-1', 'Sold Show', _day(4), button='SOLD OUT'),
+            _item('doorsonly-1', 'Doors Only Show', _day(5)),
             _item('notime-1', 'No Time Show', _day(5)),
             _item('gone-1', 'Detail Gone', _day(6)),
         ],
-        {'sold-1': _detail(), 'notime-1': _detail(start=None)},
+        {'sold-1': _detail(), 'doorsonly-1': _detail(start=None, doors='8:00 PM'),
+         'notime-1': _detail(start=None, doors=None)},
     )
-    assert [e.title for e in events] == ['Sold Show']
+    assert [e.title for e in events] == ['Sold Show', 'Doors Only Show']
     assert events[0].price is None and events[0].price_note == 'Sold out'
+    # No "Event Starts" line: the doors time is used.
+    assert events[1].event_date.hour == 20
 
 
 @pytest.mark.unit

@@ -157,7 +157,12 @@ def parse_time_range(text: str, default_pm: bool = True) -> Optional[Tuple[time,
             emer = (emer or smer).lower()
             end = time(_hour24(eh, emer), emin)
             if inferred and emer == smer and start > end:
-                start = time(start.hour - 12, start.minute)
+                if smer == 'p' and start.hour >= 12:
+                    # "11-8PM": an 11 pm start would follow the end, so 11 am.
+                    start = time(start.hour - 12, start.minute)
+                elif smer == 'a' and start.hour < 12:
+                    # "10-2am": the night runs past midnight, so a 10 pm start.
+                    start = time(start.hour + 12, start.minute)
     if end is not None and end <= start:
         end = None
     return start, end

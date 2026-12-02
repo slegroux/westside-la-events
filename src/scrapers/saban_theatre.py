@@ -136,6 +136,8 @@ class SabanTheatreScraper(BaseScraper):
             if doors:
                 doors_note = f"Doors {doors.group(1).lower().replace(' ', '')}. "
 
+        # Read the price from the whole text before it is cut for display.
+        price, price_note = self._price(description)
         if len(description) > self.DESCRIPTION_MAX_CHARS:
             description = description[:self.DESCRIPTION_MAX_CHARS].rsplit(' ', 1)[0] + '…'
         description = doors_note + description
@@ -145,7 +147,6 @@ class SabanTheatreScraper(BaseScraper):
             url = f"{url}#{start:%Y-%m-%dT%H:%M}"
         seen_urls.add(url)
 
-        price, price_note = self._price(description)
         category = 'Comedy' if 'comedy' in title.lower() else 'Music'
 
         return self.create_event(

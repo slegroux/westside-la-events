@@ -131,6 +131,21 @@ def test_card_without_parsable_date_is_skipped(mock_geocoding_service):
 
 
 @pytest.mark.unit
+def test_moved_show_skipped_unless_to_camilles_and_support_prefix(mock_geocoding_service):
+    page = _page(
+        _card('moved', 'Rayland Baxter', _future(days=8), topline='Show Moved to Teragram Ballroom!'),
+        _card('camilles', 'Small Room Set', _future(days=9), topline='Show moved to Camille’s'),
+        _card('withs', 'Club Night', _future(days=10), support='with Club 1BD DJs'),
+    )
+
+    events = _run(page)
+
+    assert [e.title for e in events] == ['Small Room Set', 'Club Night']
+    assert 'With Club 1BD DJs.' in events[1].description
+    assert 'With with' not in events[1].description
+
+
+@pytest.mark.unit
 def test_two_shows_on_one_page_get_distinct_urls(mock_geocoding_service):
     first, second = _future(days=10, hour=18), _future(days=10, hour=21)
     page = _page(_card('two-shows', 'Holiday Homecoming', first),

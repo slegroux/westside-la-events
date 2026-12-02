@@ -90,6 +90,18 @@ def test_skips_rows_without_time_past_dates_and_weekday_typos(mock_geocoding_ser
 
 
 @pytest.mark.unit
+def test_skips_placeholder_rows_and_survives_late_night_ranges(mock_geocoding_service):
+    events = _run([
+        _row(_day(3), '6PM', ['Details coming soon...']),
+        _row(_day(4), '8PM', ['TBA']),
+        _row(_day(5), '10-2am', ['Late Show']),
+        _row(_day(6), '8PM', ['Good Show']),
+    ])
+    assert [e.title for e in events] == ['Late Show', 'Good Show']
+    assert events[0].event_date.hour == 22  # "10-2am" starts at 10 pm
+
+
+@pytest.mark.unit
 def test_empty_or_unrecognised_page_yields_nothing(mock_geocoding_service):
     scraper = PermanentRecordsRoadhouseScraper()
     scraper.fetch_page = lambda url, retry=3: None

@@ -75,6 +75,12 @@ def test_parse_yearless_date_rejects(text):
     ('9:30', True, (time(21, 30), None)),
     ('7:30 pm', False, (time(19, 30), None)),
     ('12am', True, (time(0), None)),
+    # An "am" end with a bare start crosses midnight; the end is dropped.
+    ('10-2am', True, (time(22), None)),
+    ('9 - 1am', True, (time(21), None)),
+    ('10-12am', True, (time(22), None)),
+    ('11:30-12:30am', True, (time(23, 30), None)),
+    ('9-11am', True, (time(9), time(11))),
 ])
 def test_parse_time_range(text, default_pm, expected):
     assert parse_time_range(text, default_pm=default_pm) == expected

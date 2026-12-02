@@ -28,6 +28,9 @@ from .yearless import la_now, parse_time_range, parse_yearless_date
 from src.data.models import Event
 
 
+# Held dates with no lineup yet ("Details coming soon...", "TBA").
+_PLACEHOLDER_RE = re.compile(r'\b(coming soon|tba|tbd|to be announced)\b', re.IGNORECASE)
+
 class PermanentRecordsRoadhouseScraper(BaseScraper):
     """Scraper for Permanent Records Roadhouse's show table."""
 
@@ -62,7 +65,11 @@ class PermanentRecordsRoadhouseScraper(BaseScraper):
         now = la_now()
         seen = set()
         for row in rows:
-            event = self._parse_row(row, now)
+            try:
+                event = self._parse_row(row, now)
+            except Exception as e:  # one malformed row must not lose the rest
+                self.log(f"  - skipping a row: {e}")
+                continue
             if not event:
                 continue
             key = (event.title.lower(), event.event_date)
@@ -104,6 +111,9 @@ class PermanentRecordsRoadhouseScraper(BaseScraper):
         if not lines:
             return None
         title = lines[0]
+        if _PLACEHOLDER_RE.search(title):
+            self.log(f"  - skipping '{title}' on {day}: no lineup yet")
+            return None
         description = []
         if len(lines) > 1:
             description.append(f"With {', '.join(lines[1:])}")

@@ -37,6 +37,7 @@ class BellwetherScraper(BaseScraper):
 
     # "December 3, 2026 8:00pm"
     _START_RE = re.compile(r'^([A-Za-z]+ \d{1,2}, \d{4}) (\d{1,2}:\d{2}) ?([ap]m)$', re.I)
+    _MOVED_RE = re.compile(r'show moved to\s+(?:the\s+)?([^!.\n]+)', re.IGNORECASE)
     _DOORS_RE = re.compile(r'Doors:\s*(\d{1,2}:\d{2}\s*[ap]m)', re.I)
 
     def __init__(self):
@@ -89,13 +90,21 @@ class BellwetherScraper(BaseScraper):
             self.log(f"  - skipping undated show '{title}'")
             return None
 
+        moved = self._MOVED_RE.search(card.get_text(' ', strip=True))
+        if moved and 'camille' not in moved.group(1).lower():
+            # Listed here but played elsewhere (that venue lists it itself);
+            # Camille's is a room in the same building, so those stay.
+            self.log(f"  - skipping '{title}': show moved to {moved.group(1).strip()}")
+            return None
+
         parts = []
         topline = card.select_one('.topline')
         if topline:
             parts.append(self._sentence(topline.get_text(' ', strip=True)))
         support = card.select_one('.support')
         if support:
-            parts.append(f"With {self.clean_text(support.get_text(' ', strip=True))}.")
+            acts = re.sub(r'^(?:with|w/)\s+', '', self.clean_text(support.get_text(' ', strip=True)), flags=re.IGNORECASE)
+            parts.append(f"With {acts}.")
         time_el = card.select_one('.time-show')
         doors = self._DOORS_RE.search(time_el.get_text(' ', strip=True)) if time_el else None
         if doors:
