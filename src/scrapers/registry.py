@@ -149,6 +149,7 @@ from .venice_arts import VeniceArtsScraper
 from .venice_beach import VeniceBeachScraper
 from .venice_heritage_museum import VeniceHeritageMuseumScraper
 from .village_well import VillageWellScraper
+from .visit_weho import VisitWestHollywoodScraper
 from .vatmh import VATMHScraper
 from .venice_west import VeniceWestScraper
 from .vibrato import VibratoScraper
@@ -219,6 +220,7 @@ SCRAPER_MAP: Dict[str, Type] = {
     'la_plaza': LAPlazaScraper,
     'venice_beach': VeniceBeachScraper,
     'weho': WestHollywoodScraper,
+    'visit_weho': VisitWestHollywoodScraper,
     'culver_city': CulverCityScraper,
     'meetup': MeetupScraper,
     'venice_west': VeniceWestScraper,

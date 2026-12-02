@@ -357,7 +357,8 @@ class BaseScraper(ABC):
         price_note: str = "",
         latitude: Optional[float] = None,
         longitude: Optional[float] = None,
-        strict_geo: bool = False
+        strict_geo: bool = False,
+        region: Optional[str] = None
     ) -> Optional[Event]:
         """
         Create an Event object with geocoding, categorization, and location filtering.
@@ -375,6 +376,8 @@ class BaseScraper(ABC):
             price: Event price (optional)
             is_free: Whether event is free (default False)
             price_note: Additional pricing information (e.g. "Check website for pricing")
+            region: Per-event override of the class REGION ('westside' or
+                'beyond'), for sources that straddle the Westside box edge.
 
         Returns:
             Event object if in coverage area, None otherwise
@@ -402,9 +405,11 @@ class BaseScraper(ABC):
             self.log(f"Skipping denylisted venue: '{title}' at {venue_name or address}")
             return None
 
+        region = region or self.REGION
+
         # Sources opted into the "beyond" region are curated by hand, so they
         # only have to land inside LA County rather than the Westside box.
-        if self.REGION == 'beyond':
+        if region == 'beyond':
             from src.utils.geo_filter import validate_beyond_location
             is_valid, reason = validate_beyond_location(
                 latitude=latitude,
@@ -465,7 +470,7 @@ class BaseScraper(ABC):
             price=price,
             is_free=is_free,
             price_note=price_note.strip() if price_note else "",
-            region=self.REGION
+            region=region
         )
 
     def clean_text(self, text: Optional[str]) -> str:

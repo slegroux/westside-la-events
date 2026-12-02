@@ -205,6 +205,7 @@ class LogoScraper:
         'LA Plaza de Cultura y Artes': 'https://lapca.org/wp-content/uploads/2025/01/Plaza-favicon.png',
         'Venice Beach Events': 'https://www.visitveniceca.com/wp-content/uploads/2021/03/venice-logo.png',
         'West Hollywood': 'https://www.weho.org/Home/ShowPublishedImage/6958/637444285636730000',
+        'Visit West Hollywood': 'https://www.visitwesthollywood.com/wp-content/uploads/2026/02/cropped-WeHo_Logo_Small_Black-300x300.png',
         'Culver City': 'https://www.culvercity.gov/files/assets/public/v/1/images/culver-city-logo.png',
         'MUD\\WTR :gather': 'https://images.squarespace-cdn.com/content/v1/655100b54c023d4139e41375/7f13fce4-ed7a-4844-a017-d5a1153bd5dc/gather-logo.png',
         'Brightside California Kitchen': 'https://static.spotapps.co/website_images/ab_websites/19630_website_v1/logo.png',

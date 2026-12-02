@@ -708,6 +708,13 @@ EVENT_SOURCES = {
         'url': 'https://www.weho.org/city-government/city-departments/public-facilities/events',
         'enabled': False,  # weho.org returns 403 for all event endpoints (CloudFlare blocking)
     },
+    'visit_weho': {
+        'name': 'Visit West Hollywood',
+        'url': 'https://www.visitwesthollywood.com/events/',
+        'enabled': True,
+        'uses_api': True,
+        'note': "West Hollywood's tourism calendar (DoStuff-fed): clubs, comedy, theater. Public WordPress REST feed wp/v2/events, about 12 pages. Region is set per event from the venue coordinates (Westside tab inside the box, Beyond tab elsewhere in LA County); venues with their own scraper are skipped"
+    },
     'aero_theater': {
         'name': 'Aero Theater',
         'url': 'https://www.americancinematheque.com/now-showing/?event_location=54',
