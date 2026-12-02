@@ -38,6 +38,16 @@ class SquarespaceEventsScraper(BaseScraper):
     # not public events.
     SKIP_TITLE_RE: Optional[re.Pattern] = None
 
+    # For an organisation whose events happen at several places. Each item
+    # carries a ``location`` (addressTitle / addressLine1 / addressLine2). When
+    # this is set, an item whose "<addressTitle> <addressLine1>" does NOT match
+    # it is held at another place: it is listed under that place's own name and street
+    # address, with no coordinates (so they are geocoded), and an item with no
+    # street address is skipped. Squarespace pins every item's map marker to
+    # the same default point, so its coordinates are never trusted for those.
+    # Left unset, every item uses the venue constants above.
+    HOME_VENUE_RE: Optional[re.Pattern] = None
+
     # Squarespace's own start time is often the doors time. When set, the first
     # match in the excerpt text (group 1 = a clock time such as "7:30pm")
     # replaces the start's time of day, on the same LA date.
@@ -119,6 +129,12 @@ class SquarespaceEventsScraper(BaseScraper):
         if end is not None and end <= start:
             end = None
 
+        venue = self._item_venue(item)
+        if venue is None:
+            self.log(f"  - skipping '{title}': held elsewhere with no street address")
+            return None
+        venue_name, address, latitude, longitude = venue
+
         full_url = item.get('fullUrl') or ''
         url = (self.normalize_url(full_url, self.COLLECTION_URL)
                if full_url else self.COLLECTION_URL)
@@ -126,16 +142,31 @@ class SquarespaceEventsScraper(BaseScraper):
         return self.create_event(
             title=title,
             description=self.clean_text(' '.join(lines)),
-            venue_name=self.VENUE_NAME,
-            address=self.VENUE_ADDRESS,
+            venue_name=venue_name,
+            address=address,
             event_date=start,
             end_date=end,
             url=url,
             image_url=item.get('assetUrl') or '',
             category=self.CATEGORY,
-            latitude=self.VENUE_LAT,
-            longitude=self.VENUE_LNG,
+            latitude=latitude,
+            longitude=longitude,
         )
+
+    def _item_venue(self, item: dict):
+        """(venue_name, address, lat, lng) for an item, or None to skip it."""
+        home = (self.VENUE_NAME, self.VENUE_ADDRESS, self.VENUE_LAT, self.VENUE_LNG)
+        if not self.HOME_VENUE_RE:
+            return home
+        loc = item.get('location') if isinstance(item.get('location'), dict) else {}
+        place = self.clean_text(html_lib.unescape(loc.get('addressTitle') or ''))
+        street = self.clean_text(loc.get('addressLine1') or '')
+        if not place or self.HOME_VENUE_RE.search(f'{place} {street}'):
+            return home
+        if not street:
+            return None
+        city = self.clean_text(loc.get('addressLine2') or '')
+        return place, ', '.join(part for part in (street, city) if part), None, None
 
     def _excerpt_lines(self, excerpt_html: str) -> List[str]:
         soup = self.parse_html(excerpt_html)
