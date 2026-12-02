@@ -190,7 +190,15 @@ class TestIsWestsideAddress:
         assert is_westside_address(None, city="MALIBU") is True
 
     def test_neighborhood_substring_in_address(self):
-        assert is_westside_address("100 Venice Blvd", city=None) is True
+        assert is_westside_address("Burton Chace Park, Venice, Los Angeles", city=None) is True
+
+    def test_street_named_after_westside_place_is_not_a_match(self):
+        # Venice Blvd numbers run west from downtown; Santa Monica Blvd crosses
+        # Hollywood and Silver Lake. A street name alone says nothing.
+        assert is_westside_address("100 Venice Blvd, Los Angeles, CA", city=None) is False
+        assert is_westside_address("4000 Santa Monica Blvd, Los Angeles, CA", city=None) is False
+        assert is_westside_address("1300 Santa Monica Blvd, Santa Monica, CA", city=None) is True
+        assert is_westside_address("1100 Westwood Blvd, Los Angeles, CA", city=None) is True
 
     def test_venue_name_neighborhood_match(self):
         assert is_westside_address(None, None, venue_name="Brentwood Theater") is True

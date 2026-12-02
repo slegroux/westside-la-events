@@ -29,6 +29,18 @@ MALIBU_BOUNDS = {
 }
 
 # Westside neighborhoods (case-insensitive matching)
+# Some streets named after a Westside place run far beyond it: Santa Monica Blvd
+# through Hollywood and Silver Lake, Venice Blvd to Koreatown and DTLA, Beverly
+# Blvd through Mid-City, Inglewood Ave and El Segundo Blvd into the South Bay,
+# Topanga Canyon Blvd into the Valley. Text matching drops those street names
+# before looking for a neighbourhood (streets that stay inside, like Westwood
+# Blvd, are left alone).
+_STREET_NAME_RE = re.compile(
+    r"\b(?:santa monica|venice|beverly|inglewood|el segundo|topanga)\s+"
+    r"(?:canyon\s+)?(?:blvd|boulevard|ave|avenue|st|street|dr|drive|pl|place|"
+    r"way|ct|court|rd|road|ln|lane|pkwy|parkway|cir|circle|terrace|ter)\b\.?"
+)
+
 WESTSIDE_NEIGHBORHOODS = {
     'santa monica', 'venice', 'marina del rey', 'playa vista',
     'playa del rey', 'westchester', 'brentwood', 'west la',
@@ -270,9 +282,10 @@ def is_westside_address(address: str, city: str = None, venue_name: str = None) 
                           'beverly hills', 'west hollywood', 'inglewood', 'el segundo', 'malibu'}:
             return True
 
-    # Check for neighborhoods in any text
+    # Check for neighborhoods in any text, ignoring street names
+    place_text = _STREET_NAME_RE.sub(' ', search_text)
     for neighborhood in WESTSIDE_NEIGHBORHOODS:
-        if neighborhood in search_text:
+        if neighborhood in place_text:
             return True
 
     # Check zip codes
