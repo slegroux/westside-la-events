@@ -63,6 +63,7 @@ from .jazz_bakery import JazzBakeryScraper
 from .jazz_salon import JazzSalonScraper
 from .kcrw import KCRWScraper
 from .kinn import KinnScraper
+from .kulaks_woodshed import KulaksWoodshedScraper
 from .la_galleries import KarmaGalleryScraper, MatthewMarksGalleryScraper, SpruethMagersGalleryScraper
 from .laband_gallery import LabandGalleryScraper
 from .lacma import LACMAScraper
@@ -88,10 +89,12 @@ from .papille_gustative import PapilleGustativeScraper
 from .parks_ca import ParksCaliforniaScraper
 from .penmar import PenmarScraper
 from .pepperdine_arts import PepperdineArtsScraper
+from .permanent_records_roadhouse import PermanentRecordsRoadhouseScraper
 from .raymond_kabbaz import RaymondKabbazScraper
 from .redcat import RedcatScraper
 from .recreation_cafe import RecreationCafeScraper
 from .resident_advisor import ResidentAdvisorScraper
+from .rockhouse_1720 import Rockhouse1720Scraper
 from .io_music_academy import IOMusicAcademyScraper
 from .saban_theatre import SabanTheatreScraper
 from .santa_monica import SantaMonicaScraper
@@ -103,6 +106,7 @@ from .sparc import SparcScraper
 from .sm_farmers_market import SantaMonicaFarmersMarketScraper
 from .sofitel_riviera31 import SofitelRiviera31Scraper
 from .sounds_like_la import SoundsLikeLAScraper
+from .teragram_ballroom import TeragramBallroomScraper
 from .the_crow import TheCrowScraper
 from .the_mint import TheMintScraper
 from .the_smell import TheSmellScraper
@@ -111,6 +115,7 @@ from .timeout import TimeoutScraper
 from .tockify import PhilosophicalResearchSocietyScraper, WorldStageScraper
 from .townhouse_venice import TownhouseVeniceScraper
 from .tripp import TrippScraper
+from .troubadour import TroubadourScraper
 from .ucla import UCLAScraper
 from .ucla_botanical import UCLABotanicalScraper
 from .ucla_design import UCLADesignScraper
@@ -194,6 +199,11 @@ SCRAPER_MAP: Dict[str, Type] = {
     'catalina_jazz_club': CatalinaJazzClubScraper,
     'session_room': SessionRoomScraper,
     'harvelles': HarvellesScraper,
+    'troubadour': TroubadourScraper,
+    'teragram_ballroom': TeragramBallroomScraper,
+    'rockhouse_1720': Rockhouse1720Scraper,
+    'permanent_records_roadhouse': PermanentRecordsRoadhouseScraper,
+    'kulaks_woodshed': KulaksWoodshedScraper,
     'jazz_bakery': JazzBakeryScraper,
     'sofitel_riviera31': SofitelRiviera31Scraper,
     'georgian_room': GeorgianRoomScraper,
