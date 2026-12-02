@@ -155,7 +155,7 @@ def test_unrecognised_or_empty_feed_returns_nothing(mock_geocoding_service, payl
 def test_one_parser_four_venues_with_own_site_ids_and_region(mock_geocoding_service):
     expected = [
         (TheRoxyScraper, 81, 'The Roxy', 'beyond'),
-        (ElReyTheatreScraper, 25, 'El Rey Theatre', 'beyond'),
+        (ElReyTheatreScraper, 25, 'El Rey Theatre', 'westside'),
         (FondaTheatreScraper, 18, 'Fonda Theatre', 'beyond'),
         (TheNovoScraper, 17, 'The Novo', 'beyond'),
     ]

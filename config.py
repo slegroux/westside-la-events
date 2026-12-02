@@ -316,8 +316,7 @@ EVENT_SOURCES = {
         'url': 'https://www.theelrey.com/',
         'enabled': True,
         'uses_api': True,
-        'region': 'beyond',
-        'note': "Miracle Mile concert hall (5515 Wilshire Blvd). Reads the venue's public AEG events.json feed (site 25); cancelled shows skipped, prices not published. Beyond tab"
+        'note': "Miracle Mile concert hall (5515 Wilshire Blvd). Reads the venue's public AEG events.json feed (site 25); cancelled shows skipped, prices not published. Westside tab (inside the box west of La Brea)"
     },
     'fonda_theatre': {
         'name': 'Fonda Theatre',

@@ -197,9 +197,7 @@ class TheRoxyScraper(AEGVenueScraper):
 
 
 class ElReyTheatreScraper(AEGVenueScraper):
-    """El Rey Theatre (Miracle Mile)."""
-
-    REGION = 'beyond'
+    """El Rey Theatre (Miracle Mile, inside the Westside box west of La Brea)."""
 
     SITE_ID = 25
     VENUE_NAME = 'El Rey Theatre'
