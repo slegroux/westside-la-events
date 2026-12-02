@@ -156,7 +156,10 @@ EVENT_SOURCES = {
     'kcrw': {
         'name': 'KCRW',
         'url': 'https://www.kcrw.com/events',
-        'enabled': True
+        'enabled': False,  # Disabled 2026-12-01: Vercel's bot challenge blocks Cloud Run
+        'note': 'kcrw.com answers automated requests from Google Cloud with a Vercel bot '
+                'challenge (HTTP 429, x-vercel-mitigated: challenge); production has had '
+                '0 KCRW events since 2026-08-24. Re-enable only with a feed or allowlist from KCRW.'
     },
     'laist': {
         'name': 'LAist',
