@@ -19,6 +19,7 @@ counts as an event; the "EVENT INFORMATION" prose blocks are ignored.
 All events share the page URL, so each gets a ``#<iso-minute>`` fragment.
 """
 import re
+import string
 from datetime import datetime
 from typing import List, Optional
 
@@ -82,6 +83,10 @@ class VeniceHeritageMuseumScraper(BaseScraper):
         if not title_el or not paragraphs:
             return None
         title = self.clean_text(title_el.get_text(' '))
+        # The site uppercases titles in CSS, so the markup's casing is careless
+        # ("reception for new EXHibitions"): normalise anything not plainly cased.
+        if title.isupper() or re.search(r'^[a-z]|[a-z][A-Z]', title):
+            title = string.capwords(title.lower())
 
         date_line = next((p for p in paragraphs[:3] if _DATE_LINE_RE.match(p)), None)
         if not date_line:

@@ -132,19 +132,21 @@ class MuseumOfToleranceScraper(BaseScraper):
         today = la_now().date()
         day = int(m.group('day'))
         printed = self._safe_date(int(m.group('year')), month, day)
-        if printed and printed >= today:
+        weekday_index = _WEEKDAYS.index(weekday)
+        if printed and printed.weekday() == weekday_index:
+            if printed < today:
+                return None  # genuinely past
             chosen = printed
         else:
-            # Past (or impossible) date: only a printed year whose weekday
-            # disagrees with the date can be a typo, and only the next year's
-            # same month/day is tried.
-            weekday_index = _WEEKDAYS.index(weekday)
-            if printed and printed.weekday() == weekday_index:
-                return None  # genuinely past
-            chosen = self._safe_date(int(m.group('year')) + 1, month, day)
-            if not chosen or chosen < today or chosen.weekday() != weekday_index:
+            # The printed weekday disagrees with the printed year, so the year
+            # is the typo: take the adjacent year whose weekday fits and that
+            # is still ahead (the site has printed 2025 for 2026 and vice versa).
+            fits = [d for d in (self._safe_date(int(m.group('year')) + k, month, day) for k in (-1, 1))
+                    if d and d >= today and d.weekday() == weekday_index]
+            if not fits:
                 self.log(f"  - past or inconsistent date ({text!r}), skipping: {title}")
                 return None
+            chosen = fits[0]
             self.log(f"  ~ year typo in {text!r}; weekday fits {chosen}: {title}")
 
         hour = minute = 0
@@ -176,7 +178,11 @@ class MuseumOfToleranceScraper(BaseScraper):
 
             location = soup.select_one('.event-location div')
             location_text = self.clean_text(location.get_text(' ')) if location else ''
-            if _ONLINE_RE.search(location_text) or _ONLINE_RE.search(card['type']):
+            online = _ONLINE_RE.search(location_text) or _ONLINE_RE.search(card['type'])
+            # Hybrid ("Museum of Tolerance & Online", or a street address) is in person too.
+            in_person = ('museum of tolerance' in location_text.lower()
+                         or re.search(r'\b\d{2,6}\s+\w', location_text))
+            if online and not in_person:
                 self.log(f"  - skipping (online-only): {card['title']}")
                 return None
             if location_text and 'museum of tolerance' not in location_text.lower():

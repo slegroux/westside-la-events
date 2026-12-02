@@ -56,6 +56,13 @@ def test_parses_yearless_event(mock_geocoding_service):
 
 
 @pytest.mark.unit
+def test_carelessly_cased_title_is_normalised(mock_geocoding_service):
+    # The live markup; the site shows it uppercased via CSS.
+    [e] = _run(_page([_block('reception for new EXHibitions', _line(_day(10)))]))
+    assert e.title == 'Reception For New Exhibitions'
+
+
+@pytest.mark.unit
 def test_date_without_a_year_rolls_into_next_year(mock_geocoding_service):
     """A date earlier in the calendar than today is next year's, when it fits the weekday."""
     # ~ four months ahead is always unambiguous whichever year it lands in.

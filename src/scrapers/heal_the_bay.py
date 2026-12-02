@@ -34,8 +34,8 @@ class HealTheBayScraper(TribeEventsScraper):
 
     def _skip_reason(self, raw: Dict[str, Any], title: str,
                      venue_name: str) -> Optional[str]:
-        if 'virtual' in self._category_names(raw):
-            return 'online-only'
+        # Webinars carry no venue; a "Virtual" tag on an event with a real venue
+        # is a hybrid, which is in person too.
         if not venue_name:
-            return 'no venue'
+            return 'online-only' if 'virtual' in self._category_names(raw) else 'no venue'
         return None

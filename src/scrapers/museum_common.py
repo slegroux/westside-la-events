@@ -34,6 +34,9 @@ _RANGE_RE = re.compile(
     re.I,
 )
 _SINGLE_RE = re.compile(rf'{_CLOCK}\s*([ap])\.?m\.?', re.I)
+# AP style writes 12 o'clock as words: "noon–4 p.m."
+_NOON_RE = re.compile(r'\bnoon\b', re.I)
+_MIDNIGHT_RE = re.compile(r'\bmidnight\b', re.I)
 
 
 def parse_dates(text: str) -> Optional[Tuple[date, Optional[date]]]:
@@ -70,7 +73,8 @@ def parse_times(text: str) -> Tuple[Optional[Tuple[int, int]], Optional[Tuple[in
     so it borrows the end's and flips to the other half of the day when that
     would put it after the end ("11-1 p.m." starts at 11 am).
     """
-    text = text or ''
+    text = _NOON_RE.sub('12 p.m.', text or '')
+    text = _MIDNIGHT_RE.sub('12 a.m.', text)
     m = _RANGE_RE.search(text)
     if m:
         h1, m1, ap1, h2, m2, ap2 = m.groups()
@@ -81,9 +85,13 @@ def parse_times(text: str) -> Tuple[Optional[Tuple[int, int]], Optional[Tuple[in
             start = _to_24h(int(h1), m1, ap2)
             if start > end:
                 start = _to_24h(int(h1), m1, 'a' if ap2.lower() == 'p' else 'p')
-        return start, end
+        # An end past midnight ("10 p.m.-midnight") is dropped, not stored before the start.
+        return start, (end if end > start else None)
     m = _SINGLE_RE.search(text)
     if m:
+        # A lone time right after a dash (" - 9:00 p.m.") is an end, not a start.
+        if re.search(r'[–—-]\s*$', text[:m.start()]):
+            return None, None
         return _to_24h(int(m.group(1)), m.group(2), m.group(3)), None
     return None, None
 

@@ -104,6 +104,9 @@ def test_year_typo_resolved_by_weekday(monkeypatch, mock_geocoding_service):
     assert scraper._parse_date('Sunday, December 20, 2025 • 12:00 PM', 'Anna Paikow') == datetime(2026, 12, 20, 12, 0)
     # A weekday that fits neither year is dropped, not guessed.
     assert scraper._parse_date('Monday, December 20, 2025 • 12:00 PM', 'X') is None
+    # A future year whose weekday disagrees is a typo too: Dec 20 2027 is a
+    # Monday, so "Sunday ... 2027" is Dec 20 2026, not a year late.
+    assert scraper._parse_date('Sunday, December 20, 2027 • 12:00 PM', 'Y') == datetime(2026, 12, 20, 12, 0)
     # Whole card through the scraper.
     cards = [_card('anna', 'Anna Paikow', 'Sunday, December 20, 2025 • 12:00 PM')]
     [e] = _run(cards, {'anna': _detail()})

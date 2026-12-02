@@ -72,7 +72,9 @@ class CAAMScraper(MuseumScraper):
         start_time = (content.get('start_time') or '').strip()
         end_time = (content.get('end_time') or '').strip()
         # "7:00" + "9:00 p.m." reads as the range "7:00 - 9:00 p.m.".
-        clock, end_clock = parse_times(f"{start_time} - {end_time}" if end_time else start_time)
+        # With no start time the item is date-only: an end time alone is not a start.
+        clock, end_clock = (parse_times(f"{start_time} - {end_time}" if end_time else start_time)
+                            if start_time else (None, None))
         start = self.combine(dates[0], clock)
         end = self.combine(dates[0], end_clock) if clock and end_clock else None
         if not self.is_upcoming(start, has_time=clock is not None):

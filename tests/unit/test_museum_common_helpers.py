@@ -59,3 +59,14 @@ def test_is_upcoming_rules():
     # A range stays until its last day.
     assert up(datetime(2026, 11, 20), end=datetime(2026, 12, 2), now=now)
     assert not up(datetime(2026, 11, 20), end=datetime(2026, 12, 1), now=now)
+
+
+@pytest.mark.unit
+@pytest.mark.parametrize('text, expected', [
+    ('noon–4 p.m.', ((12, 0), (16, 0))),
+    ('10 a.m.–noon', ((10, 0), (12, 0))),
+    (' - 9:00 p.m.', (None, None)),          # an end alone is not a start
+    ('10 p.m.–midnight', ((22, 0), None)),   # an end past midnight is dropped
+])
+def test_parse_times_noon_midnight_and_lone_end(text, expected):
+    assert parse_times(text) == expected

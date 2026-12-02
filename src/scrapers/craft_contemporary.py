@@ -97,7 +97,11 @@ class CraftContemporaryScraper(BaseScraper):
         if not m:
             self.log(f"  - no usable date, skipping: {title}")
             return None
-        day = date_parser.parse(m.group(1))
+        try:
+            day = date_parser.parse(m.group(1))
+        except (ValueError, OverflowError) as e:  # "Decmber 3", "February 30"
+            self.log(f"  - unreadable date {m.group(1)!r}, skipping: {title} ({e})")
+            return None
         if day.date() < la_now().date():
             return None
 

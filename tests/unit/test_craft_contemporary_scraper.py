@@ -131,3 +131,12 @@ def test_repeated_permalink_gets_date_fragment(mock_geocoding_service):
 def test_empty_or_unrecognised_page_yields_nothing(mock_geocoding_service):
     assert _run({URL: '<html><body>nothing</body></html>'})[0] == []
     assert _run({})[0] == []
+
+
+@pytest.mark.unit
+def test_unreadable_date_skips_only_that_row(mock_geocoding_service):
+    good = _program(_day(5), 'good', 'Good Night')
+    bad = good.replace('good', 'bad').replace('Good Night', 'Bad Date')
+    bad = bad.replace(f"{_day(5):%B} {_day(5).day}", 'February 30')
+    events, _ = _run({'https://www.craftcontemporary.org/programs/': _page([bad, good])})
+    assert [e.title for e in events] == ['Good Night']

@@ -55,15 +55,16 @@ def test_aquarium_event_uses_pinned_coordinates(mock_geocoding_service):
 
 
 @pytest.mark.unit
-def test_drops_virtual_and_venueless_events(mock_geocoding_service):
+def test_drops_venueless_events_but_keeps_hybrids(mock_geocoding_service):
     events = [
         _event('webinar', 'From Site to System Webinar', _day(2), [], categories=('Virtual Event', 'Workshop')),
-        _event('virtual-with-venue', 'Online Talk', _day(3), AQUARIUM, categories=('Virtual Event',)),
+        _event('virtual-with-venue', 'Hybrid Talk', _day(3), AQUARIUM, categories=('Virtual Event',)),
         _event('nowhere', 'Mystery Event', _day(4), []),
         _event('real', 'Aquarium Tour', _day(5), AQUARIUM),
     ]
 
-    assert [e.title for e in _scraper(events).scrape()] == ['Aquarium Tour']
+    # A "Virtual" tag on an event at the aquarium is a hybrid: it is in person too.
+    assert [e.title for e in _scraper(events).scrape()] == ['Hybrid Talk', 'Aquarium Tour']
 
 
 @pytest.mark.unit
