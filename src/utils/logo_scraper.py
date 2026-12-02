@@ -143,6 +143,11 @@ class LogoScraper:
         'Jazz at The Soraya': 'https://thesoraya.org/themes/childtheme/static/favicon/apple-touch-icon.png',
         'The Jazz Salon': 'https://static.wixstatic.com/media/60a318_1cd130674cb7459ba0e595e4216eb661%7Emv2.png/v1/fill/w_192%2Ch_192%2Clg_1%2Cusm_0.66_1.00_0.01/60a318_1cd130674cb7459ba0e595e4216eb661%7Emv2.png',
         'Zebulon': 'https://dice-media.imgix.net/attachments/2021-03-18/9a27338f-1fc4-41be-8bfb-64ad9ab04f53.jpg?rect=0%2C8%2C386%2C386&w=256',
+        'The Roxy': 'https://aegwebprod.blob.core.windows.net/content/logo_images/455/cy3TtR1YqJFWdWXqKv34TWJkK2zV6qvsI0xNwCRS.png',
+        'El Rey Theatre': 'https://aegwebprod.blob.core.windows.net/content/logo_images/660/Quf94JywoVb82aYnrmhklvQBQHsCsZ2mt0jfZGZ3.png',
+        'Fonda Theatre': 'https://aegwebprod.blob.core.windows.net/content/logo_images/501/vQBK7aqmzxlADbnRG2OkVLYj8j18TrOwkX41vETn.png',
+        'The Novo': 'https://aegwebprod.blob.core.windows.net/content/logo_images/766/MfHqPBOgdytq01JApXbeRxx5bCPhRORn634zWqPO.png',
+        'The Mint': 'https://themintla.com/wp-content/uploads/2024/04/cropped-MintMini-512-x-512-px-192x192.png',
         'Catalina Jazz Club': 'https://catalinajazzclub.com/wp-content/uploads/2022/12/cjc_logo-1.png',  # resized copy committed
         'Blue Note Los Angeles': 'https://www.bluenotejazz.com/la/wp-content/uploads/sites/16/2024/10/cropped-fav-192x192.png',
         'The Session Room': 'https://sessionroom.co/static/images/web/logo_nav.png?v=3',

@@ -303,6 +303,52 @@ EVENT_SOURCES = {
         'region': 'beyond',
         'note': 'Frogtown adventurous-music club (2478 Fletcher Dr). Events are read from the JSON-LD on the public DICE venue page (dice.fm/venue/zebulon-y8bv). Outside the Westside box, shown in the beyond tab'
     },
+    'the_roxy': {
+        'name': 'The Roxy',
+        'url': 'https://www.theroxy.com/',
+        'enabled': True,
+        'uses_api': True,
+        'region': 'beyond',
+        'note': "Sunset Strip rock club (9009 W Sunset Blvd, West Hollywood). Reads the venue's public AEG events.json feed (site 81); cancelled shows skipped, prices not published. Just north of the Westside box, shown in the beyond tab"
+    },
+    'el_rey_theatre': {
+        'name': 'El Rey Theatre',
+        'url': 'https://www.theelrey.com/',
+        'enabled': True,
+        'uses_api': True,
+        'region': 'beyond',
+        'note': "Miracle Mile concert hall (5515 Wilshire Blvd). Reads the venue's public AEG events.json feed (site 25); cancelled shows skipped, prices not published. Beyond tab"
+    },
+    'fonda_theatre': {
+        'name': 'Fonda Theatre',
+        'url': 'https://www.fondatheatre.com/',
+        'enabled': True,
+        'uses_api': True,
+        'region': 'beyond',
+        'note': "Hollywood concert theatre (6126 Hollywood Blvd). Reads the venue's public AEG events.json feed (site 18); cancelled shows skipped, prices not published. Beyond tab"
+    },
+    'the_novo': {
+        'name': 'The Novo',
+        'url': 'https://www.thenovodtla.com/',
+        'enabled': True,
+        'uses_api': True,
+        'region': 'beyond',
+        'note': "L.A. Live concert venue (800 W Olympic Blvd, downtown). Reads the venue's public AEG events.json feed (site 17); cancelled shows skipped, prices not published. Beyond tab"
+    },
+    'saban_theatre': {
+        'name': 'Saban Theatre',
+        'url': 'https://wheremusicmeetsthesoul.com/saban-beverly-hills/',
+        'enabled': True,
+        'uses_api': False,
+        'note': 'Beverly Hills theatre (8440 Wilshire Blvd). Reads the schema.org Event JSON-LD on the venue listing page; unpadded dates parsed leniently, show time taken from the description, price from its ticket text, rescheduled dates skipped'
+    },
+    'the_mint': {
+        'name': 'The Mint',
+        'url': 'https://themintla.com/',
+        'enabled': True,
+        'uses_api': False,
+        'note': 'Pico/Mid-City live-music club (6010 W Pico Blvd). Homepage links each show; every listing page is read for its Event JSON-LD, set times and ticket prices'
+    },
     'blue_note_la': {
         'name': 'Blue Note Los Angeles',
         'url': 'https://www.bluenotejazz.com/la/shows/',

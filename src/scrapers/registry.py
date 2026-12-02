@@ -6,6 +6,7 @@ from typing import Dict, List, Type
 import config
 
 from .academy_museum import AcademyMuseumScraper
+from .aeg_venues import ElReyTheatreScraper, FondaTheatreScraper, TheNovoScraper, TheRoxyScraper
 from .aero_theater import AeroTheaterScraper, EgyptianTheatreScraper, LosFeliz3Scraper
 from .afdela import AFdelaScraper
 from .apero_francophone import AperoFrancophoneScraper
@@ -79,6 +80,7 @@ from .redcat import RedcatScraper
 from .recreation_cafe import RecreationCafeScraper
 from .resident_advisor import ResidentAdvisorScraper
 from .io_music_academy import IOMusicAcademyScraper
+from .saban_theatre import SabanTheatreScraper
 from .santa_monica import SantaMonicaScraper
 from .santamonica_events import SantaMonicaEventsScraper
 from .session_room import SessionRoomScraper
@@ -89,6 +91,7 @@ from .sm_farmers_market import SantaMonicaFarmersMarketScraper
 from .sofitel_riviera31 import SofitelRiviera31Scraper
 from .sounds_like_la import SoundsLikeLAScraper
 from .the_crow import TheCrowScraper
+from .the_mint import TheMintScraper
 from .the_wallis import TheWallisScraper
 from .timeout import TimeoutScraper
 from .tockify import PhilosophicalResearchSocietyScraper, WorldStageScraper
@@ -166,6 +169,12 @@ SCRAPER_MAP: Dict[str, Type] = {
     'soraya_jazz': SorayaJazzScraper,
     'jazz_salon': JazzSalonScraper,
     'zebulon': ZebulonScraper,
+    'the_roxy': TheRoxyScraper,
+    'el_rey_theatre': ElReyTheatreScraper,
+    'fonda_theatre': FondaTheatreScraper,
+    'the_novo': TheNovoScraper,
+    'saban_theatre': SabanTheatreScraper,
+    'the_mint': TheMintScraper,
     'blue_note_la': BlueNoteLAScraper,
     'catalina_jazz_club': CatalinaJazzClubScraper,
     'session_room': SessionRoomScraper,
