@@ -239,6 +239,77 @@ EVENT_SOURCES = {
         'uses_api': False,
         'note': 'Academy Museum of Motion Pictures (Miracle Mile) screenings and programs, read from the Next.js flight payload embedded in the calendar page. Date-only (showtimes load client-side); date-range programs are skipped. Fragile: returns nothing if the payload shape changes'
     },
+    'moca': {
+        'name': 'MOCA',
+        'url': 'https://www.moca.org/events',
+        'enabled': True,
+        'uses_api': False,
+        'region': 'beyond',
+        'note': 'Museum of Contemporary Art, Grand Avenue and the Geffen Contemporary (downtown). Talks, tours, performances and family days, read from the Next.js server-rendered event cards; Member Only cards are dropped. Outside the Westside box, shown in the beyond tab'
+    },
+    'the_broad': {
+        'name': 'The Broad',
+        'url': 'https://www.thebroad.org/events',
+        'enabled': True,
+        'uses_api': False,
+        'region': 'beyond',
+        'note': 'The Broad (downtown) programs and performance series from the Drupal event cards; each date of a series gets its own fragment URL. Outside the Westside box, shown in the beyond tab'
+    },
+    'caam': {
+        'name': 'California African American Museum',
+        'url': 'https://caamuseum.org/programs',
+        'enabled': True,
+        'uses_api': True,
+        'region': 'beyond',
+        'note': 'CAAM (Exposition Park) free programs, read from the public JSON feed the programs page itself loads (/sirvy/programs); it covers a rolling three weeks. Outside the Westside box, shown in the beyond tab'
+    },
+    'janm': {
+        'name': 'Japanese American National Museum',
+        'url': 'https://www.janm.org/events',
+        'enabled': True,
+        'uses_api': False,
+        'region': 'beyond',
+        'note': 'JANM (Little Tokyo) talks, workshops and performances from the Drupal event list; Members Only rows are dropped. Outside the Westside box, shown in the beyond tab'
+    },
+    'autry': {
+        'name': 'The Autry',
+        'url': 'https://theautry.org/events/calendar',
+        'enabled': True,
+        'uses_api': False,
+        'region': 'beyond',
+        'note': 'Autry Museum of the American West (Griffith Park). Reads three two-week calendar windows and keeps only rows that state their own date and time; standing programs and members-only rows are dropped. Outside the Westside box, shown in the beyond tab'
+    },
+    'nhm': {
+        'name': 'Natural History Museum',
+        'url': 'https://nhm.org/calendar',
+        'enabled': True,
+        'uses_api': False,
+        'region': 'beyond',
+        'note': 'Natural History Museum of LA County (Exposition Park). The day-grouped Drupal calendar is read for its first 16 pages (about two weeks); exhibitions and standing attractions are dropped, keeping one-offs, dated tour series and bounded runs. Outside the Westside box, shown in the beyond tab'
+    },
+    'la_brea_tar_pits': {
+        'name': 'La Brea Tar Pits',
+        'url': 'https://tarpits.org/calendar',
+        'enabled': True,
+        'uses_api': False,
+        'note': 'La Brea Tar Pits (Miracle Mile, closed for construction) weekly Insider Tour dates from the NHMLAC Drupal calendar, parsed by the same code as the Natural History Museum. Inside the Westside box'
+    },
+    'grammy_museum': {
+        'name': 'GRAMMY Museum',
+        'url': 'https://www.grammymuseum.org/programs/',
+        'enabled': True,
+        'uses_api': False,
+        'region': 'beyond',
+        'note': 'GRAMMY Museum (L.A. Live, downtown) interviews, listening sessions and sensory-friendly days from the WordPress program list; New York rows are dropped. Outside the Westside box, shown in the beyond tab'
+    },
+    'la_plaza': {
+        'name': 'LA Plaza de Cultura y Artes',
+        'url': 'https://www.lapca.org/upcoming-programs/',
+        'enabled': True,
+        'uses_api': False,
+        'region': 'beyond',
+        'note': 'LA Plaza (El Pueblo, downtown) cooking classes, tours and talks from the WordPress program list; price and sold-out status come from the title suffix. Outside the Westside box, shown in the beyond tab'
+    },
     # Web-scrapable sources (no API key needed)
     'eventbrite': {
         'name': 'Eventbrite',

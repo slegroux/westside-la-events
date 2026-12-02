@@ -26,6 +26,7 @@ from .artlogic import (
     RobertsProjectsScraper,
     RoseGalleryScraper,
 )
+from .autry import AutryScraper
 from .aviator_dreamland import AviatorDreamlandScraper
 from .aviator_nation import AviatorNationScraper
 from .bellwether import BellwetherScraper
@@ -37,6 +38,7 @@ from .blue_note_la import BlueNoteLAScraper
 from .boulevard_music import BoulevardMusicScraper
 from .broad_stage import BroadStageScraper
 from .brightside import BrightsideScraper
+from .caam import CAAMScraper
 from .cap_ucla import CAPUCLAScraper
 from .charlie_james import CharlieJamesGalleryScraper
 from .corey_helford import CoreyHelfordGalleryScraper
@@ -57,12 +59,14 @@ from .grateful_giraffes import GratefulGiraffesScraper
 from .getty_center import GettyCenterScraper
 from .getty_villa import GettyVillaScraper
 from .gnarwhal import GnarwhalScraper
+from .grammy_museum import GrammyMuseumScraper
 from .hammer import HammerScraper
 from .harvelles import HarvellesScraper
 from .ica_la import ICALAScraper
 from .iic_la import IICLAScraper
 from .itk_la import ITKLAScraper
 from .jamesons_pub import JamesonsPubScraper
+from .janm import JANMScraper
 from .jazz_bakery import JazzBakeryScraper
 from .jazz_salon import JazzSalonScraper
 from .kcrw import KCRWScraper
@@ -75,6 +79,7 @@ from .lacma import LACMAScraper
 from .laemmle_monica import LaemmleMonicaScraper
 from .laist import LAistScraper
 from .la_louver import LALouverScraper
+from .la_plaza import LAPlazaScraper
 from .la_puglia import LaPugliaScraper
 from .losangelesfunevents import LosAngelesFunEventsScraper
 from .latechevents import LATechEventsScraper
@@ -84,10 +89,12 @@ from .mak_center import MakCenterScraper
 from .mayflower_club import MayflowerClubScraper
 from .mccabes import McCabesScraper
 from .meetup import MeetupScraper
+from .moca import MOCAScraper
 from .monday_evening_concerts import MondayEveningConcertsScraper
 from .mudwtr import MudWtrScraper
 from .nerd_nite import NerdNiteScraper
 from .new_beverly import NewBeverlyScraper
+from .nhmlac import LaBreaTarPitsScraper, NaturalHistoryMuseumScraper
 from .nuart_theatre import NuartTheatreScraper
 from .old_town_music_hall import OldTownMusicHallScraper
 from .one_archives import OneArchivesScraper
@@ -113,6 +120,7 @@ from .sm_farmers_market import SantaMonicaFarmersMarketScraper
 from .sofitel_riviera31 import SofitelRiviera31Scraper
 from .sounds_like_la import SoundsLikeLAScraper
 from .teragram_ballroom import TeragramBallroomScraper
+from .the_broad import TheBroadScraper
 from .the_crow import TheCrowScraper
 from .the_mint import TheMintScraper
 from .the_smell import TheSmellScraper
@@ -184,6 +192,15 @@ SCRAPER_MAP: Dict[str, Type] = {
     'ucla_film_archive': UCLAFilmArchiveScraper,
     'redcat': RedcatScraper,
     'academy_museum': AcademyMuseumScraper,
+    'moca': MOCAScraper,
+    'the_broad': TheBroadScraper,
+    'caam': CAAMScraper,
+    'janm': JANMScraper,
+    'autry': AutryScraper,
+    'nhm': NaturalHistoryMuseumScraper,
+    'la_brea_tar_pits': LaBreaTarPitsScraper,
+    'grammy_museum': GrammyMuseumScraper,
+    'la_plaza': LAPlazaScraper,
     'venice_beach': VeniceBeachScraper,
     'weho': WestHollywoodScraper,
     'culver_city': CulverCityScraper,
