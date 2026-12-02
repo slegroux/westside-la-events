@@ -40,6 +40,7 @@ from .brightside import BrightsideScraper
 from .cap_ucla import CAPUCLAScraper
 from .charlie_james import CharlieJamesGalleryScraper
 from .corey_helford import CoreyHelfordGalleryScraper
+from .craft_contemporary import CraftContemporaryScraper
 from .casual_creative import CasualCreativeScraper
 from .catalina_jazz_club import CatalinaJazzClubScraper
 from .cicada_club import CicadaClubScraper
@@ -60,7 +61,9 @@ from .getty_center import GettyCenterScraper
 from .getty_villa import GettyVillaScraper
 from .gnarwhal import GnarwhalScraper
 from .hammer import HammerScraper
+from .heal_the_bay import HealTheBayScraper
 from .harvelles import HarvellesScraper
+from .holocaust_museum_la import HolocaustMuseumLAScraper
 from .ica_la import ICALAScraper
 from .iic_la import IICLAScraper
 from .itk_la import ITKLAScraper
@@ -91,6 +94,7 @@ from .meetup import MeetupScraper
 from .monday_evening_concerts import MondayEveningConcertsScraper
 from .molaa import MOLAAScraper
 from .mudwtr import MudWtrScraper
+from .museum_of_tolerance import MuseumOfToleranceScraper
 from .nerd_nite import NerdNiteScraper
 from .new_beverly import NewBeverlyScraper
 from .nuart_theatre import NuartTheatreScraper
@@ -134,6 +138,7 @@ from .ucla_film_archive import UCLAFilmArchiveScraper
 from .ucla_music import UCLAMusicScraper
 from .venice_arts import VeniceArtsScraper
 from .venice_beach import VeniceBeachScraper
+from .venice_heritage_museum import VeniceHeritageMuseumScraper
 from .village_well import VillageWellScraper
 from .vatmh import VATMHScraper
 from .venice_west import VeniceWestScraper
@@ -255,6 +260,11 @@ SCRAPER_MAP: Dict[str, Type] = {
     'grateful_giraffes': GratefulGiraffesScraper,
     'getty_villa': GettyVillaScraper,
     'skirball': SkirballScraper,
+    'museum_of_tolerance': MuseumOfToleranceScraper,
+    'holocaust_museum_la': HolocaustMuseumLAScraper,
+    'craft_contemporary': CraftContemporaryScraper,
+    'venice_heritage_museum': VeniceHeritageMuseumScraper,
+    'heal_the_bay': HealTheBayScraper,
     'geffen_playhouse': GeffenPlayhouseScraper,
     'broad_stage': BroadStageScraper,
     'the_wallis': TheWallisScraper,
