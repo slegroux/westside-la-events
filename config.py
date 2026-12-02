@@ -198,6 +198,46 @@ EVENT_SOURCES = {
         'uses_api': True,
         'note': 'Wende Museum (Culver City) films, talks, workshops, community programs; The Events Calendar REST API via the shared tribe_events parser'
     },
+    'molaa': {
+        'name': 'MOLAA',
+        'url': 'https://molaa.org/events',
+        'enabled': True,
+        'uses_api': True,
+        'region': 'beyond',
+        'note': 'Museum of Latin American Art (Long Beach) tours, workshops, community days; Squarespace events collection JSON via the shared squarespace_events parser'
+    },
+    'lbma': {
+        'name': 'Long Beach Museum of Art',
+        'url': 'https://www.lbma.org/events/',
+        'enabled': True,
+        'uses_api': False,
+        'region': 'beyond',
+        'note': 'Long Beach Museum of Art (Ocean and Downtown campuses) tours and family programs; Craft CMS event cards plus each detail page for description and price'
+    },
+    'kidspace': {
+        'name': 'Kidspace Museum',
+        'url': 'https://kidspacemuseum.org/calendar/',
+        'enabled': True,
+        'uses_api': True,
+        'region': 'beyond',
+        'note': "Kidspace Children's Museum (Pasadena) family programs and free days; The Events Calendar REST API via the shared tribe_events parser, closure notices dropped"
+    },
+    'griffith_observatory': {
+        'name': 'Griffith Observatory',
+        'url': 'https://griffithobservatory.lacity.gov/events/',
+        'enabled': True,
+        'uses_api': True,
+        'region': 'beyond',
+        'note': 'Griffith Observatory star parties, solstice and sunset programs; The Events Calendar REST API via the shared tribe_events parser, donor functions dropped'
+    },
+    'columbia_space_center': {
+        'name': 'Columbia Memorial Space Center',
+        'url': 'https://www.columbiaspacescience.org/calendar',
+        'enabled': True,
+        'uses_api': True,
+        'region': 'beyond',
+        'note': 'Columbia Memorial Space Center (Downey) STEM programs and family nights; Squarespace events collection JSON via the shared squarespace_events parser, "Closed" days dropped'
+    },
     'ucla_music': {
         'name': 'UCLA School of Music',
         'url': 'https://schoolofmusic.ucla.edu/events/',

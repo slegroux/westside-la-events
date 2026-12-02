@@ -44,6 +44,7 @@ from .casual_creative import CasualCreativeScraper
 from .catalina_jazz_club import CatalinaJazzClubScraper
 from .cicada_club import CicadaClubScraper
 from .corner_door import CornerDoorScraper
+from .columbia_space_center import ColumbiaSpaceCenterScraper
 from .culver_city import CulverCityScraper
 from .culver_hotel_jazz import CulverHotelJazzScraper
 from .culver_steps import CulverStepsScraper
@@ -54,6 +55,7 @@ from .fowler_museum import FowlerMuseumScraper
 from .geffen_playhouse import GeffenPlayhouseScraper
 from .georgian_room import GeorgianRoomScraper
 from .grateful_giraffes import GratefulGiraffesScraper
+from .griffith_observatory import GriffithObservatoryScraper
 from .getty_center import GettyCenterScraper
 from .getty_villa import GettyVillaScraper
 from .gnarwhal import GnarwhalScraper
@@ -66,11 +68,13 @@ from .jamesons_pub import JamesonsPubScraper
 from .jazz_bakery import JazzBakeryScraper
 from .jazz_salon import JazzSalonScraper
 from .kcrw import KCRWScraper
+from .kidspace import KidspaceScraper
 from .kinn import KinnScraper
 from .kulaks_woodshed import KulaksWoodshedScraper
 from .la_galleries import KarmaGalleryScraper, MatthewMarksGalleryScraper, SpruethMagersGalleryScraper
 from .laband_gallery import LabandGalleryScraper
 from .lace import LACEScraper
+from .lbma import LBMAScraper
 from .lacma import LACMAScraper
 from .laemmle_monica import LaemmleMonicaScraper
 from .laist import LAistScraper
@@ -85,6 +89,7 @@ from .mayflower_club import MayflowerClubScraper
 from .mccabes import McCabesScraper
 from .meetup import MeetupScraper
 from .monday_evening_concerts import MondayEveningConcertsScraper
+from .molaa import MOLAAScraper
 from .mudwtr import MudWtrScraper
 from .nerd_nite import NerdNiteScraper
 from .new_beverly import NewBeverlyScraper
@@ -178,6 +183,11 @@ SCRAPER_MAP: Dict[str, Type] = {
     'ucla_design': UCLADesignScraper,
     'hammer': HammerScraper,
     'wende_museum': WendeMuseumScraper,
+    'molaa': MOLAAScraper,
+    'lbma': LBMAScraper,
+    'kidspace': KidspaceScraper,
+    'griffith_observatory': GriffithObservatoryScraper,
+    'columbia_space_center': ColumbiaSpaceCenterScraper,
     'ucla_music': UCLAMusicScraper,
     'cap_ucla': CAPUCLAScraper,
     'lacma': LACMAScraper,
