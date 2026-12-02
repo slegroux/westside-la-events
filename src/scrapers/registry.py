@@ -19,6 +19,7 @@ from .artlogic import (
 )
 from .aviator_dreamland import AviatorDreamlandScraper
 from .aviator_nation import AviatorNationScraper
+from .bellwether import BellwetherScraper
 from .bergamot_squarespace import CraigKrullGalleryScraper, RichardHellerGalleryScraper
 from .bergamot_station import BergamotStationScraper
 from .beyond_baroque import BeyondBaroqueScraper
@@ -61,6 +62,7 @@ from .la_puglia import LaPugliaScraper
 from .losangelesfunevents import LosAngelesFunEventsScraper
 from .latechevents import LATechEventsScraper
 from .lighthouse_cafe import LighthouseCafeScraper
+from .lodge_room import LodgeRoomScraper
 from .mayflower_club import MayflowerClubScraper
 from .mccabes import McCabesScraper
 from .meetup import MeetupScraper
@@ -89,6 +91,7 @@ from .sm_farmers_market import SantaMonicaFarmersMarketScraper
 from .sofitel_riviera31 import SofitelRiviera31Scraper
 from .sounds_like_la import SoundsLikeLAScraper
 from .the_crow import TheCrowScraper
+from .the_smell import TheSmellScraper
 from .the_wallis import TheWallisScraper
 from .timeout import TimeoutScraper
 from .tockify import PhilosophicalResearchSocietyScraper, WorldStageScraper
@@ -215,6 +218,9 @@ SCRAPER_MAP: Dict[str, Type] = {
     'pepperdine_arts': PepperdineArtsScraper,
     'nuart_theatre': NuartTheatreScraper,
     'mccabes': McCabesScraper,
+    'lodge_room': LodgeRoomScraper,
+    'bellwether': BellwetherScraper,
+    'the_smell': TheSmellScraper,
     'prs_la': PhilosophicalResearchSocietyScraper,
     'world_stage': WorldStageScraper,
     'birds_of_a_feather': BirdsOfAFeatherScraper,

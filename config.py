@@ -662,6 +662,30 @@ EVENT_SOURCES = {
         'uses_api': False,
         'note': 'Legendary folk music venue in Santa Monica featuring intimate concerts'
     },
+    'lodge_room': {
+        'name': 'Lodge Room',
+        'url': 'https://www.lodgeroomhlp.com/',
+        'enabled': True,
+        'uses_api': False,
+        'region': 'beyond',
+        'note': 'Highland Park music venue (104 N Avenue 56). Tessera WordPress page: shows are read from the inline eventObjects JSON array (show and doors times, support acts); no prices published. Outside the Westside box, shown in the beyond tab'
+    },
+    'bellwether': {
+        'name': 'The Bellwether',
+        'url': 'https://thebellwetherla.com/',
+        'enabled': True,
+        'uses_api': False,
+        'region': 'beyond',
+        'note': 'Concert venue in Westlake (333 S Boylston St). Server-rendered WordPress list with schema.org startDate microdata, doors time and Sold Out flag; no prices published. Outside the Westside box, shown in the beyond tab'
+    },
+    'the_smell': {
+        'name': 'The Smell',
+        'url': 'https://www.thesmell.org/events',
+        'enabled': True,
+        'uses_api': False,
+        'region': 'beyond',
+        'note': 'All-ages DIY punk and indie venue in downtown LA (247 S Main St). Squarespace events collection (?format=json): the lineup, show time and price come from each item\'s excerpt. Outside the Westside box, shown in the beyond tab'
+    },
     'prs_la': {
         'name': 'Philosophical Research Society',
         'url': 'https://tockify.com/eventbrite',
