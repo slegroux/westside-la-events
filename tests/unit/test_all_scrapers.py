@@ -89,6 +89,14 @@ SCRAPERS = [
     (WinstonHouseScraper, "Winston House"),
 ]
 
+@pytest.fixture(autouse=True)
+def _kcrw_fetch_through_base(monkeypatch):
+    """KCRW renders its page with its own browser fetch. In these tests, send that
+    through BaseScraper.fetch_page_js, so the tests' mocks of it apply to KCRW too
+    and no test opens a real browser."""
+    monkeypatch.setattr(KCRWScraper, '_render_events_page',
+                        lambda self: self.fetch_page_js(self.events_url))
+
 
 @pytest.mark.unit
 @pytest.mark.scraper
