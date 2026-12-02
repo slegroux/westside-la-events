@@ -383,6 +383,36 @@ EVENT_SOURCES = {
         'uses_api': False,  # Uses WordPress WFEA plugin for event display
         'note': 'Comedy shows on Santa Monica 3rd Street Promenade'
     },
+    'comedy_store': {
+        'name': 'The Comedy Store',
+        'url': 'https://thecomedystore.com/calendar',
+        'enabled': True,
+        'uses_api': False,
+        'region': 'beyond',
+        'note': 'Sunset Strip comedy club (Main, Original and Belly rooms); reads the next 14 /calendar/day/ pages of server HTML'
+    },
+    'hollywood_improv': {
+        'name': 'Hollywood Improv',
+        'url': 'https://improv.com/hollywood/calendar/',
+        'enabled': True,
+        'uses_api': False,
+        'note': 'Melrose Ave comedy club; reads the WordPress calendar page (a.item.wtimes), year inferred from the weekday'
+    },
+    'laugh_factory': {
+        'name': 'Laugh Factory Hollywood',
+        'url': 'https://www.laughfactory.com/clubs/hollywood/shows',
+        'enabled': True,
+        'uses_api': False,
+        'region': 'beyond',
+        'note': 'Sunset Blvd comedy club; reads up to 4 pages of the Next.js server HTML (?page=N), start times from the UTC time tag'
+    },
+    'groundlings': {
+        'name': 'The Groundlings',
+        'url': 'https://www.groundlings.com/shows',
+        'enabled': True,
+        'uses_api': False,
+        'note': 'Melrose Ave sketch/improv theatre; shows page HTML only (ticketing is behind Imperva and is never touched), weekly schedules in words expanded for up to 8 weeks'
+    },
     'townhouse_venice': {
         'name': 'Townhouse & Del Monte',
         'url': 'https://www.townhousevenice.com',
