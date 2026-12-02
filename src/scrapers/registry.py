@@ -10,6 +10,7 @@ from .aero_theater import AeroTheaterScraper, EgyptianTheatreScraper, LosFeliz3S
 from .afdela import AFdelaScraper
 from .apero_francophone import AperoFrancophoneScraper
 from .arcana_books import ArcanaBooksScraper
+from .armory_arts import ArmoryArtsScraper
 from .arts_2220 import Arts2220Scraper
 from .artlogic import (
     MarshallGalleryScraper,
@@ -28,6 +29,8 @@ from .boulevard_music import BoulevardMusicScraper
 from .broad_stage import BroadStageScraper
 from .brightside import BrightsideScraper
 from .cap_ucla import CAPUCLAScraper
+from .charlie_james import CharlieJamesGalleryScraper
+from .corey_helford import CoreyHelfordGalleryScraper
 from .casual_creative import CasualCreativeScraper
 from .catalina_jazz_club import CatalinaJazzClubScraper
 from .cicada_club import CicadaClubScraper
@@ -47,6 +50,7 @@ from .getty_villa import GettyVillaScraper
 from .gnarwhal import GnarwhalScraper
 from .hammer import HammerScraper
 from .harvelles import HarvellesScraper
+from .ica_la import ICALAScraper
 from .iic_la import IICLAScraper
 from .itk_la import ITKLAScraper
 from .jamesons_pub import JamesonsPubScraper
@@ -54,6 +58,7 @@ from .jazz_bakery import JazzBakeryScraper
 from .jazz_salon import JazzSalonScraper
 from .kcrw import KCRWScraper
 from .kinn import KinnScraper
+from .lace import LACEScraper
 from .lacma import LACMAScraper
 from .laemmle_monica import LaemmleMonicaScraper
 from .laist import LAistScraper
@@ -70,6 +75,7 @@ from .nerd_nite import NerdNiteScraper
 from .new_beverly import NewBeverlyScraper
 from .nuart_theatre import NuartTheatreScraper
 from .old_town_music_hall import OldTownMusicHallScraper
+from .one_archives import OneArchivesScraper
 from .papille_gustative import PapilleGustativeScraper
 from .parks_ca import ParksCaliforniaScraper
 from .penmar import PenmarScraper
@@ -270,6 +276,12 @@ SCRAPER_MAP: Dict[str, Type] = {
     'bodega_wine_bar': BodegaWineBarScraper,
     'vino_y_vinyl': VinoYVinylScraper,
     'arts_2220': Arts2220Scraper,
+    'ica_la': ICALAScraper,
+    'armory_arts': ArmoryArtsScraper,
+    'charlie_james': CharlieJamesGalleryScraper,
+    'one_archives': OneArchivesScraper,
+    'lace': LACEScraper,
+    'corey_helford': CoreyHelfordGalleryScraper,
 }
 
 

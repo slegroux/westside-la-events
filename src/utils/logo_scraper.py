@@ -245,6 +245,12 @@ class LogoScraper:
         # Absent from SOURCE_URLS on purpose: the venue's Google Sites page has
         # no logo to scrape, so use the profile image from its DICE venue page.
         '2220 Arts + Archives': 'https://dice-media.imgix.net/attachments/2021-10-08/0b55581e-d264-4ed9-9eef-1176cb32d0f4.jpg?rect=0%2C0%2C1238%2C1238&w=256',
+        'ICA LA': 'https://d1u1wt6xlk1ysg.cloudfront.net/assets/favicons/apple-touch-icon-5952eefeeb7f7ca52e7de79fa37b028093788b453de7b4fdf538d793d9a3ed61.png',
+        'Armory Center for the Arts': 'https://armoryarts.org/resources/themes/armory/images/logo.svg',
+        'Charlie James Gallery': 'https://images.squarespace-cdn.com/content/v1/5fa196c157852a3ac79f4c49/1614977966073-CBA11YWGZKJKOU4ZJG1B/CJG_logo.jpg',
+        'ONE Archives at USC': 'https://one.usc.edu/themes/custom/onearchives_theme/favicon.svg',
+        'LACE': 'https://welcometolace.org/wp-content/uploads/2020/03/LACE-Favicon-300x300.png',
+        'Corey Helford Gallery': 'https://coreyhelfordgallery.com/favicon.png',
         'The Culver Steps': 'https://theculversteps.com/wp-content/uploads/2022/04/cropped-TheCulverSteps-Favicon-270x270.png',
     }
 
