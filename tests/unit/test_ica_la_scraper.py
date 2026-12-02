@@ -102,7 +102,8 @@ def test_yearless_past_and_far_dates_are_rejected(mock_geocoding_service):
     old = _soon(-20)   # next occurrence is ~11 months away: a misread, not an event
     yesterday = _soon(-1)
     html = _page((old, _card(old, 'Long Gone')), (yesterday, _card(yesterday, 'Yesterday Show')))
-    assert [e.title for e in _run(html)] == ['Yesterday Show']
+    # Yesterday's card resolves to yesterday (not next year), and is then dropped as past.
+    assert [e.title for e in _run(html)] == []
 
 
 @pytest.mark.unit

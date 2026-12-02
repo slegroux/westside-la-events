@@ -15,6 +15,7 @@ from typing import List, Optional
 from .artlogic import _MONTHS
 from .base import BaseScraper
 from .beyond_galleries import BeyondGalleryMixin, apply_clock, next_occurrence
+from .yearless import la_now
 from src.data.models import Event
 
 
@@ -98,9 +99,14 @@ class ICALAScraper(BeyondGalleryMixin, BaseScraper):
             return None
 
         time_el = card.select_one('.calendar-event__time')
-        start, end, _ = apply_clock(
+        start, end, timed = apply_clock(
             datetime(day.year, day.month, day.day),
             self.clean_text(time_el.get_text(' ')) if time_el else '')
+        now = la_now()
+        # next_occurrence allows yesterday (a card can linger a day); drop it
+        # once over: a timed event when it has ended, an untimed one after its day.
+        if (end or start) < (now if timed else now.replace(hour=0, minute=0, second=0, microsecond=0)):
+            return None
 
         url = self._href(card)
         if url in repeated:

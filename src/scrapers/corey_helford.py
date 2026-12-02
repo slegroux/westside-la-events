@@ -38,9 +38,10 @@ class CoreyHelfordGalleryScraper(BeyondGalleryMixin, BaseScraper):
     def scrape(self) -> List[Event]:
         self.log("Starting scrape of Corey Helford Gallery...")
         today = datetime.now()
-        # A show that opened in December and runs into January stays on last
-        # year's page; next year's page may not exist yet (a failed fetch is skipped).
-        years = [today.year + 1, today.year] + ([today.year - 1] if today.month <= 2 else [])
+        # A show that opened late last year can still be on view, and it stays
+        # on last year's page; next year's page may not exist yet (a failed
+        # fetch is skipped). Past shows are dropped by date either way.
+        years = [today.year + 1, today.year, today.year - 1]
         events: List[Event] = []
         seen = set()
         for year in years:

@@ -413,7 +413,8 @@ class ArtlogicGalleryScraper(BaseScraper):
                 end_date=None,
                 url=f'{url}{joiner}{slug}-{when:%Y-%m-%dT%H%M}',
             ))
-        return events
+        # create_event returns None for an event it rejects (geo, denylist).
+        return [e for e in events if e]
 
 
 class PeterFettermanGalleryScraper(ArtlogicGalleryScraper):

@@ -61,6 +61,19 @@ def test_timed_offsite_event(mock_geocoding_service):
 
 
 @pytest.mark.unit
+def test_zipless_address_is_geocoded_and_out_of_state_post_skipped(mock_geocoding_service):
+    d = _day(9)
+    events = _run(
+        _post('ny', 'Brooklyn Show', f'{_fmt(d)}, 7 PM\nSome Space\n159 Pioneer St, Brooklyn, NY 11231\nText'),
+        _post('sunset', 'Sunset Show', f'{_fmt(d)}, 8 PM\nA Venue\n6464 Sunset Blvd., Los Angeles, CA\nText'),
+    )
+    (e,) = events
+    assert e.title == 'Sunset Show'
+    assert e.venue_name == 'A Venue' and e.address == '6464 Sunset Blvd., Los Angeles, CA'
+    assert (e.latitude, e.longitude) == (34.1136, -118.2772)  # geocoded, not LACE's own point
+
+
+@pytest.mark.unit
 def test_time_formats_and_ranges(mock_geocoding_service):
     d1, d2 = _day(5), _day(6)
     start, end = _day(20), _day(22)

@@ -11,7 +11,7 @@ first; a few pages are followed and shows that have closed are dropped.
 """
 import json
 import re
-from datetime import datetime
+from datetime import datetime, timedelta
 from typing import List, Optional
 
 from .artlogic import _DASH, _MONTH_RE, parse_date_range
@@ -36,14 +36,19 @@ class CharlieJamesGalleryScraper(BeyondGalleryMixin, SquarespaceEventsScraper):
     VENUE_LAT = 34.066589
     VENUE_LNG = -118.2382615
 
-    # The collection serves one post per page, newest first.
-    MAX_PAGES = 3
+    # The collection serves one post per page, newest first. Shows still on
+    # view can sit several posts down once newer shows are announced, so page
+    # on until two posts in a row closed over a month ago (or the cap).
+    MAX_PAGES = 10
+    STOP_AFTER_CLOSED_DAYS = 30
 
     def scrape(self) -> List[Event]:
         self.log("Starting scrape of Charlie James Gallery...")
         events: List[Event] = []
         seen = set()
         url = f'{self.COLLECTION_URL}?format=json'
+        long_closed = 0
+        cutoff = datetime.now() - timedelta(days=self.STOP_AFTER_CLOSED_DAYS)
         for _ in range(self.MAX_PAGES):
             raw = self.fetch_page(url)
             if not raw:
@@ -57,6 +62,8 @@ class CharlieJamesGalleryScraper(BeyondGalleryMixin, SquarespaceEventsScraper):
                 self.log(f"Unrecognised collection response ({e}); stopping")
                 break
             for item in items:
+                end = self._run_end(item)
+                long_closed = long_closed + 1 if (end is not None and end < cutoff) else 0
                 try:
                     built = self._build_events(item)
                 except Exception as e:
@@ -66,12 +73,22 @@ class CharlieJamesGalleryScraper(BeyondGalleryMixin, SquarespaceEventsScraper):
                     if event.url not in seen:
                         seen.add(event.url)
                         events.append(event)
-            if not next_url:
+            if not next_url or long_closed >= 2:
                 break
             url = f'{self.BASE_URL}{next_url}{"&" if "?" in next_url else "?"}format=json'
 
         self.log(f"Scraped {len(events)} event(s)")
         return events
+
+    def _run_end(self, item: dict) -> Optional[datetime]:
+        """Closing date of the show a post announces, if it states a run."""
+        text = self.parse_html(item.get('body') or '').get_text('\n')
+        m = _RANGE_RE.search(text)
+        span = parse_date_range(m.group(0)) if m else None
+        if not span:
+            return None
+        end = span[1]
+        return end if isinstance(end, datetime) else datetime.combine(end, datetime.min.time())
 
     def _build_events(self, item: dict) -> List[Event]:
         title = self.clean_text(item.get('title'))

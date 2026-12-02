@@ -24,6 +24,7 @@ from typing import List, Optional
 from .artlogic import _MONTH_RE, _MONTHS
 from .base import BaseScraper
 from .beyond_galleries import BeyondGalleryMixin, apply_clock
+from .yearless import la_now
 from src.data.models import Event
 
 _DATE_LINE_RE = re.compile(
@@ -33,6 +34,9 @@ _DATE_LINE_RE = re.compile(
     re.I,
 )
 _ADDRESS_RE = re.compile(r',\s*(?:CA|California),?\s*\d{5}\b')
+# A street address in any state: "6464 Sunset Blvd., Los Angeles, CA" (no zip)
+# or "159 Pioneer St, Brooklyn, NY 11231".
+_STREET_LINE_RE = re.compile(r'^\d{1,6}\s+\S.*,\s*(?P<state>[A-Z]{2}|California)\b,?\s*(?:\d{5})?\s*$')
 
 
 class LACEScraper(BeyondGalleryMixin, BaseScraper):
@@ -111,14 +115,19 @@ class LACEScraper(BeyondGalleryMixin, BaseScraper):
             timed = False
         else:
             start, end, timed = apply_clock(start, m.group('rest'))
-        now = datetime.now()
+        now = la_now()
         if (end or start) < (now if timed else datetime.combine(now.date(), datetime.min.time())):
             return None
 
         # Lines after the date: venue name(s), then the street address, then prose.
         after = lines[idx + 1:]
-        addr_at = next((i for i, ln in enumerate(after) if _ADDRESS_RE.search(ln)), None)
+        addr_at = next((i for i, ln in enumerate(after)
+                        if _ADDRESS_RE.search(ln) or _STREET_LINE_RE.match(ln)), None)
         if addr_at is not None:
+            street = _STREET_LINE_RE.match(after[addr_at])
+            if street and street.group('state') not in ('CA', 'California'):
+                self.log(f"  - skipping '{title}': out of state ({after[addr_at]})")
+                return None
             venue_lines, address = after[:addr_at], after[addr_at]
             prose = after[addr_at + 1:]
         else:

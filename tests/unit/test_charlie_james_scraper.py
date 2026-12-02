@@ -85,3 +85,18 @@ def test_empty_or_unrecognised_response_yields_nothing(mock_geocoding_service):
     scraper.fetch_page = lambda url, retry=3: '<html>Not JSON</html>'
     assert scraper.scrape() == []
     assert _run([([], False)]) == []
+
+
+@pytest.mark.unit
+def test_pages_past_new_announcements_until_two_long_closed_shows(mock_geocoding_service):
+    t = _today()
+    upcoming = [_item(f'new{i}', f'New {i}', 'A', t + timedelta(days=30 + i), t + timedelta(days=90)) for i in range(3)]
+    on_view = _item('onview', 'Still On View', 'B', t - timedelta(days=20), t + timedelta(days=10))
+    closed = [_item(f'old{i}', f'Old {i}', 'C', t - timedelta(days=200), t - timedelta(days=100 + i)) for i in range(3)]
+    after = _item('never', 'Never Reached', 'D', t - timedelta(days=5), t + timedelta(days=5))
+    pages = [([it], True) for it in upcoming + [on_view] + closed] + [([after], False)]
+
+    titles = [e.title for e in _run(pages)]
+
+    assert 'B: Still On View' in titles  # fourth post down is still read
+    assert 'D: Never Reached' not in titles  # stopped after two long-closed posts
