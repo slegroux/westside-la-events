@@ -1,7 +1,7 @@
 """
 Unit tests for the KCRW scraper's Next.js payload parsing.
 
-Fully offline: fetch_page_js is monkeypatched to return a small page whose
+Fully offline: _render_events_page is monkeypatched to return a small page whose
 `self.__next_f.push` flight data mirrors what kcrw.com embeds. Dates are
 relative to today so the tests do not rot.
 """
@@ -46,7 +46,7 @@ def _iso(dt, offset=None):
 
 def _run(html):
     s = KCRWScraper()
-    s.fetch_page_js = lambda url, **kw: html
+    s._render_events_page = lambda: html
     return s.scrape()
 
 
@@ -116,7 +116,7 @@ def _venue_events(n_venues, per_venue=1):
 def _run_with(geocoder, html):
     s = KCRWScraper()
     s.geocoding_service = geocoder
-    s.fetch_page_js = lambda url, **kw: html
+    s._render_events_page = lambda: html
     return s.scrape()
 
 

@@ -46,6 +46,82 @@ class KCRWScraper(BaseScraper):
     # ...and never wait on a lookup past this point, whatever it is doing.
     GEOCODE_DEADLINE_SECONDS = 100
 
+    CARD_SELECTOR = '[class*="EventCard_cardContainer__"]'
+    # Browser time counts against GEOCODE_BUDGET_SECONDS, so keep both waits short.
+    FIRST_WAIT_MS = 40000
+    RETRY_WAIT_MS = 15000
+    BROWSER_ARGS = [
+        '--disable-blink-features=AutomationControlled',
+        '--disable-dev-shm-usage',
+        '--no-sandbox',
+        '--disable-setuid-sandbox',
+    ]
+
+    def _render_events_page(self) -> Optional[str]:
+        """Render the events page in a browser that can clear Vercel's challenge.
+
+        The shared fetch_page_js stopped clearing the challenge from Cloud Run in
+        August 2026. This KCRW-only fetch differs from it in four ways:
+          * It runs full Chromium in new headless mode rather than the stripped
+            headless shell.
+          * Its user agent matches the browser's real version and OS. The shared
+            fetch claims Chrome 120 on Linux whatever actually runs.
+          * It reloads once if the challenge has not cleared.
+          * It logs the HTTP status and the Vercel mitigation header, so the
+            production logs show what came back.
+        """
+        try:
+            from playwright.sync_api import sync_playwright, TimeoutError as PlaywrightTimeout
+        except ImportError:
+            self.log("Playwright is not installed")
+            return None
+
+        try:
+            with sync_playwright() as p:
+                try:
+                    browser = p.chromium.launch(channel='chromium', headless=True,
+                                                args=self.BROWSER_ARGS)
+                except Exception as e:
+                    self.log(f"Full Chromium unavailable ({e}); using the headless shell")
+                    browser = p.chromium.launch(headless=True, args=self.BROWSER_ARGS)
+                try:
+                    probe = browser.new_page()
+                    user_agent = probe.evaluate('navigator.userAgent').replace('HeadlessChrome', 'Chrome')
+                    probe.close()
+
+                    context = browser.new_context(
+                        user_agent=user_agent,
+                        viewport={'width': 1440, 'height': 900},
+                        locale='en-US',
+                        timezone_id='America/Los_Angeles',
+                    )
+                    context.add_init_script(
+                        "Object.defineProperty(navigator, 'webdriver', {get: () => undefined});"
+                    )
+                    page = context.new_page()
+
+                    response = page.goto(self.events_url, wait_until='domcontentloaded', timeout=30000)
+                    if response is not None:
+                        self.log(f"Events page HTTP {response.status}, vercel mitigation: "
+                                 f"{response.headers.get('x-vercel-mitigated', 'none')}")
+
+                    for attempt, wait_ms in ((1, self.FIRST_WAIT_MS), (2, self.RETRY_WAIT_MS)):
+                        try:
+                            page.wait_for_selector(self.CARD_SELECTOR, timeout=wait_ms)
+                            return page.content()
+                        except PlaywrightTimeout:
+                            self.log(f"No event cards after {wait_ms // 1000}s "
+                                     f"(attempt {attempt}, page title {page.title()!r})")
+                        if attempt == 1:
+                            page.reload(wait_until='domcontentloaded', timeout=30000)
+                    # The scrape logs what the page lacks.
+                    return page.content()
+                finally:
+                    browser.close()
+        except Exception as e:
+            self.log(f"Browser fetch failed: {e}")
+            return None
+
     def _reset_geocode_budget(self):
         self._venue_coords: Dict[str, Optional[tuple]] = {}
         self._new_geocodes = 0
@@ -68,11 +144,7 @@ class KCRWScraper(BaseScraper):
             # requests (HTTP 429 with challenge token). The events list is
             # also rendered client-side by Next.js, so static HTML has no
             # event cards. Use a real browser via Playwright instead.
-            html = self.fetch_page_js(
-                self.events_url,
-                wait_selector='[class*="EventCard_cardContainer__"]',
-                timeout=30000
-            )
+            html = self._render_events_page()
             if not html:
                 self.log("Failed to fetch events page (JS render)")
                 return events
