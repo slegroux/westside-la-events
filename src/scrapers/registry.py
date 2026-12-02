@@ -12,9 +12,16 @@ from .apero_francophone import AperoFrancophoneScraper
 from .arcana_books import ArcanaBooksScraper
 from .arts_2220 import Arts2220Scraper
 from .artlogic import (
+    DavidKordanskyGalleryScraper,
+    FaheyKleinGalleryScraper,
+    LouisSternFineArtsScraper,
+    MarcSelwynFineArtScraper,
     MarshallGalleryScraper,
     NuartGalleryScraper,
     PeterFettermanGalleryScraper,
+    PhilipMartinGalleryScraper,
+    RegenProjectsScraper,
+    RobertsProjectsScraper,
     RoseGalleryScraper,
 )
 from .aviator_dreamland import AviatorDreamlandScraper
@@ -54,6 +61,7 @@ from .jazz_bakery import JazzBakeryScraper
 from .jazz_salon import JazzSalonScraper
 from .kcrw import KCRWScraper
 from .kinn import KinnScraper
+from .la_galleries import KarmaGalleryScraper, MatthewMarksGalleryScraper, SpruethMagersGalleryScraper
 from .lacma import LACMAScraper
 from .laemmle_monica import LaemmleMonicaScraper
 from .laist import LAistScraper
@@ -226,6 +234,16 @@ SCRAPER_MAP: Dict[str, Type] = {
     'peter_fetterman': PeterFettermanGalleryScraper,
     'marshall_gallery': MarshallGalleryScraper,
     'rosegallery': RoseGalleryScraper,
+    'philip_martin': PhilipMartinGalleryScraper,
+    'marc_selwyn': MarcSelwynFineArtScraper,
+    'roberts_projects': RobertsProjectsScraper,
+    'fahey_klein': FaheyKleinGalleryScraper,
+    'david_kordansky': DavidKordanskyGalleryScraper,
+    'regen_projects': RegenProjectsScraper,
+    'louis_stern': LouisSternFineArtsScraper,
+    'matthew_marks': MatthewMarksGalleryScraper,
+    'karma_gallery': KarmaGalleryScraper,
+    'spruth_magers': SpruethMagersGalleryScraper,
     'nuart_gallery': NuartGalleryScraper,
     'fowler_museum': FowlerMuseumScraper,
     'sm_farmers_market': SantaMonicaFarmersMarketScraper,

@@ -745,6 +745,80 @@ EVENT_SOURCES = {
         'uses_api': False,
         'note': 'Photography gallery at Bergamot Station B5b; Artlogic current/forthcoming show pages, off-site art-fair shows skipped'
     },
+    'philip_martin': {
+        'name': 'Philip Martin Gallery',
+        'url': 'https://philipmartingallery.com/exhibitions/',
+        'enabled': True,
+        'uses_api': False,
+        'region': 'beyond',
+        'note': 'Contemporary art gallery in Glassell Park; Artlogic exhibitions page (current + forthcoming), art-fair booths dropped, reception read from the show page'
+    },
+    'marc_selwyn': {
+        'name': 'Marc Selwyn Fine Art',
+        'url': 'https://www.marcselwynfineart.com/exhibitions',
+        'enabled': True,
+        'uses_api': False,
+        'note': 'Beverly Hills gallery; Artlogic exhibitions page (current shows), reception read from the show page when published'
+    },
+    'roberts_projects': {
+        'name': 'Roberts Projects',
+        'url': 'https://www.robertsprojectsla.com/exhibitions',
+        'enabled': True,
+        'uses_api': False,
+        'note': 'Culver City contemporary art gallery; Artlogic exhibitions page (current shows), opening reception read from the show page'
+    },
+    'fahey_klein': {
+        'name': 'Fahey Klein Gallery',
+        'url': 'https://www.faheykleingallery.com/exhibitions',
+        'enabled': True,
+        'uses_api': False,
+        'note': 'La Brea photography gallery; Artlogic exhibitions page (current + upcoming), artist reception read from the show page'
+    },
+    'david_kordansky': {
+        'name': 'David Kordansky Gallery',
+        'url': 'https://www.davidkordanskygallery.com/exhibitions',
+        'enabled': True,
+        'uses_api': False,
+        'note': 'Mid-City contemporary art gallery; Artlogic exhibitions page, New York shows dropped, opening reception read from the show page'
+    },
+    'regen_projects': {
+        'name': 'Regen Projects',
+        'url': 'https://www.regenprojects.com/exhibitions',
+        'enabled': True,
+        'uses_api': False,
+        'region': 'beyond',
+        'note': 'Hollywood contemporary art gallery; Artlogic current and upcoming exhibition pages, reception read from the show page'
+    },
+    'louis_stern': {
+        'name': 'Louis Stern Fine Arts',
+        'url': 'https://www.louissternfinearts.com/exhibitions',
+        'enabled': True,
+        'uses_api': False,
+        'note': 'West Hollywood gallery; Artlogic exhibitions page (current shows), reception read from the show page'
+    },
+    'matthew_marks': {
+        'name': 'Matthew Marks Gallery',
+        'url': 'https://matthewmarks.com/exhibitions/current',
+        'enabled': True,
+        'uses_api': False,
+        'region': 'beyond',
+        'note': 'Los Angeles location only (New York shows dropped); HTML current/upcoming lists, opening date read from each show page'
+    },
+    'karma_gallery': {
+        'name': 'Karma Gallery',
+        'url': 'https://karmakarma.org/exhibitions/',
+        'enabled': True,
+        'uses_api': False,
+        'region': 'beyond',
+        'note': 'Los Angeles location only (New York shows dropped); WordPress HTML exhibitions page, reception read from the show page'
+    },
+    'spruth_magers': {
+        'name': 'Spruth Magers',
+        'url': 'https://spruethmagers.com/exhibitions/',
+        'enabled': True,
+        'uses_api': False,
+        'note': 'Spruth Magers Los Angeles (Miracle Mile) only; WordPress HTML current + upcoming pages, shows without a day-level date skipped'
+    },
     'nuart_gallery': {
         'name': 'Nuart Gallery',
         'url': 'https://www.nuartgallery.com/exhibitions/',

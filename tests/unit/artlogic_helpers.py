@@ -58,3 +58,47 @@ def run(scraper, pages):
 
     scraper.fetch_page = fetch_page
     return scraper.scrape(), fetched
+
+
+# --- the newer "exhibit-E" layout: <div id="exhibitions-container"> blocks ---
+
+def long_span(start_offset, end_offset):
+    """('November 7 – December 19, 2026', start_date, end_date) for offsets from today."""
+    start, end = day(start_offset), day(end_offset)
+    return f'{start:%B} {start.day} – {end:%B} {end.day}, {end.year}', start, end
+
+
+def entry(title, date_text, href, subtitle='', location=''):
+    return (
+        f'<div class="entry half"><a href="{href}"><div class="thumb"><div class="image">'
+        f'<img itemprop="image" alt="x" loading="lazy" '
+        f'data-src="https://static-assets.artlogic.net/w_1600/exhibit-e/abc/p.jpeg"></div></div>'
+        f'<div class="headers"><h1>{title}</h1>'
+        + (f'<h2>{subtitle}</h2>' if subtitle else '')
+        + f'<h3>{date_text}</h3></div>'
+        + (f'<div class="additional-text"><p>{location}</p></div>' if location else '')
+        + '</a></div>'
+    )
+
+
+def container(*entries, heading=''):
+    """One Current/Upcoming block (the id repeats when a page has several)."""
+    head = (f'<div class="container"><header class="section-header"><h4>{heading}</h4></header></div>'
+            if heading else '')
+    return (f"<div class='grid-container'>{head}"
+            f"<div id='exhibitions-container' class='container row grid'>{''.join(entries)}</div></div>")
+
+
+def past_grid(date_text):
+    """The Past block: a different id and entry markup, never read even when dated in the future."""
+    return (
+        '<div class="past"><div id="exhibitions-grid" class="grid-container">'
+        '<div class="container"><header><h4>Past</h4></header></div>'
+        f'<div class="container"><div class="entry"><a href="/exhibitions/old-show">'
+        f'<div class="titles"><div class="title">Old Show</div>'
+        f'<span class="date">\n{date_text}\n</span></div></a></div></div></div></div>'
+    )
+
+
+def container_page(*blocks):
+    return f'<html><body><main>{"".join(blocks)}</main></body></html>'

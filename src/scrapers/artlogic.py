@@ -11,7 +11,17 @@ Artlogic's /exhibitions/ page is static HTML with one section per status:
             <span class="description prose">..</span></div></a></li>
 
 Only the "current" and "forthcoming" sections are read (any id that starts with
-one of those words, since a site may add a "_featured" suffix). A show is a
+one of those words, since a site may add a "_featured" suffix).
+
+Newer Artlogic ("exhibit-E") sites use a second layout. /exhibitions is one or
+more <div id="exhibitions-container"> blocks (Current, then an optional
+Upcoming heading), followed by a Past grid that is ignored:
+
+    <div class="entry"><a href="/exhibitions/slug"><div class="headers">
+      <h1>Artist</h1><h2>Show title</h2><h3>November 7 – December 19, 2026</h3>
+    </div><div class="additional-text"><p>Los Angeles</p></div></a></div>
+
+Both layouts are read on every page, so a subclass needs no switch. A show is a
 date range, stored as bergamot_station.py does: event_date = start, end_date =
 closing. When the show's text names an opening reception with a date and a
 time becomes its own event (fragment URL, titled by its kind), while the show
@@ -19,7 +29,7 @@ itself stays at its listed start date. Receptions are looked for in the
 listing blurb first, then on the show's own page; detail fetches are capped
 and the whole scrape runs under a time budget.
 
-Per-gallery subclasses supply the name, URL and Bergamot unit, and may skip
+Per-gallery subclasses supply the name, URL and venue, and may skip
 shows (Nuart also lists Santa Fe) or override how shows are collected
 (ROSEGALLERY's /exhibitions/ redirects to a single show).
 """
@@ -177,6 +187,10 @@ class ArtlogicGalleryScraper(BaseScraper):
     VENUE_LAT = 34.0283044
     VENUE_LNG = -118.4676682
 
+    # Listing pages to read (current and forthcoming shows are collected from
+    # each). A site whose Upcoming shows live on their own page lists it here.
+    LISTING_PATHS = ('/exhibitions/',)
+
     # Safety rail: reception hunting costs one request per show.
     MAX_DETAIL_FETCHES = 6
     # The runner discards everything at 120 s, so stop fetching well before.
@@ -185,7 +199,7 @@ class ArtlogicGalleryScraper(BaseScraper):
     def __init__(self):
         super().__init__(self.SOURCE_NAME)
         self.base_url = self.BASE_URL
-        self.exhibitions_url = f'{self.BASE_URL}/exhibitions/'
+        self.exhibitions_url = f'{self.BASE_URL}{self.LISTING_PATHS[0]}'
         self._detail_fetches = 0
         self._deadline = float('inf')
         self.session = DeadlineSession(self.session, self)
@@ -200,18 +214,24 @@ class ArtlogicGalleryScraper(BaseScraper):
         return title
 
     def _collect_items(self) -> List[Dict[str, Any]]:
-        """Shows from the /exhibitions/ listing (current + forthcoming)."""
-        html = self.fetch_page(self.exhibitions_url)
-        if not html:
-            self.log("Failed to fetch the exhibitions page")
-            return []
-        soup = self.parse_html(html)
+        """Current + forthcoming shows from the listing page(s), in either layout."""
         items: List[Dict[str, Any]] = []
-        for grid in soup.find_all(id=re.compile(r'^exhibitions-grid-(current|forthcoming)')):
-            for li in grid.find_all('li'):
-                item = self._parse_listing_item(li)
-                if item:
-                    items.append(item)
+        for path in self.LISTING_PATHS:
+            html = self.fetch_page(f'{self.BASE_URL}{path}')
+            if not html:
+                self.log(f"Failed to fetch {path}")
+                continue
+            soup = self.parse_html(html)
+            for grid in soup.find_all(id=re.compile(r'^exhibitions-grid-(current|forthcoming)')):
+                for li in grid.find_all('li'):
+                    item = self._parse_listing_item(li)
+                    if item:
+                        items.append(item)
+            for block in soup.find_all(id='exhibitions-container'):
+                for entry in block.find_all(class_='entry'):
+                    item = self._parse_container_entry(entry)
+                    if item:
+                        items.append(item)
         return items
 
     # ----------------------------------------------------------------- scrape
@@ -271,6 +291,38 @@ class ArtlogicGalleryScraper(BaseScraper):
             'date_text': self.clean_text(date_el.get_text(' ')) if date_el else '',
             'location': self.clean_text(location.get_text(' ')) if location else '',
             'description': self.clean_text(description.get_text(' ')) if description else '',
+            'href': link['href'] if link else '',
+            'image_url': image_url,
+            'fetch_detail': True,
+        }
+
+    def _parse_container_entry(self, entry) -> Optional[Dict[str, Any]]:
+        """A show from the newer layout's <div class="entry"> (see docstring)."""
+        heading = entry.find('h1')
+        if not heading:
+            return None
+        title = self.clean_text(heading.get_text(' '))
+        h2 = entry.find('h2')
+        h2_text = self.clean_text(h2.get_text(' ')) if h2 else ''
+        # h2 is the show title on most sites ("Artist" / "Show"), but Louis
+        # Stern puts a sentence-long blurb there.
+        subtitle, description = (h2_text, '') if len(h2_text) <= 80 else ('', h2_text)
+        if subtitle:
+            title = f'{title}: {subtitle}'
+        date_el = entry.find('h3')
+        location = entry.find(class_='additional-text')
+        link = entry.find('a', href=True)
+        image = entry.find('img')
+        image_url = ''
+        if image:
+            image_url = image.get('data-src') or image.get('src') or ''
+            if not image_url.startswith('http'):
+                image_url = ''
+        return {
+            'title': title,
+            'date_text': self.clean_text(date_el.get_text(' ')) if date_el else '',
+            'location': self.clean_text(location.get_text(' ')) if location else '',
+            'description': description,
             'href': link['href'] if link else '',
             'image_url': image_url,
             'fetch_detail': True,
@@ -471,3 +523,116 @@ class RoseGalleryScraper(ArtlogicGalleryScraper):
                 or self._OFFSITE_ONVIEW_RE.search(item['description'])):
             return 'off-site fair show, not at Bergamot'
         return None
+
+
+class FixedVenueGalleryScraper(ArtlogicGalleryScraper):
+    """Base for the non-Bergamot galleries: venue and coordinates are
+    constants (set per subclass), so nothing is geocoded per show."""
+
+    VENUE_ADDRESS = ''
+    VENUE_LAT = 0.0
+    VENUE_LNG = 0.0
+
+
+class PhilipMartinGalleryScraper(FixedVenueGalleryScraper):
+    """Philip Martin Gallery (Glassell Park), the original grid layout. The
+    current list also carries art-fair booths elsewhere, which are dropped."""
+
+    REGION = 'beyond'
+
+    SOURCE_NAME = 'Philip Martin Gallery'
+    BASE_URL = 'https://philipmartingallery.com'
+    VENUE_NAME = 'Philip Martin Gallery'
+    VENUE_ADDRESS = '3342 Verdugo Rd, Los Angeles, CA 90065'
+    VENUE_LAT = 34.1126635
+    VENUE_LNG = -118.2355793
+
+    _FAIR_RE = re.compile(
+        r'\b(?:art basel|frieze|felix la|art fair|booth|nada|untitled art|expo chicago|the armory show)\b', re.I)
+
+    def _skip_reason(self, item: Dict[str, Any]) -> Optional[str]:
+        if self._FAIR_RE.search(f"{item['title']} {item['location']}"):
+            return 'art-fair booth, not at the gallery'
+        return None
+
+
+class MarcSelwynFineArtScraper(FixedVenueGalleryScraper):
+    """Marc Selwyn Fine Art (Beverly Hills). Shows run at the main space and
+    at 427 N Camden Dr, both Beverly Hills; the main address is used."""
+
+    SOURCE_NAME = 'Marc Selwyn Fine Art'
+    BASE_URL = 'https://www.marcselwynfineart.com'
+    LISTING_PATHS = ('/exhibitions',)
+    VENUE_NAME = 'Marc Selwyn Fine Art'
+    VENUE_ADDRESS = '9953 S Santa Monica Blvd, Beverly Hills, CA 90212'
+    VENUE_LAT = 34.0679346
+    VENUE_LNG = -118.4082522
+
+
+class RobertsProjectsScraper(FixedVenueGalleryScraper):
+    """Roberts Projects (Culver City)."""
+
+    SOURCE_NAME = 'Roberts Projects'
+    BASE_URL = 'https://www.robertsprojectsla.com'
+    LISTING_PATHS = ('/exhibitions',)
+    VENUE_NAME = 'Roberts Projects'
+    VENUE_ADDRESS = '5801 Washington Blvd, Culver City, CA 90232'
+    VENUE_LAT = 34.0339725
+    VENUE_LNG = -118.3710255
+
+
+class FaheyKleinGalleryScraper(FixedVenueGalleryScraper):
+    """Fahey Klein Gallery (La Brea)."""
+
+    SOURCE_NAME = 'Fahey Klein Gallery'
+    BASE_URL = 'https://www.faheykleingallery.com'
+    LISTING_PATHS = ('/exhibitions',)
+    VENUE_NAME = 'Fahey Klein Gallery'
+    VENUE_ADDRESS = '148 N La Brea Ave, Los Angeles, CA 90036'
+    VENUE_LAT = 34.074268
+    VENUE_LNG = -118.343933
+
+
+class DavidKordanskyGalleryScraper(FixedVenueGalleryScraper):
+    """David Kordansky Gallery (Mid-City). Lists its New York shows too; each
+    entry names its city, and only Los Angeles ones are kept."""
+
+    SOURCE_NAME = 'David Kordansky Gallery'
+    BASE_URL = 'https://www.davidkordanskygallery.com'
+    LISTING_PATHS = ('/exhibitions',)
+    VENUE_NAME = 'David Kordansky Gallery'
+    VENUE_ADDRESS = '5130 W Edgewood Pl, Los Angeles, CA 90019'
+    VENUE_LAT = 34.054464
+    VENUE_LNG = -118.343098
+
+    def _skip_reason(self, item: Dict[str, Any]) -> Optional[str]:
+        # An entry with no city line is kept; one that names another city is not.
+        if item['location'] and 'los angeles' not in item['location'].lower():
+            return f"not in Los Angeles ({item['location']})"
+        return None
+
+
+class RegenProjectsScraper(FixedVenueGalleryScraper):
+    """Regen Projects (Hollywood). Upcoming shows have their own page."""
+
+    REGION = 'beyond'
+
+    SOURCE_NAME = 'Regen Projects'
+    BASE_URL = 'https://www.regenprojects.com'
+    LISTING_PATHS = ('/exhibitions', '/exhibitions/upcoming')
+    VENUE_NAME = 'Regen Projects'
+    VENUE_ADDRESS = '6750 Santa Monica Blvd, Los Angeles, CA 90038'
+    VENUE_LAT = 34.090629
+    VENUE_LNG = -118.3380258
+
+
+class LouisSternFineArtsScraper(FixedVenueGalleryScraper):
+    """Louis Stern Fine Arts (West Hollywood)."""
+
+    SOURCE_NAME = 'Louis Stern Fine Arts'
+    BASE_URL = 'https://www.louissternfinearts.com'
+    LISTING_PATHS = ('/exhibitions',)
+    VENUE_NAME = 'Louis Stern Fine Arts'
+    VENUE_ADDRESS = '9002 Melrose Ave, West Hollywood, CA 90069'
+    VENUE_LAT = 34.080843
+    VENUE_LNG = -118.3894018
