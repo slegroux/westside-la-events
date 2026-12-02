@@ -334,6 +334,45 @@ EVENT_SOURCES = {
         'uses_api': False,
         'note': "Harvelle's Santa Monica blues, jazz and funk club (1432 4th St). SeatEngine JSON-LD on santamonica.harvelles.com (falls back to harvelles.com); Long Beach events are dropped"
     },
+    'troubadour': {
+        'name': 'Troubadour',
+        'url': 'https://www.troubadour.com/events',
+        'enabled': True,
+        'uses_api': False,
+        'note': "Troubadour (9081 Santa Monica Blvd, West Hollywood). AXS Showtime HTML list, first page only (later pages need a Referer, which is not sent); each show's page is read once for its start time"
+    },
+    'teragram_ballroom': {
+        'name': 'Teragram Ballroom',
+        'url': 'https://teragramballroom.com/',
+        'enabled': True,
+        'uses_api': False,
+        'note': 'Teragram Ballroom (1234 W 7th St, downtown LA). TicketWeb plugin cards on the home page; year-less dates, doors time only. Beyond tab',
+        'region': 'beyond'
+    },
+    'rockhouse_1720': {
+        'name': '1720',
+        'url': 'https://1720.la/',
+        'enabled': True,
+        'uses_api': False,
+        'note': '1720 (1720 E 16th St, Arts District, downtown LA). Rockhouse Partners cards on the home page; year-less dates, door time. Beyond tab',
+        'region': 'beyond'
+    },
+    'permanent_records_roadhouse': {
+        'name': 'Permanent Records Roadhouse',
+        'url': 'http://roadhouse.permanentrecordsla.com/',
+        'enabled': True,
+        'uses_api': False,
+        'note': 'Permanent Records Roadhouse (2911 Cypress Ave, Cypress Park). Static HTML show table; year-less dates, door time, price text parsed. Beyond tab',
+        'region': 'beyond'
+    },
+    'kulaks_woodshed': {
+        'name': "Kulak's Woodshed",
+        'url': 'https://kulakswoodshed.com/calendar/',
+        'enabled': True,
+        'uses_api': False,
+        'note': "Kulak's Woodshed (5230 1/2 Laurel Canyon Blvd, North Hollywood). Hand-edited WordPress text calendar; year-less dates under month headings, open slots skipped. Beyond tab",
+        'region': 'beyond'
+    },
     'jazz_bakery': {
         'name': 'Jazz Bakery',
         'url': 'https://www.jazzbakery.org/shows/',
