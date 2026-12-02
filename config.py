@@ -676,6 +676,41 @@ EVENT_SOURCES = {
         'uses_api': False,
         'note': 'Cultural center in Brentwood featuring film, music, performances, lectures, and special events'
     },
+    'museum_of_tolerance': {
+        'name': 'Museum of Tolerance',
+        'url': 'https://museumoftolerance.com/events',
+        'enabled': True,
+        'uses_api': False,
+        'note': 'Simon Wiesenthal Center museum on Pico: speaker series, screenings and talks. HubSpot HTML cards plus detail pages.'
+    },
+    'holocaust_museum_la': {
+        'name': 'Holocaust Museum LA',
+        'url': 'https://www.holocaustmuseumla.org/upcoming',
+        'enabled': True,
+        'uses_api': False,
+        'note': 'Holocaust museum at The Grove in Fairfax: talks, screenings and performances. Wix Events list parsed from the page data.'
+    },
+    'craft_contemporary': {
+        'name': 'Craft Contemporary',
+        'url': 'https://www.craftcontemporary.org/programs/',
+        'enabled': True,
+        'uses_api': False,
+        'note': 'Craft museum on Miracle Mile: workshops, talks, maker nights and family programs. WordPress program archive HTML, up to 3 pages.'
+    },
+    'venice_heritage_museum': {
+        'name': 'Venice Heritage Museum',
+        'url': 'https://veniceheritagemuseum.org/events',
+        'enabled': True,
+        'uses_api': False,
+        'note': 'Local history museum in Venice: receptions and the Venice Culture Salons. Squarespace page text with year-less dates.'
+    },
+    'heal_the_bay': {
+        'name': 'Heal the Bay',
+        'url': 'https://healthebay.org/events/',
+        'enabled': True,
+        'uses_api': True,
+        'note': 'Santa Monica Pier Aquarium and Heal the Bay in-person events (online-only items dropped). Tribe Events REST API.'
+    },
     'geffen_playhouse': {
         'name': 'Geffen Playhouse',
         'url': 'https://geffenplayhouse.org/tickets/',
