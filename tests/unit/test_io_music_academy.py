@@ -102,23 +102,15 @@ class TestIOMusicAcademyScraper:
 
 
 @pytest.mark.unit
-class TestVenueAllowlist:
-    def test_io_music_academy_is_allowlisted(self):
-        assert is_allowlisted_venue(venue_name="IO Music Academy LA") is True
-
-    def test_other_venue_not_allowlisted(self):
-        assert is_allowlisted_venue(venue_name="Some Hollywood Bar") is False
-
-    def test_allowlisted_hollywood_event_bypasses_geo(self, monkeypatch, mock_geocoding_service):
-        # An allowlisted venue with out-of-area coords is still created;
-        # a non-allowlisted one at the same coords is filtered out.
+class TestRegion:
+    def test_io_music_academy_lists_on_beyond_tab(self, monkeypatch, mock_geocoding_service):
+        # Hollywood is outside the Westside box: the event is kept, on the Beyond tab.
         monkeypatch.setenv("SCRAPER_DISABLE_LOGOS", "true")
         s = IOMusicAcademyScraper()
-        kept = s.create_event(title="x", venue_name="IO Music Academy LA",
-                              address="1550 N Gower St", event_date=datetime(2026, 7, 1, 19),
-                              latitude=34.1, longitude=-118.32, category="Education")
-        dropped = s.create_event(title="x", venue_name="Random Hollywood Venue",
-                                 address="6121 Sunset Blvd", event_date=datetime(2026, 7, 1, 19),
-                                 latitude=34.1, longitude=-118.32, category="Music")
-        assert kept is not None
-        assert dropped is None
+        e = s.create_event(title="x", venue_name="IO Music Academy LA",
+                           address="1550 N Gower St, Los Angeles, CA", event_date=datetime(2026, 7, 1, 19),
+                           latitude=34.1, longitude=-118.32, category="Education")
+        assert e is not None and e.region == "beyond"
+
+    def test_io_music_academy_no_longer_bypasses_westside_filter(self):
+        assert is_allowlisted_venue(venue_name="IO Music Academy LA") is False

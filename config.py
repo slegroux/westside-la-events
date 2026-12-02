@@ -508,7 +508,8 @@ EVENT_SOURCES = {
         'url': 'https://ra.co/clubs/282834',
         'enabled': True,
         'uses_api': True,
-        'note': "Free DJ/music-production workshops at IO Music Academy's Hollywood campus, via the Resident Advisor GraphQL API. Hollywood is outside the Westside box; the venue is allowlisted in geo_filter.WESTSIDE_VENUE_ALLOWLIST by the owner's choice."
+        'region': 'beyond',
+        'note': "Free DJ/music-production workshops at IO Music Academy's Hollywood campus, via the Resident Advisor GraphQL API. Listed on the Beyond tab (Hollywood is outside the Westside)."
     },
     'iic_la': {
         'name': 'IIC Los Angeles',
@@ -708,7 +709,6 @@ EVENT_SOURCES = {
         'url': 'https://www.vibratogrilljazz.com/music',
         'enabled': True,
         'uses_api': True,
-        'region': 'beyond',
         'note': "Herb Alpert's Bel Air jazz club; Squarespace events collection read as JSON (?format=json), show time from the excerpt"
     },
     'lighthouse_cafe': {

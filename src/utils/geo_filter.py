@@ -54,6 +54,8 @@ WESTSIDE_ZIP_CODES = {
     '90025', '90064', '90024',
     # Brentwood / Pacific Palisades
     '90049',
+    # Bel Air (north of the box's 34.09 edge; kept by address, like Brentwood)
+    '90077',
     # Westchester
     '90045',
     # El Segundo
@@ -84,12 +86,11 @@ NON_WESTSIDE_VENUE_DENYLIST = (
     'wellington square certified farmers',
 )
 
-# Specific venues outside the Westside box that are explicitly included anyway,
-# by the site owner's choice (mirrors the Inglewood inclusion). Events whose
-# venue/title matches one of these bypass the coverage-area filter entirely.
-WESTSIDE_VENUE_ALLOWLIST = (
-    'io music academy',     # Hollywood DJ/production academy (ra.co/clubs/282834)
-)
+# Specific venues outside the Westside box that are explicitly included anyway.
+# Events whose venue/title matches one of these bypass the coverage-area filter
+# entirely. Empty since 2026-12-02: out-of-area venues go to the Beyond tab
+# (REGION = 'beyond') instead of onto the Westside tab.
+WESTSIDE_VENUE_ALLOWLIST: tuple = ()
 
 # Los Angeles County bounding box, used for the "beyond the Westside" region.
 # Sources opted into that region skip the Westside fence but still have to land

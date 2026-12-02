@@ -54,6 +54,8 @@ class IOMusicAcademyScraper(BaseScraper):
     """Scraper for IO Music Academy LA events via the Resident Advisor API."""
 
     CLUB_ID = "282834"
+    # Hollywood campus: outside the Westside, so it lists on the Beyond tab.
+    REGION = "beyond"
 
     def __init__(self):
         super().__init__("IO Music Academy LA")

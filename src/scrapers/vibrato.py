@@ -9,8 +9,8 @@ excerpt is used as the start time when there is one. Failing that, a line of
 bare times ("6:30pm & 9pm") or a "Doors:" time may move the start later, never
 earlier.
 
-2930 Beverly Glen Circle sits just north of the Westside coverage box, so
-REGION opts it into the separate tab; events are checked against LA County.
+2930 Beverly Glen Circle (Bel Air, 90077) sits just north of the Westside
+coverage box; the Bel Air zip keeps it on the Westside tab.
 """
 import re
 
@@ -19,8 +19,6 @@ from .squarespace_events import SquarespaceEventsScraper
 
 class VibratoScraper(SquarespaceEventsScraper):
     """Scraper for Vibrato Grill Jazz."""
-
-    REGION = 'beyond'
 
     SOURCE_NAME = 'Vibrato Grill Jazz'
     COLLECTION_URL = 'https://www.vibratogrilljazz.com/music'

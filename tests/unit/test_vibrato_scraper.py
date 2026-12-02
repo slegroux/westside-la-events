@@ -65,7 +65,7 @@ def test_parses_item_and_uses_show_time(mock_geocoding_service):
     assert e.description == 'A swinging night. Shows: 7pm & 9:30pm'
     assert e.url == 'https://www.vibratogrilljazz.com/music/kat'
     assert e.category == 'Music'
-    assert e.region == 'beyond'
+    assert e.region == 'westside'
     assert (e.latitude, e.longitude) == (VibratoScraper.VENUE_LAT, VibratoScraper.VENUE_LNG)
     assert e.price is None and e.price_note == '' and not e.is_free
     assert e.image_url.endswith('x.jpg')
