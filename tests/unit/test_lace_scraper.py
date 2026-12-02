@@ -6,6 +6,7 @@ posts are plain-text excerpts (title, date line, venue, address). Dates are
 relative to today.
 """
 from datetime import datetime, timedelta
+from unittest.mock import patch
 
 import pytest
 
@@ -28,9 +29,11 @@ def _run(*posts, page2=None):
     if page2:
         pages[LACEScraper.EVENTS_URL + 'page/2/'] = '<html><main>' + page2 + '</main></html>'
     scraper.fetch_page = lambda url, retry=3: pages.get(url)
-    # Off-site events are geocoded from their address; keep that offline.
-    scraper.geocoding_service.geocode_with_fallback = lambda addr, venue_name='': (34.1136, -118.2772)
-    return scraper.scrape()
+    # Off-site events are geocoded from their address; keep that offline. The
+    # geocoder is shared across tests, so patch it only for this scrape.
+    with patch.object(scraper.geocoding_service, 'geocode_with_fallback',
+                      lambda addr, venue_name='': (34.1136, -118.2772)):
+        return scraper.scrape()
 
 
 def _fmt(d):
