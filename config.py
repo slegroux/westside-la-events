@@ -843,6 +843,34 @@ EVENT_SOURCES = {
         'uses_api': False,
         'note': 'Contemporary art gallery at Bergamot Station featuring exhibitions and art events. Audited 2026-06-04: /events is a past-exhibition archive; returns 0 when no upcoming opening/talk is listed — working, not broken.'
     },
+    'la_louver': {
+        'name': 'L.A. Louver',
+        'url': 'https://www.lalouver.com/now.cfm',
+        'enabled': True,
+        'uses_api': False,
+        'note': 'Venice gallery; shows from the Current & Upcoming page (loans/fair booths elsewhere dropped, stored as date ranges) plus receptions that state a date and time on the show page (capped detail fetches)'
+    },
+    'mak_center': {
+        'name': 'MAK Center for Art and Architecture',
+        'url': 'https://www.makcenter.org/events',
+        'enabled': True,
+        'uses_api': False,
+        'note': 'Schindler House (West Hollywood) talks and programs from the Squarespace events collection ?format=json feed; items at other sites kept only when inside the coverage area'
+    },
+    'venice_arts': {
+        'name': 'Venice Arts',
+        'url': 'https://www.venicearts.org/events',
+        'enabled': True,
+        'uses_api': False,
+        'note': 'Venice Arts photography/film nonprofit events from the Squarespace events collection ?format=json feed; frequently 0 upcoming, which is normal'
+    },
+    'laband_gallery': {
+        'name': 'Laband Art Gallery',
+        'url': 'https://cfa.lmu.edu/labandgallery/events/',
+        'enabled': True,
+        'uses_api': False,
+        'note': 'LMU gallery (Westchester); current/future shows from the exhibition pages plus openings and tours from the events page. Event dates have no year: inferred as the next occurrence within 6 months, else skipped'
+    },
     'richard_heller': {
         'name': 'Richard Heller Gallery',
         'url': 'https://www.richardhellergallery.com/exhibitions',

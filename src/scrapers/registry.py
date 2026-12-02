@@ -56,14 +56,17 @@ from .jazz_bakery import JazzBakeryScraper
 from .jazz_salon import JazzSalonScraper
 from .kcrw import KCRWScraper
 from .kinn import KinnScraper
+from .laband_gallery import LabandGalleryScraper
 from .lacma import LACMAScraper
 from .laemmle_monica import LaemmleMonicaScraper
 from .laist import LAistScraper
+from .la_louver import LALouverScraper
 from .la_puglia import LaPugliaScraper
 from .losangelesfunevents import LosAngelesFunEventsScraper
 from .latechevents import LATechEventsScraper
 from .lighthouse_cafe import LighthouseCafeScraper
 from .lodge_room import LodgeRoomScraper
+from .mak_center import MakCenterScraper
 from .mayflower_club import MayflowerClubScraper
 from .mccabes import McCabesScraper
 from .meetup import MeetupScraper
@@ -105,6 +108,7 @@ from .ucla_botanical import UCLABotanicalScraper
 from .ucla_design import UCLADesignScraper
 from .ucla_film_archive import UCLAFilmArchiveScraper
 from .ucla_music import UCLAMusicScraper
+from .venice_arts import VeniceArtsScraper
 from .venice_beach import VeniceBeachScraper
 from .village_well import VillageWellScraper
 from .vatmh import VATMHScraper
@@ -245,6 +249,10 @@ SCRAPER_MAP: Dict[str, Type] = {
     'fowler_museum': FowlerMuseumScraper,
     'sm_farmers_market': SantaMonicaFarmersMarketScraper,
     'william_turner': WilliamTurnerScraper,
+    'la_louver': LALouverScraper,
+    'mak_center': MakCenterScraper,
+    'venice_arts': VeniceArtsScraper,
+    'laband_gallery': LabandGalleryScraper,
     'richard_heller': RichardHellerGalleryScraper,
     'craig_krull': CraigKrullGalleryScraper,
     'sounds_like_la': SoundsLikeLAScraper,
