@@ -47,6 +47,7 @@ from .craft_contemporary import CraftContemporaryScraper
 from .casual_creative import CasualCreativeScraper
 from .catalina_jazz_club import CatalinaJazzClubScraper
 from .cicada_club import CicadaClubScraper
+from .civicplus_ical import BeverlyHillsScraper, InglewoodScraper, MalibuScraper
 from .corner_door import CornerDoorScraper
 from .columbia_space_center import ColumbiaSpaceCenterScraper
 from .culver_city import CulverCityScraper
@@ -84,6 +85,7 @@ from .laband_gallery import LabandGalleryScraper
 from .lace import LACEScraper
 from .lbma import LBMAScraper
 from .lacma import LACMAScraper
+from .lacounty_library import LACountyLibraryScraper
 from .laemmle_monica import LaemmleMonicaScraper
 from .laist import LAistScraper
 from .la_louver import LALouverScraper
@@ -340,6 +342,10 @@ SCRAPER_MAP: Dict[str, Type] = {
     'jamesons_pub': JamesonsPubScraper,
     'arcana_books': ArcanaBooksScraper,
     'village_well': VillageWellScraper,
+    'lacounty_library': LACountyLibraryScraper,
+    'beverly_hills_city': BeverlyHillsScraper,
+    'inglewood_city': InglewoodScraper,
+    'malibu_city': MalibuScraper,
     'shore_hotel': ShoreHotelScraper,
     'fairmont_miramar': FairmontMiramarScraper,
     'smdp': SMDPScraper,

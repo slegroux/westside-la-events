@@ -148,6 +148,34 @@ EVENT_SOURCES = {
         'uses_api': True,
         'note': 'Culver City bookstore/cafe events via the Bookmanager events API (SAN 9916539)'
     },
+    'lacounty_library': {
+        'name': 'LA County Library',
+        'url': 'https://visit.lacountylibrary.org/events',
+        'enabled': True,
+        'uses_api': True,
+        'note': 'Programs at the West Hollywood, Culver City, Malibu, Topanga, Lennox and View Park branches via the calendar page\'s own Communico JSON endpoint (eeventcaldata, no key)'
+    },
+    'beverly_hills_city': {
+        'name': 'City of Beverly Hills',
+        'url': 'https://www.beverlyhills.org/calendar.aspx',
+        'enabled': True,
+        'uses_api': True,
+        'note': 'City events (Greystone, farmers market) and Beverly Hills Public Library programs from the CivicPlus iCal feeds (categories 14 and 25)'
+    },
+    'inglewood_city': {
+        'name': 'City of Inglewood',
+        'url': 'https://www.cityofinglewood.org/calendar.aspx',
+        'enabled': True,
+        'uses_api': True,
+        'note': 'City and Inglewood Public Libraries events from the CivicPlus iCal feed (category 23); closures dropped, all-day program entries folded into one span'
+    },
+    'malibu_city': {
+        'name': 'City of Malibu',
+        'url': 'https://www.malibucity.org/calendar.aspx',
+        'enabled': True,
+        'uses_api': True,
+        'note': 'City special events only from the CivicPlus iCal feed (category 43); recreation classes (category 28) are not read'
+    },
     'timeout': {
         'name': 'Timeout LA',
         'url': 'https://www.timeout.com/los-angeles/things-to-do/things-to-do-in-los-angeles-today',
