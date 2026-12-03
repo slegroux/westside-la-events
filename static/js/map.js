@@ -168,6 +168,17 @@ async function loadMapEvents() {
             params.append('free_only', 'true');
         }
 
+        // The active tab, time-of-day and venue filters, so the map shows the
+        // same events as the list.
+        const regionInput = document.getElementById('region-input');
+        if (regionInput && regionInput.value) params.append('region', regionInput.value);
+        document.querySelectorAll('input[name="time_of_day"]:checked').forEach(cb => {
+            params.append('time_of_day', cb.value);
+        });
+        document.querySelectorAll('input[name="venue"]:checked').forEach(cb => {
+            params.append('venue', cb.value);
+        });
+
         // Add favorites_only filter if checked
         const favoritesOnlyCheckbox = document.querySelector('input[name="favorites_only"]');
         if (favoritesOnlyCheckbox && favoritesOnlyCheckbox.checked) {

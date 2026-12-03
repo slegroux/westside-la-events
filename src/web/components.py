@@ -1028,16 +1028,19 @@ def category_filter_bar(
     free_only: str = '',
     specific_date: str = '',
     favorites_only: str = '',
-    oob: bool = False
+    oob: bool = False,
+    region: str = 'westside',
 ):
     """Horizontal category pill row for the top filter bar.
+
+    Counts are for the active tab (region), like the venues popover's.
 
     Pass oob=True when returning it from /filters/update-all so HTMX swaps the
     live #category-filter-bar in place (keeps the counts current).
     """
     from src.web.services import _get_filter_tallies
     available_categories, _venues, _free = _get_filter_tallies(
-        date_filter, category, source, venue, free_only, specific_date
+        date_filter, category, source, venue, free_only, specific_date, region=region
     )
     checked_categories = set(category) if category else set()
     pills = [
@@ -1221,7 +1224,7 @@ def top_filter_bar(region: str = 'westside', date_filter: str = 'upcoming',
             view_toggle('list'),
             cls='top-filter-controls'
         ),
-        category_filter_bar(date_filter, category, free_only=free_only),
+        category_filter_bar(date_filter, category, free_only=free_only, region=region),
         cls='top-filter-bar'
     )
 

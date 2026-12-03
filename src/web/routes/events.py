@@ -159,7 +159,7 @@ def setup_routes(rt, state):
         # Get filter tallies (sidebar: venues/free/favorites) and the top
         # category pill bar — both refreshed via OOB swaps below.
         tallies_html = filter_tallies_section(date_filter, category, source, venue, free_only, specific_date, favorites_only, region=region)
-        category_bar_html = category_filter_bar(date_filter, category, source, venue, free_only, specific_date, favorites_only, oob=True)
+        category_bar_html = category_filter_bar(date_filter, category, source, venue, free_only, specific_date, favorites_only, oob=True, region=region)
 
         # Get date picker
         if date_filter == 'specific_date':
