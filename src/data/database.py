@@ -671,9 +671,10 @@ class Database:
             elif region == 'nearby':
                 base_conditions.append(nearby_sql_condition())
 
-            # Apply Westside geographic filtering if enabled
-            # Allow events with NULL coordinates to pass through (can't be geographically filtered)
-            if config.ENABLE_GEOGRAPHIC_FILTERING:
+            # The coarse Westside box only applies when no tab is chosen; a tab's
+            # events were placed by the full location check at scrape time (see
+            # EventSearch.search). NULL coordinates pass (can't be filtered).
+            if config.ENABLE_GEOGRAPHIC_FILTERING and region is None:
                 base_conditions.append(
                     f"(latitude IS NULL OR (latitude >= {config.WESTSIDE_BOUNDS['min_lat']} "
                     f"AND latitude <= {config.WESTSIDE_BOUNDS['max_lat']}))"

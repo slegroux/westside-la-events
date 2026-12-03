@@ -33,7 +33,7 @@ from src.data.models import Event
 CLOSED_RE = re.compile(r'\b(closed|closure)\b', re.I)
 ONLINE_RE = re.compile(r'\b(virtual|online|zoom|webinar)\b', re.I)
 HOLIDAY_RE = re.compile(
-    r"^(new year'?s?( day| eve)?|christmas( day| eve)?|independence day|thanksgiving( day)?|"
+    r"^(new year[’']?s?( day| eve( day)?)?|christmas( day| eve( day)?)?|independence day|thanksgiving( day)?|"
     r"day after thanksgiving|memorial day|labor day|veterans day|juneteenth|"
     r"martin luther king.*|presidents'? day|cesar chavez day|indigenous peoples'? day|"
     r"columbus day)\s*$", re.I)
@@ -120,8 +120,9 @@ class CivicPlusICalScraper(BaseScraper):
 
         for entries in daily.values():
             entries.sort(key=lambda e: e['start'])
-            first, last = entries[0], entries[-1]
-            span_end = last['start'] if last['start'] > first['start'] else None
+            first = entries[0]
+            final = max((e['last_day'] or e['start']) for e in entries)
+            span_end = final if final > first['start'] else None
             event = self._to_event(first, first['start'], span_end)
             if event:
                 events.append(event)
@@ -139,6 +140,7 @@ class CivicPlusICalScraper(BaseScraper):
         end = AFdelaScraper._parse_dt(_prop(comp, 'DTEND'))
         all_day = 'T' not in (raw_start or '')
 
+        full_title = title  # "New Year's Day — Inglewood Libraries Closed"
         timed_title = False
         if self.STRIP_TITLE_SUFFIX and ' — ' in title:
             parts = [p.strip() for p in title.split(' — ')]
@@ -152,15 +154,19 @@ class CivicPlusICalScraper(BaseScraper):
                     end_hour, end_minute = _clock(times[1])
                     end = start.replace(hour=end_hour, minute=end_minute)
                 timed_title = True
+        last_day = None
         if all_day and not timed_title:
-            end = None  # an all-day DTEND is exclusive; the span is built later
+            # An all-day DTEND is exclusive: the entry's last day is the day before.
+            last_day = (end - timedelta(days=1)) if end and end > start else start
+            end = None  # the span is built later from last_day
         elif end and end <= start:
             end = None
 
         venue, address = self._location(_unescape(comp.get('LOCATION', '')))
-        online = ONLINE_RE.search(title) or ONLINE_RE.search(venue)
-        holiday = all_day and not venue and not address and HOLIDAY_RE.match(title)
-        if CLOSED_RE.search(title) or online or holiday:
+        online = ONLINE_RE.search(full_title) or ONLINE_RE.search(venue)
+        holiday = all_day and HOLIDAY_RE.match(title) and (
+            not (venue or address) or CLOSED_RE.search(full_title))
+        if CLOSED_RE.search(full_title) or online or holiday:
             self.log(f"Skipping closure/holiday/online entry: {title}")
             return None
 
@@ -168,7 +174,7 @@ class CivicPlusICalScraper(BaseScraper):
         if not uid:
             return None
         return {
-            'title': title, 'start': start, 'end': end, 'all_day': all_day,
+            'title': title, 'start': start, 'end': end, 'all_day': all_day, 'last_day': last_day,
             'timed_title': timed_title, 'venue': venue, 'address': address,
             'description': self._description(comp), 'uid': uid,
         }

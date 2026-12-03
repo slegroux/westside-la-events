@@ -185,6 +185,38 @@ def test_inglewood_drops_closure_notices(mock_geocoding_service):
 
 
 @pytest.mark.unit
+def test_inglewood_suffixed_holiday_closures_are_dropped(mock_geocoding_service):
+    """The live titles: the "Closed" is in the suffix that is stripped from titles."""
+    loc = 'Inglewood Public Libraries - Inglewood CA'
+    feed = _feed(
+        _vevent('60', "New Year\u2019s Day \u2014 Inglewood Libraries Closed",
+                _day(3), all_day=True, location=loc),
+        _vevent('61', 'Christmas Eve Day \u2014 Inglewood Libraries Closed',
+                _day(4), all_day=True, location=loc),
+        _vevent('62', 'Story Time \u2014 Main Library \u2014 10:00 AM',
+                _day(5), all_day=True, location=loc),
+    )
+    events, _ = _run(InglewoodScraper, {23: feed})
+    assert [e.title for e in events] == ['Story Time']
+
+
+@pytest.mark.unit
+def test_folded_program_ends_on_the_last_entry_s_final_day(mock_geocoding_service):
+    """A multi-day all-day entry's DTEND is exclusive: Jan 4-9 means through Jan 8."""
+    title = 'Winter Reading Club \u2014 Inglewood Public Libraries'
+    first, last_start = _day(3), _day(5)
+    multi = '\r\n'.join([
+        'BEGIN:VEVENT', 'DESCRIPTION:', f'DTSTART;VALUE=DATE:{last_start:%Y%m%d}',
+        f'DTEND;VALUE=DATE:{last_start + timedelta(days=5):%Y%m%d}', 'LOCATION: - ',
+        f'SUMMARY:{title}', 'UID:71', 'END:VEVENT'])
+    feed = _feed(_vevent('70', title, first, all_day=True), multi)
+    events, _ = _run(InglewoodScraper, {23: feed})
+    (e,) = events
+    assert e.event_date.date() == first.date()
+    assert e.end_date.date() == (last_start + timedelta(days=4)).date()
+
+
+@pytest.mark.unit
 def test_malibu_reads_only_special_events_category(mock_geocoding_service):
     feed = _feed(_vevent(
         '60', 'Santa Paws ', _day(10, 10),

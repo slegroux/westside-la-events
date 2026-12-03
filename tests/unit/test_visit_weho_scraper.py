@@ -96,12 +96,11 @@ def _scraper(items, monkeypatch=None):
             return VENUES
         if '/event_category?' in url:
             return CATEGORIES
-        if '/events?' in url:
-            page = int(url.split('&page=')[1].split('&')[0])
-            return items if page == 1 else None
         raise AssertionError(url)
 
     scraper.fetch_json = fetch_json
+    # Event pages come with the feed's X-WP-TotalPages count.
+    scraper._events_page = lambda page: (items, 1) if page == 1 else (None, None)
     return scraper
 
 
@@ -200,6 +199,17 @@ def test_empty_or_unreachable_feed_returns_nothing():
     scraper = _scraper([])
     assert scraper.scrape() == []
     scraper.fetch_json = lambda *a, **k: None
+    scraper._events_page = lambda page: (None, None)
+    assert scraper.scrape() == []
+
+
+@pytest.mark.unit
+def test_a_failed_later_page_returns_nothing_so_stored_events_are_kept():
+    # The runner deletes stored upcoming events a run doesn't return, so a
+    # partial feed must not come back as a (short) list.
+    scraper = _scraper([])
+    good = [_item(1, 'Page One Show', 1, _ts(5))]
+    scraper._events_page = lambda page: (good, 3) if page == 1 else (None, None)
     assert scraper.scrape() == []
 
 
@@ -241,3 +251,28 @@ def test_create_event_region_override():
     forced = Beyond('T4')
     assert _make(forced, 34.1016, -118.3410, region='westside') is None
     assert _make(forced, 34.0897, -118.3851, region='westside').region == 'westside'
+
+
+@pytest.mark.unit
+def test_placeholder_titles_are_dropped():
+    items = [_item(110, 'Artist & Date to be Announced', 1, _ts(5)), _item(111, 'Real Show', 1, _ts(6))]
+    assert [e.title for e in _scraper(items).scrape()] == ['Real Show']
+
+
+@pytest.mark.unit
+def test_weho_street_venue_geocoded_elsewhere_is_placed_at_the_city_centre():
+    """The geocoder resolves "Santa Monica Boulevard" to Santa Monica (seen live)."""
+    from src.scrapers.visit_weho import WEHO_CENTER
+    street = _venue(7, 'Santa Monica Boulevard', 'Santa Monica Blvd., Doheny Dr. to La Cienega Blvd.')
+    scraper = _scraper([_item(120, 'Halloween Carnaval', 7, _ts(5))])
+    base_fetch = scraper.fetch_json
+    scraper.fetch_json = lambda url, **k: (VENUES + [street]) if '/venue?' in url else base_fetch(url, **k)
+
+    class _ToSantaMonica:
+        def geocode_with_fallback(self, address, venue_name=None):
+            return (34.0377, -118.4689)
+    scraper.geocoding_service = _ToSantaMonica()
+
+    (e,) = scraper.scrape()
+    assert (e.latitude, e.longitude) == WEHO_CENTER
+    assert e.region == 'westside'

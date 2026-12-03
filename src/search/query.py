@@ -63,8 +63,13 @@ class EventSearch:
         Returns:
             List of Event objects
         """
-        # Apply Westside geographic filtering by default if enabled and no custom bounds provided
-        if self.enable_geo_filter and min_lat is None and max_lat is None and min_lng is None and max_lng is None:
+        # A tab (region) is decided per event when it is scraped, with the full
+        # location check (Westside fence, or LA County for Beyond), so the
+        # coarse Westside box is only a default for region-less searches.
+        # Applied to a tab it hid most Beyond events (Disney Hall, DTLA, the
+        # Valley) and Westside ones accepted by address east of -118.33.
+        if (self.enable_geo_filter and region is None
+                and min_lat is None and max_lat is None and min_lng is None and max_lng is None):
             min_lat = config.WESTSIDE_BOUNDS['min_lat']
             max_lat = config.WESTSIDE_BOUNDS['max_lat']
             min_lng = config.WESTSIDE_BOUNDS['min_lng']

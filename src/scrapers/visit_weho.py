@@ -14,11 +14,13 @@ on the Westside tab, elsewhere in LA County on the Beyond tab, and anything
 outside the county is dropped. Venues we already scrape directly are skipped.
 """
 import html
+import re
 import time
 from datetime import datetime, timedelta
 from typing import Dict, List, Optional
 from zoneinfo import ZoneInfo
 
+import config
 from .base import BaseScraper
 from src.data.models import Event
 from src.utils.geo_filter import (
@@ -37,7 +39,17 @@ SKIP_VENUES = (
     'hotel june', '1 hotel west hollywood', 'hollywood roosevelt',
     'wallis annenberg', 'getty center',
     'hollywood improv', 'laugh factory', 'comedy store',
+    'west hollywood library', 'lacma', 'new beverly', 'moca pacific design', 'one gallery',
 )
+
+# Placeholder listings with no act yet ("Artist & Date to be Announced").
+_PLACEHOLDER_RE = re.compile(r'\b(to be announced|tba|tbd)\b', re.IGNORECASE)
+
+# West Hollywood street events often have no coordinates, and the geocoder can
+# resolve "Santa Monica Boulevard" to Santa Monica. A West Hollywood address
+# geocoded outside the city is placed at the city's centre instead.
+WEHO_BOX = (34.072, 34.100, -118.396, -118.344)   # lat min/max, lng min/max
+WEHO_CENTER = (34.0880, -118.3700)                 # Santa Monica Blvd at San Vicente
 
 # Feed category -> our category, in priority order (first match wins).
 CATEGORY_MAP = (
@@ -84,27 +96,48 @@ class VisitWestHollywoodScraper(BaseScraper):
         seen = set()
         skipped = {'venue': 0, 'past': 0, 'status': 0, 'area': 0, 'bad': 0}
 
-        for page in range(1, self.MAX_PAGES + 1):
-            if time.monotonic() - started > self.TIME_BUDGET:
-                self.log(f"Time budget reached at page {page}")
-                break
-            items = self.fetch_json(
-                f'{self.API}/events?per_page={self.PER_PAGE}&page={page}'
-                '&_fields=id,link,title,content,meta,venue,event_category',
-                method='GET',
-            )
-            if not items:
-                break
+        # The runner deletes a source's stored upcoming events that a run does
+        # not return, so a run that could not read the whole feed returns
+        # nothing (keeping what is stored) rather than a partial list.
+        total_pages = None
+        page = 1
+        while True:
+            if time.monotonic() - started > self.TIME_BUDGET or page > self.MAX_PAGES:
+                self.log(f"Stopped at page {page} of {total_pages} (time budget or page cap); "
+                         "returning nothing so stored events are kept")
+                return []
+            items, pages = self._events_page(page)
+            if items is None:
+                self.log(f"Failed to read page {page}; returning nothing so stored events are kept")
+                return []
+            total_pages = total_pages or pages
             for item in items:
                 event = self._parse_item(item, today, skipped)
                 if event and event.url not in seen:
                     seen.add(event.url)
                     events.append(event)
-            if len(items) < self.PER_PAGE:
+            if not items or page >= (total_pages or page):
                 break
+            page += 1
 
         self.log(f"Found {len(events)} events; skipped {skipped}")
         return events
+
+    def _events_page(self, page: int):
+        """(items, total pages) for one feed page, or (None, None) on failure."""
+        url = (f'{self.API}/events?per_page={self.PER_PAGE}&page={page}'
+               '&_fields=id,link,title,content,meta,venue,event_category')
+        try:
+            resp = self.session.get(url, timeout=config.SCRAPER_CONFIG['timeout_seconds'])
+            if resp.status_code != 200:
+                self.log(f"Feed page {page}: HTTP {resp.status_code}")
+                return None, None
+            items = resp.json()
+            pages = int(resp.headers.get('X-WP-TotalPages') or 0) or None
+        except Exception as e:
+            self.log(f"Feed page {page}: {e}")
+            return None, None
+        return (items if isinstance(items, list) else None), pages
 
     # ----- feed taxonomies -----
 
@@ -166,6 +199,12 @@ class VisitWestHollywoodScraper(BaseScraper):
                 venue['address'], venue_name=venue['name'])
             if coords:
                 venue['lat'], venue['lng'] = coords
+                lat0, lat1, lng0, lng1 = WEHO_BOX
+                in_weho = lat0 <= coords[0] <= lat1 and lng0 <= coords[1] <= lng1
+                if 'west hollywood' in (venue['address'] or '').lower() and not in_weho:
+                    self.log(f"Geocode for {venue['name']!r} fell outside West Hollywood "
+                             f"{coords}; using the city centre")
+                    venue['lat'], venue['lng'] = WEHO_CENTER
         lat, lng = venue['lat'], venue['lng']
         if lat is not None and lng is not None:
             if is_in_coverage_area(lat, lng):
@@ -190,6 +229,11 @@ class VisitWestHollywoodScraper(BaseScraper):
             return None
         if start < today:
             skipped['past'] += 1
+            return None
+
+        title = html.unescape((item.get('title') or {}).get('rendered', '')).strip()
+        if _PLACEHOLDER_RE.search(title):
+            skipped['status'] += 1
             return None
 
         venue = self._venues.get((item.get('venue') or [None])[0])
@@ -222,7 +266,7 @@ class VisitWestHollywoodScraper(BaseScraper):
             (item.get('content') or {}).get('rendered', '')).get_text(' ', strip=True)
 
         return self.create_event(
-            title=html.unescape((item.get('title') or {}).get('rendered', '')).strip(),
+            title=title,
             description=description[:600],
             venue_name=venue['name'],
             address=venue['address'],
