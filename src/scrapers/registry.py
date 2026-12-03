@@ -48,6 +48,7 @@ from .casual_creative import CasualCreativeScraper
 from .catalina_jazz_club import CatalinaJazzClubScraper
 from .cicada_club import CicadaClubScraper
 from .civicplus_ical import BeverlyHillsScraper, InglewoodScraper, MalibuScraper
+from .comedy_store import ComedyStoreScraper
 from .corner_door import CornerDoorScraper
 from .columbia_space_center import ColumbiaSpaceCenterScraper
 from .culver_city import CulverCityScraper
@@ -61,6 +62,7 @@ from .geffen_playhouse import GeffenPlayhouseScraper
 from .georgian_room import GeorgianRoomScraper
 from .grateful_giraffes import GratefulGiraffesScraper
 from .griffith_observatory import GriffithObservatoryScraper
+from .groundlings import GroundlingsScraper
 from .getty_center import GettyCenterScraper
 from .getty_villa import GettyVillaScraper
 from .gnarwhal import GnarwhalScraper
@@ -68,6 +70,7 @@ from .grammy_museum import GrammyMuseumScraper
 from .hammer import HammerScraper
 from .heal_the_bay import HealTheBayScraper
 from .harvelles import HarvellesScraper
+from .hollywood_improv import HollywoodImprovScraper
 from .holocaust_museum_la import HolocaustMuseumLAScraper
 from .ica_la import ICALAScraper
 from .iic_la import IICLAScraper
@@ -82,6 +85,7 @@ from .kinn import KinnScraper
 from .kulaks_woodshed import KulaksWoodshedScraper
 from .la_galleries import KarmaGalleryScraper, MatthewMarksGalleryScraper, SpruethMagersGalleryScraper
 from .laband_gallery import LabandGalleryScraper
+from .laugh_factory import LaughFactoryScraper
 from .lace import LACEScraper
 from .lbma import LBMAScraper
 from .lacma import LACMAScraper
@@ -228,6 +232,10 @@ SCRAPER_MAP: Dict[str, Type] = {
     'venice_west': VeniceWestScraper,
     'winston_house': WinstonHouseScraper,
     'westside_comedy': WestsideComedyScraper,
+    'comedy_store': ComedyStoreScraper,
+    'hollywood_improv': HollywoodImprovScraper,
+    'laugh_factory': LaughFactoryScraper,
+    'groundlings': GroundlingsScraper,
     'townhouse_venice': TownhouseVeniceScraper,
     'soraya_jazz': SorayaJazzScraper,
     'jazz_salon': JazzSalonScraper,
