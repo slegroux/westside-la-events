@@ -99,3 +99,14 @@ def test_retail_notices_member_offers_long_runs_and_past_items_are_dropped():
 def test_empty_and_unrecognised_pages_return_nothing():
     assert _run(html='<html><body>No events</body></html>') == []
     assert _run(html='') == []
+
+
+@pytest.mark.unit
+def test_store_brand_sessions_are_dropped_but_grove_kids_events_stay():
+    day = TODAY + timedelta(days=4)
+    events = _run(
+        _card('Kids Club in Collaboration with Apple TV', f'{_fmt(day)}, {day.year}', 'At 10am', slug='kids-club'),
+        _card('Sneaky Sasquatch at Apple', f'{_fmt(day)}, {day.year}', 'At 11am', slug='sasquatch'),
+        _card('Santa Brunch for Kids', f'{_fmt(day)}, {day.year}', 'At 9am', slug='santa'),
+    )
+    assert [e.title for e in events] == ['Santa Brunch for Kids']

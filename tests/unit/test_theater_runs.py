@@ -26,9 +26,33 @@ TODAY = date(2026, 12, 2)
     ('Dec 15, 2026 – Dec 15, 2026', (date(2026, 12, 15), date(2026, 12, 15))),
     ('JAN 14-FEB14', (date(2027, 1, 14), date(2027, 2, 14))),
     ('Dec 28 - Jan 3', (date(2026, 12, 28), date(2027, 1, 3))),
+    ('Sunday, December 6th - 7:00pm', None),
+    ('Dec 5 - 8pm', None),
+    ('Dec 5 - 10pm', None),
+    ('December 5 - 7', (date(2026, 12, 5), date(2026, 12, 7))),
 ])
 def test_parse_date_range(text, expected):
     assert parse_date_range(text, TODAY) == expected
+
+
+@pytest.mark.unit
+def test_year_less_range_crossing_new_year_is_still_running_in_january():
+    # The KRAMPUS run, read on Jan 2: it started last month, it does not start next December.
+    assert parse_date_range('December 18 - January 3', date(2027, 1, 2)) == (
+        date(2026, 12, 18), date(2027, 1, 3))
+    assert parse_date_range('December 18 - January 3', date(2026, 12, 2)) == (
+        date(2026, 12, 18), date(2027, 1, 3))
+    # Once it has ended, it is not rolled a year ahead (start > 300 days away).
+    assert parse_date_range('December 18 - January 3', date(2027, 1, 20)) is None
+
+
+@pytest.mark.unit
+def test_year_less_range_that_has_ended_is_not_rolled_into_next_year():
+    assert parse_date_range('November 1 - November 20', date(2026, 11, 25)) is None
+    # Still running (ends today or yesterday) and upcoming ranges are kept.
+    assert parse_date_range('November 1 - November 20', date(2026, 11, 21)) == (
+        date(2026, 11, 1), date(2026, 11, 20))
+    assert parse_date_range('March 5 - 13', date(2026, 12, 2)) == (date(2027, 3, 5), date(2027, 3, 13))
 
 
 @pytest.mark.unit
@@ -78,9 +102,54 @@ def test_dated_performance_forms():
 
 
 @pytest.mark.unit
+def test_year_less_date_whose_weekday_disagrees_is_a_past_date_rolled_over():
+    # PRT keeps closed runs in its menu. Oct 25 2026 was a Sunday; read in late
+    # December it resolves to Oct 25 2027, a Monday: not a performance.
+    assert parse_dated_performances('Sunday, October 25th at 3:00pm', date(2026, 12, 29)) == []
+    # Nov 12 2026 was a Thursday; Nov 12 2027 is a Friday.
+    assert parse_dated_performances('Thu, Nov 12th at 8:00 pm', date(2027, 1, 16)) == []
+    # The same text read while the date is still ahead is a performance.
+    assert parse_dated_performances('Sunday, October 25th at 3:00pm', date(2026, 10, 20)) == [
+        datetime(2026, 10, 25, 15)]
+
+
+@pytest.mark.unit
+def test_dated_performances_inside_a_window_drop_dates_that_roll_to_next_year():
+    # Weekday agrees (Oct 25 2027 is a Monday) but it is far beyond the window.
+    window = (date(2026, 11, 29), date(2027, 4, 28))
+    assert parse_dated_performances('Mon, Oct 25th at 8pm', date(2026, 12, 29)) != []
+    assert parse_dated_performances('Mon, Oct 25th at 8pm', date(2026, 12, 29), *window) == []
+    assert parse_dated_performances('Wed, Jan 6th at 8pm', date(2026, 12, 29), *window) == [
+        datetime(2027, 1, 6, 20)]
+
+
+@pytest.mark.unit
 def test_year_less_date_far_ahead_is_rejected():
     # Next occurrence of Oct 1 from Dec 2 is ~10 months away: too far to trust.
     assert parse_dated_performances('October 1 at 8pm', TODAY) == []
+
+
+@pytest.mark.unit
+def test_weekly_schedule_expands_day_ranges():
+    assert parse_weekly_schedule('Thu-Sat at 8pm') == {3: [(20, 0)], 4: [(20, 0)], 5: [(20, 0)]}
+    assert parse_weekly_schedule('Thursday through Saturday @ 8pm, Sunday at 2pm') == {
+        3: [(20, 0)], 4: [(20, 0)], 5: [(20, 0)], 6: [(14, 0)]}
+    assert parse_weekly_schedule('Fri - Mon at 7pm') == {4: [(19, 0)], 5: [(19, 0)], 6: [(19, 0)], 0: [(19, 0)]}
+    # Lists still take only the days named.
+    assert parse_weekly_schedule('Thu & Sat at 8pm') == {3: [(20, 0)], 5: [(20, 0)]}
+
+
+@pytest.mark.unit
+@pytest.mark.parametrize('text,expected', [
+    ('(Dark Dec 25)', {date(2026, 12, 25)}),
+    ('(Dark, Dec 25)', {date(2026, 12, 25)}),
+    ('(no show Dec 25th)', {date(2026, 12, 25)}),
+    ('(No performance Dec 24 - Dec 26)', {date(2026, 12, 24), date(2026, 12, 25), date(2026, 12, 26)}),
+    ('(No performances Dec 31, Jan 1)', {date(2026, 12, 31), date(2027, 1, 1)}),
+    ('Dark Dec 25 without parentheses is not a note', set()),
+])
+def test_dark_date_phrasings(text, expected):
+    assert parse_dark_dates(text, date(2026, 12, 4)) == expected
 
 
 @pytest.mark.unit
@@ -99,6 +168,15 @@ def test_expand_weekly_stays_inside_run_dark_dates_and_eight_weeks():
     assert len(run) == MAX_WEEKS and run[-1] == datetime(2027, 1, 22, 20)  # Fridays, 8 weeks from Dec 2
     short = expand_weekly(date(2026, 12, 1), date(2026, 12, 12), sched, TODAY, dark={date(2026, 12, 4)})
     assert short == [datetime(2026, 12, 11, 20)]
+
+
+@pytest.mark.unit
+def test_expand_weekly_is_at_most_eight_weeks_when_today_is_a_performance_day():
+    sched = {4: [(20, 0)]}
+    friday = date(2026, 12, 4)
+    run = expand_weekly(date(2026, 11, 6), date(2027, 3, 31), sched, friday)
+    assert len(run) == MAX_WEEKS
+    assert run[0] == datetime(2026, 12, 4, 20) and run[-1] == datetime(2027, 1, 22, 20)
 
 
 @pytest.mark.unit
@@ -150,6 +228,15 @@ def test_finished_run_and_past_listed_performances_are_dropped():
     assert _Stage().run_events('Old', 'https://x.test/o', _days(-20), _days(-1)) == []
     past = [datetime.combine(_days(-1), datetime.min.time()).replace(hour=20)]
     assert _Stage().run_events('Old', 'https://x.test/o', _days(-5), _days(5), performances=past) == []
+
+
+@pytest.mark.unit
+def test_price_note_by_weekday_overrides_the_run_note():
+    events = _Stage().run_events('Show', 'https://x.test/show', _days(-10), _days(20),
+                                 schedule={3: [(19, 0)], 5: [(20, 0)]},
+                                 price_note_by_weekday={3: 'Pay what you can'})
+    assert {e.event_date.weekday() for e in events} == {3, 5}
+    assert all((e.price_note == 'Pay what you can') == (e.event_date.weekday() == 3) for e in events)
 
 
 @pytest.mark.unit

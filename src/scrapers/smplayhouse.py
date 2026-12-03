@@ -22,7 +22,7 @@ class SantaMonicaPlayhouseScraper(TockifyScraper):
     VENUE_STREET = '1211 4th'
     WINDOW_DAYS = 90
 
-    _FAMILY_RE = re.compile(r'\bfamily[- ]theatre\b|\bfamily[- ]friendly\b|\bkids?\b|\bchildren\b', re.I)
+    _FAMILY_RE = re.compile(r'\bfamily[- ]theatre\b|\bfamily[- ]friendly\b|\bfamily[- ]musical\b|\bRudie[- ]DeCarlo\b', re.I)
 
     def __init__(self):
         super().__init__('Santa Monica Playhouse')

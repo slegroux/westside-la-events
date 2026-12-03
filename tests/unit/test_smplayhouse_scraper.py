@@ -54,3 +54,22 @@ def test_past_items_and_empty_calendar():
     past = (datetime.now() - timedelta(days=3)).replace(hour=19, minute=0, second=0, microsecond=0)
     assert _scrape([_item('Old Show', past, '3')]) == []
     assert _scrape([]) == []
+
+
+@pytest.mark.unit
+def test_kids_and_children_in_the_description_do_not_make_a_show_family():
+    base = (datetime.now() + timedelta(days=9)).replace(hour=19, minute=0, second=0, microsecond=0)
+    events = _scrape([
+        _item("57th Annual New Year's Eve Gala Music Revue", base, '4',
+              'Songs for kids and grown-ups alike, with a champagne toast.'),
+        _item('Edgy Night', base + timedelta(days=1), '5', 'Not suitable for children under 16.'),
+        _item('Finding Belle', base + timedelta(days=2, hours=-5), '6',
+              'A new musical about a girl and her children.'),
+        _item('Kids Hour', base + timedelta(days=3, hours=-5), '7',
+              'Presented as a family-friendly musical.'),
+    ])
+    by_title = {e.title: e.category for e in events}
+    assert by_title["57th Annual New Year's Eve Gala Music Revue"] == 'Theater'
+    assert by_title['Edgy Night'] == 'Theater'
+    assert by_title['Finding Belle'] == 'Theater'
+    assert by_title['Kids Hour'] == 'Family'

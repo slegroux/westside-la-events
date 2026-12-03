@@ -3,11 +3,12 @@ Offline test for the Electric Lodge scraper: a hand-built Wix events page of
 text blocks. Dates are relative to today; the one weekday typo case is built by
 giving a date the wrong weekday name.
 """
-from datetime import timedelta
+from datetime import date, datetime, timedelta
 
 import pytest
 
 from src.scrapers.electric_lodge import ElectricLodgeScraper
+from src.scrapers import electric_lodge, theater_runs
 from src.scrapers.theater_runs import now_la
 
 
@@ -80,3 +81,15 @@ def test_blood_drive_and_past_dates_dropped():
 @pytest.mark.unit
 def test_page_without_event_blocks_returns_empty():
     assert _scrape('<p>Coming soon</p>') == []
+
+
+@pytest.mark.unit
+def test_year_less_run_across_new_year_is_the_run_in_progress_not_next_december(monkeypatch):
+    fixed = lambda: datetime(2027, 1, 2, 12, 0)
+    monkeypatch.setattr(electric_lodge, 'now_la', fixed)
+    monkeypatch.setattr(theater_runs, 'now_la', fixed)
+    events = _scrape(_block(1, ['December 18 - January 3', 'on Select Weekend Dates'], 'KRAMPUS', 'https://tix.example/k'))
+    assert len(events) == 1
+    e = events[0]
+    assert (e.event_date, e.end_date) == (datetime(2026, 12, 18), datetime(2027, 1, 3))
+    assert e.url == 'https://tix.example/k#run-2026-12-18'

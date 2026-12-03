@@ -31,6 +31,13 @@ _DATE_LINE_RE = re.compile(
 )
 
 
+# A store's own marketing session: "Kids Club in Collaboration with Apple TV",
+# "Sneaky Sasquatch at Apple". Not an event the Grove itself hosts.
+STORE_HOST_RE = re.compile(
+    r'\bin\s+collaboration\s+with\b|'
+    r'\b(?:at|@)\s+(?:the\s+)?(?:Apple|Nike|Lululemon|Sephora|Samsung|Microsoft)\b', re.I)
+
+
 def parse_date_line(text: str, today: Optional[date] = None) -> Optional[Tuple[date, Optional[date]]]:
     """(start, end) of a card's date line; end is None for a single day."""
     m = _DATE_LINE_RE.search(text or '')
@@ -88,7 +95,7 @@ class TheGroveScraper(MuseumScraper):
             self.log("No event cards on the page (layout changed?); returning no events")
             return []
         events, seen = [], set()
-        dropped = {'promo': 0, 'members': 0, 'too long': 0, 'undated': 0, 'past': 0}
+        dropped = {'promo': 0, 'store': 0, 'members': 0, 'too long': 0, 'undated': 0, 'past': 0}
         for card in cards:
             event = self._parse_card(card, dropped)
             if event and event.url not in seen:
@@ -106,6 +113,10 @@ class TheGroveScraper(MuseumScraper):
         if PROMO_RE.search(title):
             self.log(f"  - dropping '{title}': retail housekeeping")
             dropped['promo'] += 1
+            return None
+        if STORE_HOST_RE.search(title):
+            self.log(f"  - dropping '{title}': a store's own session")
+            dropped['store'] += 1
             return None
         if tags and set(tags) <= {'Caruso Signature'}:
             self.log(f"  - dropping '{title}': members' loyalty offer")

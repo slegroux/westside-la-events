@@ -8,6 +8,8 @@ from datetime import date, datetime, timedelta
 
 import pytest
 
+from src.scrapers import small_theaters, theater_runs
+
 from src.scrapers.small_theaters import (
     ActorsGangScraper, KentwoodPlayersScraper, OdysseyTheatreScraper,
     PacificResidentTheatreScraper, Theatre40Scraper, TheatrePalisadesScraper,
@@ -132,6 +134,18 @@ def test_actors_gang_run_and_standing_late_night_fridays():
 
 
 @pytest.mark.unit
+def test_actors_gang_pay_what_you_can_only_on_the_named_weekday():
+    run = _ag_block('CHILDREN OF THE WINTER KINGDOM', 'https://tix.example/p/1',
+                    f"DATES:<br>{_long(_d(-5)).replace(',', '')} to {_long(_d(20))}<br>"
+                    "Thursdays at 7:00 PM<br>Saturdays at 2:00 PM &amp; 7:00 PM<br>Sundays at 2:00 PM<br>"
+                    "Thursdays are always pay-what-you-can!")
+    events = _run(ActorsGangScraper(), {'https://theactorsgang.com/events': f'<main>{run}</main>'})
+    assert {e.event_date.weekday() for e in events} == {3, 5, 6}
+    for e in events:
+        assert e.price_note == ('Pay what you can' if e.event_date.weekday() == 3 else ''), e.event_date
+
+
+@pytest.mark.unit
 def test_actors_gang_block_without_dates_or_schedule_is_skipped():
     block = _ag_block('SOMETHING', 'https://tix.example/p/3', 'A show with no stated dates.')
     assert _run(ActorsGangScraper(), {'https://theactorsgang.com/events': block}) == []
@@ -209,6 +223,22 @@ def test_theatre_40_reads_the_dated_performance_calendar():
 
 
 @pytest.mark.unit
+def test_theatre_40_calendar_line_with_a_typo_keeps_its_dates():
+    fri = _next_weekday(_d(3), 4)
+    sat = fri + timedelta(days=1)
+    page = _t40_page('The Dream', _d(-2), sat + timedelta(days=14), [fri, sat], [fri, sat])
+    # The site printed "4. 11, 18" for "4, 11, 18".
+    page = page.replace(f'<p>{fri.day}, {sat.day}</p>', f'<p>{fri.day}. {sat.day}</p>')
+    assert f'{fri.day}. {sat.day}' in page
+    pages = {
+        'https://theatre40.org/productions/': '<a href="https://theatre40.org/productions/dream/">Dream</a>',
+        'https://theatre40.org/productions/dream/': page,
+    }
+    got = sorted(e.event_date.date() for e in _run(Theatre40Scraper(), pages))
+    assert got == [fri, fri, sat, sat]  # an evening and a matinee each day
+
+
+@pytest.mark.unit
 def test_theatre_40_past_calendar_and_page_without_calendar():
     past = [_d(-9), _d(-8)]
     pages = {
@@ -273,6 +303,72 @@ def test_prt_mainstage_dated_showtimes_with_sold_out_and_a_concert_card():
     assert concert[0].event_date == datetime(concert_day.year, concert_day.month, concert_day.day, 19)
     assert concert[0].price == 20.0 and concert[0].url == f"https://eb.example/govan#{concert[0].event_date:%Y-%m-%dT%H:%M}"
     assert concert[0].region == 'westside'
+
+
+def _freeze_prt_clock(monkeypatch):
+    fixed = lambda: datetime(2026, 12, 29, 12, 0)
+    monkeypatch.setattr(small_theaters, 'now_la', fixed)
+    monkeypatch.setattr(theater_runs, 'now_la', fixed)
+
+
+@pytest.mark.unit
+def test_prt_closed_run_dates_do_not_roll_into_next_year(monkeypatch):
+    _freeze_prt_clock(monkeypatch)  # a Tuesday in late December
+    p = 'https://pacificresidenttheatre.org/'
+    mainstage = ('<h2>Dates and Times</h2>'
+                 '<p>Sunday, October 25th at 3:00pm</p>'   # Oct 25 2027 is a Monday: weekday disagrees
+                 '<p>Monday, October 25th at 8:00pm</p>'   # weekday agrees, but ten months away
+                 '<p>Wed, Jan 6th at 8:00 pm</p>'          # a real upcoming performance
+                 '<p>(310) 822-8392</p>')
+    pages = {p[:-1]: _prt_home([(p + 'lear/', 'Poor Poor Lear')]), p + 'lear/': mainstage}
+    events = _run(PacificResidentTheatreScraper(), pages)
+    assert [e.event_date for e in events] == [datetime(2027, 1, 6, 20)]
+
+
+@pytest.mark.unit
+def test_prt_card_without_a_usable_title_is_skipped_not_called_concerts():
+    p = 'https://pacificresidenttheatre.org/'
+    day = _d(9)
+    card = lambda extra: (
+        '<div class="vc_inner"><div data-testid="text-content"><p>A holiday evening.</p></div>'
+        f'{extra}<p><strong>{day:%A}, {_ordinal(day)} &ndash; 7pm</strong></p>'
+        '<a href="https://eb.example/govan-friends-tickets">Book Tickets</a>'
+        f'<a href="{p}sunday-concert-series/">Learn More</a></div>')
+    # The detail page no longer lists this date, so its menu name "Concerts" is all that is left.
+    detail = f'<p><strong>Some Other Night</strong></p><p><strong>{_d(30):%A}, {_ordinal(_d(30))} &ndash; 7:00pm</strong></p>'
+    home = _prt_home([(p + 'sunday-concert-series/', 'Concerts')])
+
+    def scrape(extra):
+        return _run(PacificResidentTheatreScraper(), {
+            p[:-1]: home, p + 'sunday-concert-series/': detail,
+            p + 'now-playing/': f'<div>{card(extra)}</div>'})
+
+    assert scrape('<p><strong>Concert</strong></p>') == []
+    named = scrape('<p><strong>Special Event</strong></p><h3>Govan &amp; Friends</h3>')
+    assert [e.title for e in named] == ['Govan & Friends']
+
+
+@pytest.mark.unit
+def test_prt_stops_fetching_when_the_time_budget_is_used_up():
+    p = 'https://pacificresidenttheatre.org/'
+    fetched = []
+
+    def fetch_page(url, retry=3):
+        fetched.append((url, retry))
+        return _prt_home([(p + 'a/', 'A'), (p + 'b/', 'B')]) if url == p[:-1] else '<p>nothing</p>'
+
+    scraper = PacificResidentTheatreScraper()
+    scraper.SCRAPE_BUDGET_SECONDS = 0
+    scraper.fetch_page = fetch_page
+    assert scraper.scrape() == []
+    assert fetched == [(p[:-1], 1)]   # the home page only, with no retries
+    # With time to spare every page is fetched, still without retries.
+    fetched.clear()
+    scraper = PacificResidentTheatreScraper()
+    scraper.fetch_page = fetch_page
+    scraper.scrape()
+    assert [u for u, _ in fetched] == [p[:-1], p + 'a/', p + 'b/', p + 'now-playing/']
+    assert all(r == 1 for _, r in fetched)
 
 
 @pytest.mark.unit
