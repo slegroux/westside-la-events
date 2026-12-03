@@ -292,6 +292,15 @@ class LogoScraper:
         'Getty Villa': 'https://www.getty.edu/museum/images/content/gettyweblogo.gif',
         'Old Town Music Hall': 'https://www.oldtownmusichall.org/wp-content/uploads/2021/01/otmh-logo.png',
         'Geffen Playhouse': 'https://geffenplayhouse.org/wp-content/themes/geffen-playhouse/dist/images/logo.svg',
+        'Santa Monica Playhouse': 'https://www.santamonicaplayhouse.com/uploads/1/3/8/7/138772230/editor/seal-2x2-600dpi.jpeg?1724281911',
+        'Electric Lodge': 'https://static.wixstatic.com/media/7fcf17_fb256769b98446e6b1803ab56c1a5452~mv2.png/v1/fill/w_192,h_192,lg_1,usm_0.66_1.00_0.01/7fcf17_fb256769b98446e6b1803ab56c1a5452~mv2.png',
+        'UCLA School of Theater, Film & TV': 'https://www.tft.ucla.edu/app/uploads/2023/04/logo.svg',
+        'Odyssey Theatre': 'https://odysseytheatre.com/wp-content/themes/odyssey/images/OdysseyTheatre_logo.svg',
+        "The Actors' Gang": 'https://theactorsgang.com/public/theme/favicons/android-chrome-192x192.png',
+        'Kentwood Players': 'https://kentwoodplayers.org/favicon.ico',
+        'Theatre 40': 'https://theatre40.org/wp-content/uploads/2026/07/favicon-1.png',
+        'Pacific Resident Theatre': 'https://pacificresidenttheatre.org/wp-content/uploads/2025/05/cropped-Final_Site_Icon-192x192.png',
+        'Theatre Palisades': 'https://theatrepalisades.org/wp-content/uploads/2021/03/cropped-faveicon_blue_white-180x180.gif',
         'La Puglia': 'https://www.lapugliasm.com/wp-content/uploads/la-puglia-logo.png',
         # santamonica.gov no longer serves a farmers-market logo (the old path
         # 404s and the site exposes no og:image/icon). Use the official market

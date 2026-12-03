@@ -900,6 +900,69 @@ EVENT_SOURCES = {
         'uses_api': False,
         'note': 'Premier theater in Westwood presenting new and classic plays'
     },
+    'smplayhouse': {
+        'name': 'Santa Monica Playhouse',
+        'url': 'https://www.santamonicaplayhouse.com/',
+        'enabled': True,
+        'uses_api': True,
+        'note': 'Santa Monica Playhouse shows, improv and family theatre. Tockify calendar API via the shared tockify adapter.'
+    },
+    'electric_lodge': {
+        'name': 'Electric Lodge',
+        'url': 'https://www.electriclodge.org/events',
+        'enabled': True,
+        'uses_api': False,
+        'note': 'Electric Lodge (Venice) performance space. Hand-built Wix events page, parsed from the page text; runs with only "select dates" are listed as one event spanning the run.'
+    },
+    'ucla_tft': {
+        'name': 'UCLA School of Theater, Film & TV',
+        'url': 'https://www.tft.ucla.edu/events/',
+        'enabled': True,
+        'uses_api': False,
+        'note': 'UCLA TFT public productions. WordPress RSS feed for the productions, each showtime read from the production page.'
+    },
+    'odyssey_theatre': {
+        'name': 'Odyssey Theatre',
+        'url': 'https://odysseytheatre.com/whats-on/',
+        'enabled': True,
+        'uses_api': False,
+        'note': "Odyssey Theatre Ensemble (West LA). Runs from the What's On page; performances from each run's stated weekly schedule (max 8 weeks) and dated specials."
+    },
+    'actors_gang': {
+        'name': "The Actors' Gang",
+        'url': 'https://theactorsgang.com/events',
+        'enabled': True,
+        'uses_api': False,
+        'note': "The Actors' Gang (Culver City). Run dates and weekly schedule parsed from the events page; weekly Late Night Fridays listed 8 weeks ahead."
+    },
+    'kentwood_players': {
+        'name': 'Kentwood Players',
+        'url': 'https://kentwoodplayers.org/current.aspx',
+        'enabled': True,
+        'uses_api': False,
+        'note': 'Kentwood Players at the Westchester Playhouse. Current show from its stated weekly schedule (dark dates honored), future shows as one event per run.'
+    },
+    'theatre_40': {
+        'name': 'Theatre 40',
+        'url': 'https://theatre40.org/productions/',
+        'enabled': True,
+        'uses_api': False,
+        'note': "Theatre 40 (Beverly Hills High School). Dated performances from each production page's performance calendar."
+    },
+    'pacific_resident_theatre': {
+        'name': 'Pacific Resident Theatre',
+        'url': 'https://pacificresidenttheatre.org/now-playing/',
+        'enabled': True,
+        'uses_api': False,
+        'note': 'Pacific Resident Theatre (Venice). Mainstage dated showtimes plus specials and concerts from the Now Playing page.'
+    },
+    'theatre_palisades': {
+        'name': 'Theatre Palisades',
+        'url': 'https://theatrepalisades.org/',
+        'enabled': True,
+        'uses_api': False,
+        'note': 'Theatre Palisades shows at borrowed venues (its own stage was lost in the fire). Year-less home-page announcement parsed; known venues only.'
+    },
     'broad_stage': {
         'name': 'The Broad Stage',
         'url': 'https://www.thebroadstage.org/events',

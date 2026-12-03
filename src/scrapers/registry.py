@@ -55,6 +55,7 @@ from .culver_city import CulverCityScraper
 from .culver_hotel_jazz import CulverHotelJazzScraper
 from .culver_steps import CulverStepsScraper
 from .discover_la import DiscoverLAScraper
+from .electric_lodge import ElectricLodgeScraper
 from .eventbrite import EventbriteScraper
 from .filmbot import BrainDeadStudiosScraper, VidiotsScraper
 from .fowler_museum import FowlerMuseumScraper
@@ -130,6 +131,11 @@ from .santa_monica import SantaMonicaScraper
 from .santamonica_events import SantaMonicaEventsScraper
 from .session_room import SessionRoomScraper
 from .skirball import SkirballScraper
+from .small_theaters import (
+    ActorsGangScraper, KentwoodPlayersScraper, OdysseyTheatreScraper,
+    PacificResidentTheatreScraper, Theatre40Scraper, TheatrePalisadesScraper,
+)
+from .smplayhouse import SantaMonicaPlayhouseScraper
 from .soraya_jazz import SorayaJazzScraper
 from .sparc import SparcScraper
 from .sm_farmers_market import SantaMonicaFarmersMarketScraper
@@ -151,6 +157,7 @@ from .ucla_botanical import UCLABotanicalScraper
 from .ucla_design import UCLADesignScraper
 from .ucla_film_archive import UCLAFilmArchiveScraper
 from .ucla_music import UCLAMusicScraper
+from .ucla_tft import UCLATheaterFilmTVScraper
 from .venice_arts import VeniceArtsScraper
 from .venice_beach import VeniceBeachScraper
 from .venice_heritage_museum import VeniceHeritageMuseumScraper
@@ -297,6 +304,15 @@ SCRAPER_MAP: Dict[str, Type] = {
     'venice_heritage_museum': VeniceHeritageMuseumScraper,
     'heal_the_bay': HealTheBayScraper,
     'geffen_playhouse': GeffenPlayhouseScraper,
+    'smplayhouse': SantaMonicaPlayhouseScraper,
+    'electric_lodge': ElectricLodgeScraper,
+    'ucla_tft': UCLATheaterFilmTVScraper,
+    'odyssey_theatre': OdysseyTheatreScraper,
+    'actors_gang': ActorsGangScraper,
+    'kentwood_players': KentwoodPlayersScraper,
+    'theatre_40': Theatre40Scraper,
+    'pacific_resident_theatre': PacificResidentTheatreScraper,
+    'theatre_palisades': TheatrePalisadesScraper,
     'broad_stage': BroadStageScraper,
     'the_wallis': TheWallisScraper,
     'sam_first': SamFirstScraper,
