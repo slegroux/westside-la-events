@@ -8,19 +8,26 @@ and the run-to-events rule live in theater_runs.py; each class here only knows
 where its venue keeps that text.
 """
 import re
+import time
 from datetime import date, datetime, timedelta
 from typing import Dict, List, Optional, Tuple
 
+from .base import DeadlineSession
 from .theater_runs import (
     MAX_WEEKS, TheaterScraper, clock, fix_caps, now_la, parse_clock,
     parse_dark_dates, parse_dated_performances, parse_date_range,
-    parse_weekly_schedule, resolve_date, month_number, _TIME_RE,
+    parse_weekly_schedule, resolve_date, month_number, _TIME_RE, _MONTH, _WEEKDAY, _WEEKDAYS,
 )
 from src.data.models import Event
 
 _PRICE_RE = re.compile(r'\bTickets?:?\s*\$\s?(\d+(?:\.\d{2})?)', re.I)
 _FREE_RE = re.compile(r'\bfree (?:reservation|admission|event)\b', re.I)
 _FAMILY_RE = re.compile(r'\bfamily\s+(?:tradition|friendly|show)\b|\bfor\s+(?:kids|children|families)\b', re.I)
+_PWYC = r'(?:pay[- ]what[- ]you[- ]can|pwyc)'
+# "Thursdays are always pay-what-you-can!" / "Thursdays & Fridays are PWYC"
+_PWYC_DAYS_RE = re.compile(
+    rf'\b({_WEEKDAY}(?:\s*(?:,|&|and)\s*{_WEEKDAY})*)\s+(?:are|is)\s+(?:always\s+)?{_PWYC}', re.I)
+_PWYC_ALL_RE = re.compile(rf'\ball\s+(?:shows|performances)\s+(?:are|is)\s+(?:always\s+)?{_PWYC}', re.I)
 
 
 def _text_lines(soup) -> List[str]:
@@ -156,11 +163,18 @@ class ActorsGangScraper(TheaterScraper):
             body = [l for l in _text_lines(block) if l.upper() != title.upper()
                     and not l.startswith('GET TICKETS')]
             description = self.clean_text(' '.join(body)[:500])
-            free = bool(re.search(r'pay[- ]what[- ]you[- ]can', text, re.I))
+            # Pay-what-you-can applies to the weekdays the block names, or to every
+            # performance only when it says "all shows".
+            note = 'Pay what you can'
+            all_free = bool(_PWYC_ALL_RE.search(text))
+            free_days = {_WEEKDAYS[w.lower()[:3]]
+                         for m in _PWYC_DAYS_RE.finditer(text)
+                         for w in re.findall(_WEEKDAY, m.group(1), re.I)}
             events.extend(self.run_events(
                 title, link['href'], rng[0], rng[1], description=description,
                 schedule=schedule, category='Family' if _FAMILY_RE.search(text) else '',
-                price_note='Pay what you can' if free else '',
+                price_note=note if all_free else '',
+                price_note_by_weekday={d: note for d in free_days} or None,
             ))
         return events
 
@@ -298,7 +312,7 @@ class Theatre40Scraper(TheaterScraper):
                 hm = clock(t)
             elif self._MONTH_LINE.match(line.upper()):
                 month = month_number(line)
-            elif month and hm and re.fullmatch(r'[\d, ]+', line):
+            elif month and hm and re.fullmatch(r'[\d,.\s]+', line):
                 for day in re.findall(r'\d+', line):
                     d = resolve_date(month, int(day), None, today, rng[0], rng[1])
                     if d:
@@ -320,21 +334,40 @@ class PacificResidentTheatreScraper(TheaterScraper):
     VENUE_LAT = 33.9909032
     VENUE_LNG = -118.4584826
     MAX_PAGES = 8
+    # The runner kills a scraper at 120 s and discards what it has; stop
+    # fetching well before that and keep what was read.
+    SCRAPE_BUDGET_SECONDS = 80
+    # Dated lines carry no year: accept a month/day only from this far back to
+    # this far ahead of today, so a closed run's dates don't roll into next year.
+    WINDOW_BACK_DAYS = 30
+    WINDOW_AHEAD_DAYS = 120
 
     def __init__(self):
         super().__init__('Pacific Resident Theatre')
         self.base_url = 'https://pacificresidenttheatre.org'
         self._pages: Dict[str, Optional[str]] = {}
+        self._deadline = float('inf')
+        self.session = DeadlineSession(self.session, self)
+
+    def _over_budget(self) -> bool:
+        return time.monotonic() >= self._deadline
 
     def _get(self, url: str) -> Optional[str]:
-        """fetch_page, once per URL (the site takes ~4 s a page)."""
+        """fetch_page, once per URL (the site takes ~4 s a page), within the budget."""
         if url not in self._pages:
-            self._pages[url] = self.fetch_page(url)
+            if self._over_budget():
+                return None
+            self._pages[url] = self.fetch_page(url, retry=1)
         return self._pages[url]
+
+    def _window(self, today: date) -> Tuple[date, date]:
+        return (today - timedelta(days=self.WINDOW_BACK_DAYS),
+                today + timedelta(days=self.WINDOW_AHEAD_DAYS))
 
     def scrape(self) -> List[Event]:
         self.log("Starting scrape...")
-        home = self.fetch_page(self.base_url)
+        self._deadline = time.monotonic() + self.SCRAPE_BUDGET_SECONDS
+        home = self.fetch_page(self.base_url, retry=1)
         if not home:
             self.log("Failed to fetch the home page")
             return []
@@ -343,10 +376,13 @@ class PacificResidentTheatreScraper(TheaterScraper):
         pages = self.nav_pages(home)
         self.log(f"{len(pages)} Now Playing page(s)")
         for url, nav_title in list(pages.items())[:self.MAX_PAGES]:
+            if self._over_budget():
+                self.log("  - time budget used up, skipping the remaining pages")
+                break
             page = self._get(url)
             if page and 'Dates and Times' in page:
                 events.extend(self.parse_mainstage(url, nav_title, page, today))
-        now_playing = self.fetch_page(f'{self.base_url}/now-playing/')
+        now_playing = None if self._over_budget() else self._get(f'{self.base_url}/now-playing/')
         if now_playing:
             events.extend(self.parse_cards(now_playing, pages, today))
         self.log(f"Scraped {len(events)} upcoming event(s)")
@@ -371,8 +407,9 @@ class PacificResidentTheatreScraper(TheaterScraper):
         except StopIteration:
             return []
         events: List[Event] = []
+        window = self._window(today)
         for n in range(i + 1, len(lines)):
-            shows = parse_dated_performances(lines[n], today)
+            shows = parse_dated_performances(lines[n], today, *window)
             if not shows:
                 if events and 'sold out' not in lines[n].lower():
                     break
@@ -391,13 +428,14 @@ class PacificResidentTheatreScraper(TheaterScraper):
             card = book.find_parent(class_='vc_inner')
             if not card:
                 continue
+            window = self._window(today)
             strong = next((s for s in card.find_all('strong')
-                           if parse_dated_performances(s.get_text(' '), today)), None)
+                           if parse_dated_performances(s.get_text(' '), today, *window)), None)
             if not strong:
                 continue
-            shows = parse_dated_performances(strong.get_text(' '), today)
+            shows = parse_dated_performances(strong.get_text(' '), today, *window)
             more = card.find('a', string=re.compile(r'Learn More', re.I))
-            title = self.card_title(more['href'] if more else '', nav, shows[0])
+            title = self.card_title(more['href'] if more else '', nav, shows[0], card)
             if not title:
                 self.log("  - card without a title, skipping")
                 continue
@@ -409,17 +447,38 @@ class PacificResidentTheatreScraper(TheaterScraper):
             ))
         return events
 
-    def card_title(self, detail_url: str, nav: Dict[str, str], first: datetime) -> str:
+    _GENERIC_TITLES = {'special event', 'special events', 'concert', 'concerts', 'event', 'events',
+                       'about', 'now playing', 'tickets', 'book tickets', 'learn more'}
+    _NOT_A_TITLE_RE = re.compile(
+        rf'\$|\b(?:tickets?|book)\b|\b{_MONTH}\s*\d|\b\d{{3,5}}\s+\w+\s+(?:blvd|st|ave)\b', re.I)
+
+    def _usable_title(self, text: str) -> bool:
+        """A title, not a menu label, a date, a price or an address."""
+        text = self.clean_text(text)
+        return (bool(text) and len(text) <= 90
+                and text.lower().strip(' :.-') not in self._GENERIC_TITLES
+                and not _TIME_RE.search(text) and not self._NOT_A_TITLE_RE.search(text))
+
+    def card_title(self, detail_url: str, nav: Dict[str, str], first: datetime,
+                   card=None) -> str:
         """The strong line just above this date on the detail page (a page may hold
-        several concerts), else the menu's name for the page."""
+        several concerts), else a heading or strong line in the card itself, else
+        the menu's name for the page. Generic labels ("Special Event", "Concerts")
+        are never a title; with nothing better the card is skipped (empty string).
+        """
         page = self._get(detail_url) if detail_url else None
         if page:
             strongs = [self.clean_text(s.get_text(' ')) for s in self.parse_html(page).find_all('strong')]
             for n, text in enumerate(strongs):
                 found = parse_dated_performances(text, first.date())
-                if n and found and found[0].date() == first.date():
+                if n and found and found[0].date() == first.date() and self._usable_title(strongs[n - 1]):
                     return strongs[n - 1]
-        return nav.get(detail_url, '')
+        if card is not None:
+            for el in card.find_all(['h1', 'h2', 'h3', 'h4', 'h5', 'h6', 'strong']):
+                if self._usable_title(el.get_text(' ')):
+                    return self.clean_text(el.get_text(' '))
+        name = nav.get(detail_url, '')
+        return name if self._usable_title(name) else ''
 
 
 class TheatrePalisadesScraper(TheaterScraper):

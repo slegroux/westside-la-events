@@ -44,20 +44,22 @@ _DASH = r'(?:-|–|—|to)'
 _TIME_RE = re.compile(r'(\d{1,2})(?::(\d{2}))?\s*([ap])\.?m\.?', re.I)
 _RANGE_RE = re.compile(
     rf'\b({_MONTH})\s*{_DAY}(?:,?\s*(\d{{4}}))?\s*{_DASH}\s*'
-    rf'(?:({_MONTH})\s*)?{_DAY}(?:[,.]?\s*(\d{{4}}))?',
+    rf'(?:({_MONTH})\s*)?{_DAY}(?!\d|:\d|\s*(?::\d{{2}})?\s*[ap]\.?m)(?:[,.]?\s*(\d{{4}}))?',
     re.I,
 )
 _DATED_RE = re.compile(
-    rf'(?:{_WEEKDAY},?\s+)?\b({_MONTH})\s*{_DAY}(?:\s*(?:&|and)\s*{_DAY})?'
+    rf'(?:({_WEEKDAY}),?\s+)?\b({_MONTH})\s*{_DAY}(?:\s*(?:&|and)\s*{_DAY})?'
     rf'(?:,?\s*(\d{{4}}))?\s*(?:,|–|—|-|\||at|@)?\s*(?:at\s+)?({_TIME})',
     re.I,
 )
 _WEEKLY_RE = re.compile(
-    rf'\b({_WEEKDAY}(?:\s*(?:,|&|and|/)\s*{_WEEKDAY})*)\s*(?:evenings?\s*)?(?:at|@)\s*'
+    rf'\b({_WEEKDAY}(?:\s*(?:,|&|and|/|-|–|—|to|through|thru)\s*{_WEEKDAY})*)\s*(?:evenings?\s*)?(?:at|@)\s*'
     rf'({_TIME}(?:\s*(?:,|&|and)\s*{_TIME})*)',
     re.I,
 )
-_DARK_RE = re.compile(r'dark[^()]{0,60}?,\s*([^()]{0,45})\)', re.I)
+_DARK_RE = re.compile(r'\(\s*(?:dark|no\s+(?:performances?|shows?))\b([^()]{0,70})\)', re.I)
+_MONTH_DAY_RE = re.compile(rf'\b({_MONTH})\s*{_DAY}(?!\d)', re.I)
+_DAY_RANGE_SEP_RE = re.compile(r'^\s*(?:-|–|—|to|through|thru)\s*$', re.I)
 
 
 def fix_caps(title: str) -> str:
@@ -137,10 +139,18 @@ def parse_date_range(text: str, today: date,
                 ey = y2 or y1
                 sy = y1 or (ey - 1 if (em, ed) < (sm, sd) else ey)
             else:
-                sy = ref.year
-                ey = sy + 1 if (em, ed) < (sm, sd) else sy
-                if date(ey, em, ed) < ref - timedelta(days=1):
-                    sy, ey = sy + 1, ey + 1
+                # No year: the earliest year whose end is on or after yesterday,
+                # trying last year first so a range that crosses New Year is
+                # still running in January.
+                cross = (em, ed) < (sm, sd)
+                for sy in (ref.year - 1, ref.year, ref.year + 1):
+                    ey = sy + 1 if cross else sy
+                    if date(ey, em, ed) >= ref - timedelta(days=1):
+                        break
+                else:
+                    continue
+                if date(sy, sm, sd) > ref + timedelta(days=300):
+                    continue
             start, end = date(sy, sm, sd), date(ey, em, ed)
         except ValueError:
             continue
@@ -158,7 +168,16 @@ def parse_weekly_schedule(text: str) -> Dict[int, List[Tuple[int, int]]]:
     """
     schedule: Dict[int, List[Tuple[int, int]]] = {}
     for m in _WEEKLY_RE.finditer(text or ''):
-        days = {_WEEKDAYS[w.lower()[:3]] for w in re.findall(_WEEKDAY, m.group(1), re.I)}
+        names = list(re.finditer(_WEEKDAY, m.group(1), re.I))
+        days = {_WEEKDAYS[n.group(0).lower()[:3]] for n in names}
+        for a, b in zip(names, names[1:]):
+            # "Thu-Sat" names every day between, wrapping past Sunday.
+            if _DAY_RANGE_SEP_RE.match(m.group(1)[a.end():b.start()]):
+                day = _WEEKDAYS[a.group(0).lower()[:3]]
+                last = _WEEKDAYS[b.group(0).lower()[:3]]
+                while day != last:
+                    days.add(day)
+                    day = (day + 1) % 7
         times = [clock(t) for t in _TIME_RE.finditer(m.group(2))]
         for d in days:
             schedule.setdefault(d, [])
@@ -167,7 +186,11 @@ def parse_weekly_schedule(text: str) -> Dict[int, List[Tuple[int, int]]]:
 
 
 def parse_dark_dates(text: str, ref: date) -> Set[date]:
-    """Dates named in a "(Dark Thanksgiving Weekend, Nov 27 - Nov 29)" note."""
+    """Dates named in a "(Dark Thanksgiving Weekend, Nov 27 - Nov 29)" note.
+
+    Also "(Dark Dec 25)", "(Dark, Dec 25)", "(No performance Dec 24 - Dec 26)"
+    and "(no show Dec 25th)": a single date or a range inside the parentheses.
+    """
     dark: Set[date] = set()
     for m in _DARK_RE.finditer(text or ''):
         rng = parse_date_range(m.group(1), ref, ref)
@@ -176,6 +199,16 @@ def parse_dark_dates(text: str, ref: date) -> Set[date]:
             while day <= rng[1]:
                 dark.add(day)
                 day += timedelta(days=1)
+            continue
+        for md in _MONTH_DAY_RE.finditer(m.group(1)):
+            for year in (ref.year, ref.year + 1):
+                try:
+                    d = date(year, month_number(md.group(1)), int(md.group(2)))
+                except ValueError:
+                    break
+                if d >= ref - timedelta(days=7):
+                    dark.add(d)
+                    break
     return dark
 
 
@@ -187,14 +220,19 @@ def parse_dated_performances(text: str, today: date, lo: Optional[date] = None,
     """
     found: List[datetime] = []
     for m in _DATED_RE.finditer(text or ''):
-        month = month_number(m.group(1))
-        year = int(m.group(4)) if m.group(4) else None
-        t = _TIME_RE.search(m.group(5))
+        weekday = _WEEKDAYS[m.group(1).lower()[:3]] if m.group(1) else None
+        month = month_number(m.group(2))
+        year = int(m.group(5)) if m.group(5) else None
+        t = _TIME_RE.search(m.group(6))
         hour, minute = clock(t)
-        for day in (m.group(2), m.group(3)):
+        for n, day in enumerate((m.group(3), m.group(4))):
             if not day:
                 continue
             d = resolve_date(month, int(day), year, today, lo, hi)
+            # The weekday belongs to the first date; one that disagrees means a
+            # typo or a past date rolled into another year.
+            if d and n == 0 and weekday is not None and d.weekday() != weekday:
+                break
             if d:
                 dt = datetime(d.year, d.month, d.day, hour, minute)
                 if dt not in found:
@@ -208,7 +246,7 @@ def expand_weekly(start: date, end: date, schedule: Dict[int, List[Tuple[int, in
     """Performances on the schedule inside the run, from today, up to max_weeks."""
     dark = set(dark)
     first = max(start, today)
-    last = min(end, first + timedelta(weeks=max_weeks))
+    last = min(end, first + timedelta(weeks=max_weeks) - timedelta(days=1))
     out: List[datetime] = []
     day = first
     while day <= last:
@@ -236,11 +274,13 @@ class TheaterScraper(BaseScraper):
                    is_free: bool = False, image_url: str = '', category: str = '',
                    venue_name: str = '', address: str = '',
                    latitude: Optional[float] = None, longitude: Optional[float] = None,
+                   price_note_by_weekday: Optional[Dict[int, str]] = None,
                    ) -> List[Event]:
         """Events for one run, by the three-step rule in the module docstring.
 
         ``single_time`` gives a one-night run its showtime; without it a
-        one-night run is listed as a date only.
+        one-night run is listed as a date only. ``price_note_by_weekday``
+        ({weekday: note}) overrides ``price_note`` for performances on that day.
         """
         now = now_la()
         today = now.date()
@@ -279,8 +319,11 @@ class TheaterScraper(BaseScraper):
         for dt in times:
             if dt < now - timedelta(hours=2):
                 continue
+            fields = dict(common)
+            if price_note_by_weekday and dt.weekday() in price_note_by_weekday:
+                fields['price_note'] = price_note_by_weekday[dt.weekday()]
             event = self.create_event(
-                event_date=dt, url=f"{url}#{dt:%Y-%m-%dT%H:%M}", **common,
+                event_date=dt, url=f"{url}#{dt:%Y-%m-%dT%H:%M}", **fields,
             )
             if event:
                 events.append(event)
