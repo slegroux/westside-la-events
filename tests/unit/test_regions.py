@@ -15,6 +15,7 @@ from src.scrapers.base import BaseScraper
 from src.utils.geo_filter import (
     is_in_coverage_area,
     is_in_la_county,
+    is_nearby,
     validate_beyond_location,
 )
 
@@ -154,6 +155,40 @@ class TestRegionPersistenceAndFiltering:
 
         titles = [e.title for e in db.search_events(region='westside')]
         assert 'Legacy Event' in titles
+
+
+def _placed(title, lat, lng, region='westside'):
+    e = _event(title, region=region)
+    e.latitude, e.longitude = lat, lng
+    e.url = f'https://example.com/{title.replace(" ", "-").lower()}'
+    return e
+
+
+@pytest.mark.unit
+class TestNearbyTab:
+    """'Near Santa Monica & Venice': within 6 miles of downtown Santa Monica."""
+
+    def test_distance_rule_at_known_places(self):
+        assert is_nearby(33.985, -118.4695)        # Venice Beach, 2.7 mi
+        assert is_nearby(34.0233, -118.3965)       # downtown Culver City, 5.4 mi
+        assert is_nearby(34.0635, -118.4455)       # Westwood, 4.0 mi
+        assert not is_nearby(34.0696, -118.4053)   # Beverly Hills, 6.0+ mi
+        assert not is_nearby(34.0378, -118.6773)   # Malibu Pier, 10.7 mi
+        assert not is_nearby(None, None)
+
+    def test_search_and_tallies_use_the_same_distance(self, db):
+        db.insert_event(_placed('Venice Show', 33.985, -118.4695))
+        db.insert_event(_placed('Culver Show', 34.0233, -118.3965))
+        db.insert_event(_placed('Beverly Hills Show', 34.0696, -118.4053))
+        db.insert_event(_placed('Hollywood Show', 34.1016, -118.3267, region='beyond'))
+        unlocated = _placed('Unlocated Show', None, None)
+        db.insert_event(unlocated)
+
+        titles = sorted(e.title for e in db.search_events(region='nearby'))
+        assert titles == ['Culver Show', 'Venice Show']
+
+        categories, _, _ = db.get_filter_tallies(region='nearby')
+        assert sum(categories.values()) == 2
 
 
 @pytest.mark.unit

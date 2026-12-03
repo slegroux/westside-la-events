@@ -149,6 +149,44 @@ def validate_beyond_location(latitude: Optional[float] = None,
 SANTA_MONICA_PIER = (34.0095, -118.4977)
 MAX_DISTANCE_MILES = 12  # Radius to consider "Westside" (covers Malibu, excludes Hollywood/DTLA)
 
+# The "Near Santa Monica & Venice" tab: events within a short drive of
+# downtown Santa Monica. 6 miles reaches Venice, Marina del Rey, Mar Vista,
+# Westwood, Century City, Playa Vista and downtown Culver City; it stops short
+# of Beverly Hills, West Hollywood, Inglewood and Malibu proper. A fixed point,
+# so every viewer sees the same list and no location is asked for.
+NEARBY_CENTER = (34.0195, -118.4912)  # downtown Santa Monica (3rd St / Santa Monica Blvd)
+NEARBY_RADIUS_MILES = 6.0
+_MILES_PER_DEGREE_LAT = 69.0
+
+
+def nearby_sql_condition() -> str:
+    """SQL condition for events within NEARBY_RADIUS_MILES of NEARBY_CENTER.
+
+    A flat-earth distance (latitude scaled by cos of the centre's latitude) is
+    within a fraction of a percent of the great-circle distance over 6 miles,
+    and needs no SQL math functions. Parameter-free: the constants are code,
+    and the tallies query reuses its condition list across queries that each
+    bind their own parameters.
+    """
+    lat0, lng0 = NEARBY_CENTER
+    ky = _MILES_PER_DEGREE_LAT
+    kx = _MILES_PER_DEGREE_LAT * cos(radians(lat0))
+    r2 = NEARBY_RADIUS_MILES ** 2
+    dy = f"((latitude - {lat0}) * {ky:.6f})"
+    dx = f"((longitude - ({lng0})) * {kx:.6f})"
+    return (f"(latitude IS NOT NULL AND longitude IS NOT NULL "
+            f"AND {dy} * {dy} + {dx} * {dx} <= {r2:.4f})")
+
+
+def is_nearby(latitude: Optional[float], longitude: Optional[float]) -> bool:
+    """Python twin of nearby_sql_condition (same flat-earth distance)."""
+    if latitude is None or longitude is None:
+        return False
+    lat0, lng0 = NEARBY_CENTER
+    dy = (latitude - lat0) * _MILES_PER_DEGREE_LAT
+    dx = (longitude - lng0) * _MILES_PER_DEGREE_LAT * cos(radians(lat0))
+    return dx * dx + dy * dy <= NEARBY_RADIUS_MILES ** 2
+
 
 def is_in_westside(latitude: float, longitude: float) -> bool:
     """

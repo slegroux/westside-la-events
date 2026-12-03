@@ -1094,13 +1094,14 @@ TIMES_OF_DAY = (
     ('night', 'Night'),
 )
 REGIONS = (
+    ('nearby', 'Near Santa Monica & Venice'),
     ('westside', 'Westside'),
     ('beyond', 'Beyond the Westside'),
 )
 
 
 def region_tabs(active: str = 'westside'):
-    """Westside / Beyond tab strip.
+    """Near Santa Monica & Venice / Westside / Beyond tab strip.
 
     The active region rides along in a hidden input so it is picked up by the
     same `hx_include='closest form'` every other filter uses -- switching tabs

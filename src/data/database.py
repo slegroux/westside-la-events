@@ -10,6 +10,7 @@ from typing import Dict, List, Optional, Tuple, Set
 from contextlib import contextmanager
 
 from .models import Event
+from src.utils.geo_filter import nearby_sql_condition
 from src.utils.deduplication import (
     events_are_duplicates,
     find_duplicate,
@@ -556,6 +557,9 @@ class Database:
                 # tab, so a NULL counts as 'westside' rather than vanishing.
                 if region == 'westside':
                     conditions.append("(region IS NULL OR region = 'westside')")
+                elif region == 'nearby':
+                    # Distance from downtown Santa Monica, whatever the tab tag.
+                    conditions.append(nearby_sql_condition())
                 else:
                     conditions.append("region = ?")
                     params.append(region)
@@ -664,6 +668,8 @@ class Database:
                 base_conditions.append("(region IS NULL OR region = 'westside')")
             elif region == 'beyond':
                 base_conditions.append("region = 'beyond'")
+            elif region == 'nearby':
+                base_conditions.append(nearby_sql_condition())
 
             # Apply Westside geographic filtering if enabled
             # Allow events with NULL coordinates to pass through (can't be geographically filtered)

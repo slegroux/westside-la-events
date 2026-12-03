@@ -104,7 +104,7 @@ def _fetch_events(
         specific_date: Specific date in YYYY-MM-DD format (when date_filter is 'specific_date')
         favorites_only: Show favorites only ('true' or empty string)
         session: Session object for accessing favorites
-        region: Which tab's events to return ('westside' or 'beyond')
+        region: Which tab's events to return ('nearby', 'westside' or 'beyond')
         limit: Maximum number of events to return
 
     Returns:

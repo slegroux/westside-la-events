@@ -25,7 +25,7 @@ def setup_routes(rt, state):
     def home_page(
         request,
         session,
-        region: str = 'westside',
+        region: str = 'nearby',
         date_filter: str = 'upcoming',
         category: List[str] = None,
         time_of_day: List[str] = None,
@@ -43,7 +43,7 @@ def setup_routes(rt, state):
         track_page_view(request, session, '/')
 
         if region not in {value for value, _ in REGIONS}:
-            region = 'westside'
+            region = 'nearby'
         if date_filter not in _URL_DATE_FILTERS:
             date_filter = 'upcoming'
         category = [c for c in (category or []) if c in config.CATEGORIES] or None
