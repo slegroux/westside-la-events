@@ -721,6 +721,55 @@ EVENT_SOURCES = {
         'uses_api': True,
         'note': 'California State Parks events in Angeles District (Malibu Creek SP, Malibu Lagoon SB, Santa Monica Mountains, etc.)'
     },
+    'macaroni_kid': {
+        'name': 'Macaroni Kid Santa Monica',
+        'url': 'https://santamonica.macaronikid.com/events',
+        'enabled': True,
+        'uses_api': True,
+        'note': "Kids' and family events, mostly LAPL Brentwood and West LA branch programs and Palisades Village; read from the embedded Yodel widget JSON and the widget's own page API, skipping venues scraped directly"
+    },
+    'santa_monica_place': {
+        'name': 'Santa Monica Place',
+        'url': 'https://www.santamonicaplace.com/events',
+        'enabled': True,
+        'uses_api': True,
+        'note': 'Holiday and family entertainment on Center Plaza; Squarespace events JSON, with times read from the excerpt because the site clock is off by two hours'
+    },
+    'westfield_century_city': {
+        'name': 'Westfield Century City',
+        'url': 'https://www.westfield.com/en/united-states/centurycity/events',
+        'enabled': True,
+        'uses_api': False,
+        'note': 'Seasonal and family events at the mall (snow shows, Santa, classes); server-rendered cards with ISO instants, store marketing dropped'
+    },
+    'the_grove': {
+        'name': 'The Grove',
+        'url': 'https://thegrovela.com/events/',
+        'enabled': True,
+        'uses_api': False,
+        'note': 'Seasonal and family events at The Grove (tree lighting, snowfall, Santa brunch); server-rendered WordPress cards, retail notices and member offers dropped'
+    },
+    'runway_playa_vista': {
+        'name': 'RUNWAY Playa Vista',
+        'url': 'https://www.runwayplayavista.com/events2',
+        'enabled': True,
+        'uses_api': True,
+        'note': 'Night markets, Santa photos, carols and drives at RUNWAY Playa Vista; Squarespace events JSON'
+    },
+    'la_audubon': {
+        'name': 'LA Audubon',
+        'url': 'https://www.laaudubon.org/calendar',
+        'enabled': True,
+        'uses_api': True,
+        'note': 'Bird walks and wetland open days (Ballona, Kenneth Hahn); Squarespace calendar JSON by month, each outing placed from its own location'
+    },
+    'treepeople': {
+        'name': 'TreePeople',
+        'url': 'https://treepeople.org/events/',
+        'enabled': True,
+        'uses_api': False,
+        'note': 'Moonlight Hikes and concerts at the Coldwater Canyon Park amphitheatre; hand-edited WordPress page, online programs dropped'
+    },
     'kinn': {
         'name': 'KINN',
         'url': 'https://luma.com/KINNevents',
