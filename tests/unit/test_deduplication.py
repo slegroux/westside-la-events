@@ -694,3 +694,13 @@ class TestMergeEventData:
                           event_date=datetime(2026, 5, 30, 0, 0, 0))
         merged = merge_event_data(primary, secondary)
         assert merged.event_date == datetime(2026, 5, 30, 19, 30, 0)
+
+
+def test_rescrape_updates_the_stored_logo():
+    def event(source, logo):
+        return Event(title='Show', event_date=datetime(2027, 1, 5, 19), source=source, source_logo_url=logo)
+
+    stored = event('Venue', '/static/logos/old.png')
+    assert merge_event_data(stored, event('Venue', '/static/logos/new.png')).source_logo_url == '/static/logos/new.png'
+    assert merge_event_data(stored, event('Venue', '')).source_logo_url == '/static/logos/old.png'
+    assert merge_event_data(stored, event('Other', '/static/logos/other.png')).source_logo_url == '/static/logos/old.png'

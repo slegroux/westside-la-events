@@ -38,6 +38,12 @@ def looks_like_image(data: bytes) -> bool:
     head = data[:1024].lstrip()
     return head.startswith((b'<svg', b'<?xml')) and bool(_SVG_TAG.search(data[:4096]))
 
+def logo_basename(source: str) -> str:
+    """File name (without extension) for a source's logo. Leaves out characters
+    that break its URL: a browser reads the backslash in "MUD\\WTR" as a slash."""
+    return re.sub(r'[\\/:?#%*"<>|]', '', source.lower().replace(' ', '_'))
+
+
 class LogoScraper:
     """
     Scraper for source logos.
@@ -524,7 +530,7 @@ class LogoScraper:
             if not ext or ext not in ['.svg', '.png', '.jpg', '.jpeg', '.gif', '.webp']:
                 ext = '.png'
 
-            filename = f"{source.lower().replace(' ', '_')}{ext}"
+            filename = f"{logo_basename(source)}{ext}"
             filepath = self.cache_dir / filename
 
             # Download if not already cached (or if the cached file is broken)
@@ -564,7 +570,7 @@ class LogoScraper:
         alternatives = []
 
         # Standard name with common extensions
-        base_name = source.lower().replace(' ', '_')
+        base_name = logo_basename(source)
 
         # Special case mappings for manually provided logos with shortened names
         manual_mappings = {

@@ -66,49 +66,14 @@ def test_clear_search(page: Page, base_url: str):
     expect(page).to_have_url(base_url + "/")
 
 
-def test_date_filter_today(page: Page, base_url: str):
-    """Test filtering events by 'Today'."""
+@pytest.mark.parametrize('option', ['today', 'this_week', 'this_month'])
+def test_date_filter(page: Page, base_url: str, option: str):
+    """Choosing a period reloads the list; the address doesn't change."""
     page.goto(base_url)
-
-    # Look for "Today" filter button
-    today_filter = page.locator('button:has-text("Today"), a:has-text("Today"), [data-filter="today"]')
-
-    if today_filter.count() > 0:
-        today_filter.first.click()
-        page.wait_for_load_state('networkidle')
-
-        # URL should reflect the filter
-        expect(page).to_have_url_regex(r'.*[?&](date=today|when=today).*')
-
-
-def test_date_filter_this_week(page: Page, base_url: str):
-    """Test filtering events by 'This Week'."""
-    page.goto(base_url)
-
-    # Look for "This Week" filter button
-    week_filter = page.locator('button:has-text("This Week"), a:has-text("This Week"), [data-filter="week"]')
-
-    if week_filter.count() > 0:
-        week_filter.first.click()
-        page.wait_for_load_state('networkidle')
-
-        # URL should reflect the filter
-        expect(page).to_have_url_regex(r'.*[?&](date=week|when=week).*')
-
-
-def test_date_filter_this_month(page: Page, base_url: str):
-    """Test filtering events by 'This Month'."""
-    page.goto(base_url)
-
-    # Look for "This Month" filter button
-    month_filter = page.locator('button:has-text("This Month"), a:has-text("This Month"), [data-filter="month"]')
-
-    if month_filter.count() > 0:
-        month_filter.first.click()
-        page.wait_for_load_state('networkidle')
-
-        # URL should reflect the filter
-        expect(page).to_have_url_regex(r'.*[?&](date=month|when=month).*')
+    with page.expect_response(lambda r: f'date_filter={option}' in r.url and r.ok):
+        page.locator('#date-filter').select_option(option)
+    expect(page.locator('#date-filter')).to_have_value(option)
+    expect(page.locator('.event-card').first).to_be_visible()
 
 
 def test_category_filter_music(page: Page, base_url: str):

@@ -311,6 +311,21 @@ class TestWebEndpoints:
             # Either file exists (200) or doesn't exist (404) is acceptable
             assert response.status_code in [200, 404]
 
+    async def test_event_click_is_counted(self, populated_db, tmp_path, monkeypatch):
+        """The browser reports clicks here; they show up in the event's click count."""
+        import config
+        from src.data.analytics import Analytics
+        monkeypatch.setattr(config, 'ENABLE_ANALYTICS', True)
+        monkeypatch.setattr(state, 'analytics', Analytics(str(tmp_path / 'analytics.db')))
+        state.db = populated_db
+        event_id = populated_db.get_all_events(limit=1)[0].id
+
+        async with AsyncClient(transport=ASGITransport(app=app), base_url="http://test") as client:
+            assert (await client.post(f"/api/track/click/{event_id}")).status_code == 204
+            assert (await client.post("/api/track/click/999999")).status_code == 404
+
+        assert state.analytics.get_popular_events() == [(event_id, 0, 1)]
+
     async def test_favicon_endpoint(self):
         """Test favicon endpoint."""
         async with AsyncClient(transport=ASGITransport(app=app), base_url="http://test") as client:
