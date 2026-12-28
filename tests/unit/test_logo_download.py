@@ -68,3 +68,9 @@ def test_a_broken_cached_logo_is_replaced(scraper, tmp_path):
     _respond(scraper, PNG)
     assert scraper.download_logo("Some Venue") == "/static/logos/some_venue.png"
     assert (tmp_path / "some_venue.png").read_bytes() == PNG
+
+
+def test_file_name_is_safe_in_a_url(scraper, tmp_path):
+    _respond(scraper, PNG)
+    assert scraper.download_logo("MUD\\WTR :gather") == "/static/logos/mudwtr_gather.png"
+    assert (tmp_path / "mudwtr_gather.png").exists()

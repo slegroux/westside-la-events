@@ -440,6 +440,14 @@ def _merged_region(primary: Event, secondary: Event) -> str:
     return getattr(primary, 'region', None) or getattr(secondary, 'region', None) or 'westside'
 
 
+def _merged_logo(primary: Event, secondary: Event) -> str:
+    """Logo of a merged event: a re-scrape by the same source replaces it, so a
+    renamed or replaced logo file reaches the events already stored."""
+    if primary.source == secondary.source and secondary.source_logo_url:
+        return secondary.source_logo_url
+    return primary.source_logo_url or secondary.source_logo_url
+
+
 def merge_event_data(primary: Event, secondary: Event) -> Event:
     """
     Merge data from two duplicate events, preferring non-empty values.
@@ -474,7 +482,7 @@ def merge_event_data(primary: Event, secondary: Event) -> Event:
         source=primary.source,  # Keep primary source
         url=primary.url or secondary.url,
         image_url=primary.image_url or secondary.image_url,
-        source_logo_url=primary.source_logo_url or secondary.source_logo_url,
+        source_logo_url=_merged_logo(primary, secondary),
         price=secondary.price if secondary.price is not None or sold_out else primary.price,
         is_free=secondary.is_free if secondary.is_free is not None else primary.is_free,
         price_note=secondary.price_note,  # Always use secondary's price_note (may be empty to clear old value)

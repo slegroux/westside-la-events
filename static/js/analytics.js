@@ -23,9 +23,6 @@
                 // This is an event source link
                 fetch(`/api/track/click/${eventId}`, {
                     method: 'POST',
-                    headers: {
-                        'Content-Type': 'application/json',
-                    },
                     keepalive: true  // Ensure the request completes even if page unloads
                 }).catch(err => {
                     console.debug('Analytics tracking failed:', err);

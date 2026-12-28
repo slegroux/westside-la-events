@@ -3,7 +3,7 @@ Event-related routes for LA Events Aggregator.
 Handles list view, map view, filter updates, JSON API, and calendar download.
 """
 from fasthtml.common import *
-from starlette.responses import HTMLResponse
+from starlette.responses import HTMLResponse, Response
 from fastcore.xml import to_xml
 from typing import List
 import logging
@@ -276,10 +276,28 @@ def setup_routes(rt, state):
                                time_of_day=time_of_day, region=region, limit=limit)
         return JSONResponse([event.to_dict() for event in events])
 
+    @rt('/api/track/click/{event_id}', methods=['POST'])
+    def track_event_click(event_id: int, session):
+        """Record a click through to an event's own site (sent by static/js/analytics.js)."""
+        event = state.db.get_event(event_id)
+        if not event:
+            return Response(status_code=404)
+        if config.ENABLE_ANALYTICS and state.analytics:
+            try:
+                state.analytics.track_event_interaction(
+                    session_id=get_session_id(session),
+                    event_id=event_id,
+                    interaction_type='click',
+                    source=event.source,
+                    category=event.category
+                )
+            except Exception as e:
+                logger.error(f"Error tracking event click: {e}")
+        return Response(status_code=204)
+
     @rt('/api/events/{event_id}/calendar')
     def download_event_calendar(event_id: int, session):
         """API endpoint to download event as .ics calendar file."""
-        from starlette.responses import Response
         from src.utils.calendar import generate_ics, get_ics_filename
 
         # Get the event from database
