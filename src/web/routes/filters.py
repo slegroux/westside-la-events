@@ -8,7 +8,7 @@ from fastcore.xml import to_xml
 from typing import List
 
 from src.web.components import filter_tallies_section, events_list
-from src.web.services import _fetch_events
+from src.web.services import _fetch_events, _fetch_on_view
 
 
 def setup_routes(rt, state):
@@ -79,7 +79,7 @@ def setup_routes(rt, state):
 
         # Combine: main target + OOB swap for tallies
         result = Div(
-            events_list(events, session),
+            events_list(events, session, on_view=_fetch_on_view(events, category=[category])),
             Div(tallies_html, id='filter-tallies', hx_swap_oob='true')
         )
 

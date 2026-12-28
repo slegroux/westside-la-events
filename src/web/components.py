@@ -18,6 +18,9 @@ from src.web.state import is_favorited
 
 _LA_TZ = ZoneInfo("America/Los_Angeles")
 
+# Cards in the On view row; the rest are one click away in the On View filter.
+ON_VIEW_ROW = 6
+
 
 _TRAILING_STATE_ZIP_RE = re.compile(
     r',\s*(California|CA)\s*,?\s*\d{5}(-\d{4})?\s*$'
@@ -562,11 +565,23 @@ def _date_chip(event: Event):
 
     start = event.event_date
     end = event.end_date
-    if end and end.date() > start.date():
+    today = datetime.now(_LA_TZ).date()
+    if event.is_exhibition and start.date() < today and 0 <= (end.date() - today).days < 7:
+        # An exhibition's last week: when it closes is what matters now.
+        left = (end.date() - today).days
+        closes = {0: 'TODAY', 1: 'TOMORROW'}.get(left, end.strftime('%a, %b %-d').upper())
+        chip_inner = (
+            Span('CLOSES', cls='event-date-chip-range-line'),
+            Span(closes, cls='event-date-chip-range-line'),
+        )
+        chip_cls = 'event-date-chip event-date-chip-range event-date-chip-closing'
+    elif end and end.date() > start.date():
         # Two-line stack reads better than a compressed 'MAY 30 → NOV 9' pill.
         chip_inner = (
             Span(start.strftime('%b %-d').upper(), cls='event-date-chip-range-line'),
-            Span(end.strftime('%b %-d').upper(), cls='event-date-chip-range-line'),
+            # Name the year once the bare day would read as the coming one.
+            Span(end.strftime('%b %-d, %Y' if (end.date() - today).days > 300 else '%b %-d').upper(),
+                 cls='event-date-chip-range-line'),
         )
         chip_cls = 'event-date-chip event-date-chip-range'
     else:
@@ -831,7 +846,7 @@ def skeleton_grid(count: int = 6):
 
 def _date_bucket(event: Event, today):
     """Return (ordinal, label) for grouping. Lower ordinal sorts earlier."""
-    dt = event.event_date
+    dt = event.listed_on or event.event_date
     if not dt:
         return (99, 'Date TBA')
     d = dt.date() if hasattr(dt, 'date') else dt
@@ -848,36 +863,83 @@ def _date_bucket(event: Event, today):
     return (4, 'Later')
 
 
-def events_list(events: List[Event], session=None):
-    """Component to render the events grid."""
+# How the On view row names the period of each date filter.
+_ON_VIEW_PERIOD = {
+    'tomorrow': 'on tomorrow', 'this_week': 'this week', 'this_weekend': 'this weekend',
+    'this_month': 'this month', 'specific_date': 'on that day',
+}
+
+
+def _count(n: int, noun: str) -> str:
+    return f'{n} {noun}{"s" if n != 1 else ""}'
+
+
+def on_view_row(shows: List[Event], total: int, session=None, date_filter: str = 'upcoming'):
+    """Exhibitions open during the chosen dates, below the dated events."""
+    period = _ON_VIEW_PERIOD.get(date_filter, 'on now')
+    # The Exhibitions filter lists what is open today, so the count only matches
+    # when the row is about today too.
+    see_all = f'See all {total}' if period == 'on now' else 'See all exhibitions'
+    return Section(
+        Div(
+            H2(f'Exhibitions {period}', cls='date-group-title'),
+            Button(see_all, type='button', cls='on-view-all', onclick='showOnView()'),
+            cls='on-view-head',
+        ),
+        Div(*[event_card(e, session) for e in shows[:ON_VIEW_ROW]], cls='events-grid'),
+        id='on-view', cls='date-group on-view-row',
+    )
+
+
+def events_list(events: List[Event], session=None, on_view=None, date_filter: str = 'upcoming'):
+    """Component to render the events grid.
+
+    on_view: (exhibitions not in ``events``, how many are open in all), from
+    services._fetch_on_view; shown as a row below the events.
+    """
+    shows, show_total = on_view or ([], 0)
+    row = on_view_row(shows, show_total, session, date_filter) if shows else None
+
     if not events:
-        return Div(
+        empty = Div(
             H2('No events found'),
             P('Try adjusting your search filters or check back later for new events.'),
             Span('Tip: Clear all filters to see upcoming events', cls='empty-hint'),
             cls='empty-state'
         )
+        return Div(empty, row) if row else empty
 
-    count_text = f'Found {len(events)} event{"s" if len(events) != 1 else ""}'
+    if date_filter == 'on_view':
+        header = Div(f'{_count(len(events), "exhibition")} on view', cls='results-header')
+    else:
+        header = Div(
+            f'Found {_count(len(events), "event")}',
+            (' · ', A(f'{_count(show_total, "exhibition")} on view', href='#on-view')) if row else None,
+            cls='results-header',
+        )
     today = datetime.now(_LA_TZ).date()
 
-    # Group events by date bucket. When everything lands in a single bucket
+    # Group events by date bucket (On View: by whether they close). When everything lands in a single bucket
     # (e.g. a 'today' filter), render flat so we don't show a redundant
     # 'Today' header above its own list.
     groups: dict = {}
     for e in events:
-        key = _date_bucket(e, today)
+        if date_filter == 'on_view':
+            key = (1, 'Permanent exhibitions') if e.is_permanent else (0, 'Temporary exhibitions')
+        else:
+            key = _date_bucket(e, today)
         groups.setdefault(key, []).append(e)
 
     if len(groups) <= 1:
         return Div(
-            Div(count_text, cls='results-header'),
+            header,
             Div(*[event_card(e, session) for e in events], cls='events-grid'),
+            row,
         )
 
     ordered = sorted(groups.items(), key=lambda kv: kv[0][0])
     return Div(
-        Div(count_text, cls='results-header'),
+        header,
         *[
             Div(
                 H2(label, cls='date-group-title'),
@@ -886,6 +948,7 @@ def events_list(events: List[Event], session=None):
             )
             for (_ordinal, label), group_events in ordered
         ],
+        row,
     )
 
 
@@ -1097,7 +1160,7 @@ DATE_FILTERS = (
     ('this_week', 'This Week'),
     ('this_weekend', 'This Weekend'),
     ('this_month', 'This Month'),
-    ('on_view', 'On View (exhibitions)'),
+    ('on_view', 'Exhibitions'),
     ('specific_date', 'Specific Date'),
 )
 TIMES_OF_DAY = (
@@ -1274,7 +1337,7 @@ def search_section(region: str = 'westside'):
                         Option('This Week', value='this_week'),
                         Option('This Weekend', value='this_weekend'),
                         Option('This Month', value='this_month'),
-                        Option('On View (exhibitions)', value='on_view'),
+                        Option('Exhibitions', value='on_view'),
                         Option('Specific Date', value='specific_date'),
                         id='date-filter',
                         name='date_filter',

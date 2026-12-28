@@ -9,7 +9,7 @@ from pathlib import Path
 from typing import Dict, List, Optional, Tuple, Set
 from contextlib import contextmanager
 
-from .models import PERMANENT_AFTER, Event
+from .models import EXHIBITION_CATEGORIES, PERMANENT_AFTER, Event
 from src.utils.geo_filter import nearby_sql_condition
 from src.utils.deduplication import (
     events_are_duplicates,
@@ -25,16 +25,78 @@ from zoneinfo import ZoneInfo
 
 _LA_TZ = ZoneInfo("America/Los_Angeles")
 
-# An exhibition: an art listing that runs over more than one day (a museum or
-# gallery show, temporary or permanent). Used by the "On view" date filter and
-# by the time-of-day filter, which lets timeless ones through in the daytime.
+# An exhibition in SQL (Event.is_exhibition). Test it with IS / IS NOT 1: a
+# missing category makes it NULL.
 _EXHIBITION_SQL = (
     "(end_date IS NOT NULL AND substr(end_date, 1, 10) > substr(event_date, 1, 10) "
-    "AND category IN ('Art', 'Art & Museums', 'Art Shows & Galleries', 'Arts', 'Museums'))"
+    f"AND category IN {EXHIBITION_CATEGORIES})"
+)
+_PERMANENT_SQL = (
+    "(julianday(substr(end_date, 1, 10)) - julianday(substr(event_date, 1, 10)) "
+    f"> {PERMANENT_AFTER.days})"
 )
 # Museums and galleries open in the day: an exhibition with no start time
 # counts as a morning and afternoon outing, never an evening or night one.
 _EXHIBITION_TIMES = ('morning', 'afternoon')
+
+# event_date and end_date as plain days. Some values carry a timezone offset
+# though all times are LA local; date() would shift those to UTC.
+_D = "substr(event_date, 1, 10)"
+_E = "substr(end_date, 1, 10)"
+_TODAY = "date('now', 'localtime')"
+# Floor for multi-day: only include events that started within 90 days
+# to filter out recurring shows stored as year-long spans. Museum and
+# gallery shows really do run that long, so art is exempt -- except
+# an old copy of a show its source has since re-listed with a later
+# start (Timeout LA does this).
+_FLOOR = "date('now', 'localtime', '-90 days')"
+_LONG_RUN_OK = (
+    "(category IN ('Art', 'Art Shows & Galleries') AND NOT EXISTS ("
+    "SELECT 1 FROM events AS newer WHERE newer.url = events.url "
+    "AND newer.url != '' AND newer.source = events.source "
+    "AND newer.event_date > events.event_date "
+    "AND substr(newer.end_date, 1, 10) = substr(events.end_date, 1, 10)))"
+)
+
+
+def is_daytime(times_of_day) -> bool:
+    """True when the chosen times of day (none = any) include museum hours."""
+    return not times_of_day or bool(set(times_of_day) & set(_EXHIBITION_TIMES))
+
+
+def _date_window(date_filter: Optional[str], specific_date: str = '') -> Tuple[str, Optional[str]]:
+    """First and last day (SQL expressions) a date filter covers; no last day
+    for an open-ended one."""
+    if date_filter == 'specific_date' and specific_date:
+        try:
+            day = f"'{datetime.strptime(specific_date, '%Y-%m-%d'):%Y-%m-%d}'"
+            return day, day
+        except ValueError:
+            pass
+    tomorrow = "date('now', 'localtime', '+1 day')"
+    return {
+        'today': (_TODAY, _TODAY),
+        'on_view': (_TODAY, _TODAY),
+        'tomorrow': (tomorrow, tomorrow),
+        'today_tomorrow': (_TODAY, tomorrow),
+        'this_week': (_TODAY, "date('now', 'localtime', 'weekday 0', '+6 days')"),
+        'this_weekend': ("date('now', 'localtime', 'weekday 6')",
+                         "date('now', 'localtime', 'weekday 6', '+1 day')"),
+        'this_month': (_TODAY, "date('now', 'localtime', 'start of month', '+1 month', '-1 day')"),
+    }.get(date_filter or '', (_TODAY, None))
+
+
+def _open_exhibitions_sql(first: str, last: Optional[str]) -> str:
+    """Exhibitions open at some point in the window (on its first day when it
+    has no end)."""
+    return (f"({_EXHIBITION_SQL} AND ({_D} >= {_FLOOR} OR {_LONG_RUN_OK})"
+            f" AND {_D} <= {last or first} AND {_E} >= {first})")
+
+
+def _closing_sql(first: str, last: Optional[str]) -> str:
+    """Exhibitions already open when the window starts and closing within a week."""
+    return (f"({_open_exhibitions_sql(first, last)} AND {_D} < {first}"
+            f" AND {_E} <= date({first}, '+6 days'))")
 
 
 def _to_naive_local(dt: Optional[datetime]) -> Optional[datetime]:
@@ -444,23 +506,6 @@ class Database:
             params is a list of values to bind (usually empty except for
             specific_date mode which binds two datetime objects).
         """
-        # Use substr to extract date without timezone conversion
-        _D = "substr(event_date, 1, 10)"
-        _E = "substr(end_date, 1, 10)"
-        # Floor for multi-day: only include events that started within 90 days
-        # to filter out recurring shows stored as year-long spans. Museum and
-        # gallery shows really do run that long, so art is exempt -- except
-        # an old copy of a show its source has since re-listed with a later
-        # start (Timeout LA does this).
-        _FLOOR = "date('now', 'localtime', '-90 days')"
-        _LONG_RUN_OK = (
-            "(category IN ('Art', 'Art Shows & Galleries') AND NOT EXISTS ("
-            "SELECT 1 FROM events AS newer WHERE newer.url = events.url "
-            "AND newer.url != '' AND newer.source = events.source "
-            "AND newer.event_date > events.event_date "
-            "AND substr(newer.end_date, 1, 10) = substr(events.end_date, 1, 10)))"
-        )
-
         # _on: event is active on a specific date.
         # Used for "today"/"tomorrow" — includes multi-day events (exhibitions)
         # so that days with no new single-day events still show content.
@@ -471,13 +516,9 @@ class Database:
                 f" AND {_E} >= {date_expr} AND end_date IS NOT NULL))"
             )
 
-        _TODAY = "date('now', 'localtime')"
         _FIXED = {
             # Exhibitions open today, whenever they opened.
-            'on_view': (
-                f"({_EXHIBITION_SQL} AND ({_D} >= {_FLOOR} OR {_LONG_RUN_OK})"
-                f" AND {_D} <= {_TODAY} AND {_E} >= {_TODAY})"
-            ),
+            'on_view': _open_exhibitions_sql(_TODAY, _TODAY),
             'today':        _on("date('now', 'localtime')"),
             'tomorrow':     _on("date('now', 'localtime', '+1 day')"),
             'today_tomorrow': (
@@ -523,7 +564,9 @@ class Database:
         times_of_day: Optional[List[str]] = None,
         region: Optional[str] = None,
         limit: int = 100,
-        offset: int = 0
+        offset: int = 0,
+        specific_date: str = '',
+        exhibitions: Optional[str] = None
     ) -> List[Event]:
         """
         Search events with various filters.
@@ -544,7 +587,16 @@ class Database:
             is_free: Filter for free events
             limit: Maximum results
             offset: Pagination offset
+            specific_date: The day (YYYY-MM-DD) for date_filter 'specific_date'
+            exhibitions: How date_filter treats exhibitions. None lists them like
+                any event. 'moments' keeps only those opening in the window or
+                in their last week, so shows open for months don't crowd out
+                dated events. 'open' returns only exhibitions, all those open
+                in the window.
         """
+        window = _date_window(date_filter, specific_date)
+        closing = _closing_sql(*window)
+
         with self.get_connection() as conn:
             cursor = conn.cursor()
 
@@ -560,7 +612,14 @@ class Database:
 
             # Date filtering
             if date_filter:
-                cond, cond_params = self._date_sql(date_filter)
+                cond, cond_params = self._date_sql(date_filter, specific_date)
+                if exhibitions == 'open':
+                    cond, cond_params = _open_exhibitions_sql(*window), []
+                elif exhibitions == 'moments':
+                    cond = (f"({cond} AND ({_EXHIBITION_SQL} IS NOT 1"
+                            f" OR ({_D} >= {window[0]} AND NOT {_PERMANENT_SQL})))")
+                    if is_daytime(times_of_day):
+                        cond = f"({cond} OR {closing})"
                 conditions.append(cond)
                 params.extend(cond_params)
             elif start_date or end_date:
@@ -621,7 +680,7 @@ class Database:
                 if hours:
                     placeholders = ','.join('?' * len(hours))
                     by_hour = f"substr(event_date, 12, 2) IN ({placeholders})"
-                    if set(times_of_day) & set(_EXHIBITION_TIMES):
+                    if is_daytime(times_of_day):
                         conditions.append(
                             f"({by_hour} OR (substr(event_date, 12, 5) = '00:00' AND {_EXHIBITION_SQL}))"
                         )
@@ -655,16 +714,19 @@ class Database:
 
             # Build query
             sql = "SELECT * FROM events"
+            if exhibitions == 'moments':
+                # A show in its last week is listed on its closing day (or the
+                # window's last day), after that day's events.
+                day = f"MIN({_E}, {window[1]})" if window[1] else _E
+                sql = f"SELECT *, CASE WHEN {closing} THEN {day} || ' 23:59:59' END AS listed_on FROM events"
             if conditions:
                 sql += " WHERE " + " AND ".join(conditions)
-            if date_filter == 'on_view':
+            if date_filter == 'on_view' or exhibitions == 'open':
                 # Closing soonest first; permanent exhibits, which never
                 # close, after every temporary show.
-                sql += (
-                    " ORDER BY julianday(substr(end_date, 1, 10)) - julianday(substr(event_date, 1, 10)) > ?,"
-                    " substr(end_date, 1, 10), title LIMIT ? OFFSET ?"
-                )
-                params.append(PERMANENT_AFTER.days)
+                sql += f" ORDER BY {_PERMANENT_SQL}, {_E}, title LIMIT ? OFFSET ?"
+            elif exhibitions == 'moments':
+                sql += " ORDER BY COALESCE(listed_on, event_date) LIMIT ? OFFSET ?"
             else:
                 sql += " ORDER BY event_date ASC LIMIT ? OFFSET ?"
             params.extend([limit, offset])
@@ -727,8 +789,11 @@ class Database:
                     f"AND longitude <= {config.WESTSIDE_BOUNDS['max_lng']}))"
                 )
 
-            # Date filter
+            # Date filter. Exhibitions open in the window count too: the page
+            # shows them in their own row.
+            open_shows = _open_exhibitions_sql(*_date_window(date_filter, specific_date))
             date_cond, date_params = self._date_sql(date_filter, specific_date)
+            date_cond = f"({date_cond} OR {open_shows})"
             conditions.append(date_cond)
             params.extend(date_params)
 
@@ -776,7 +841,7 @@ class Database:
 
             # Get free events count (ignore free_only toggle itself)
             free_cond, free_params_date = self._date_sql(date_filter, specific_date)
-            free_conditions: List[str] = [free_cond]
+            free_conditions: List[str] = [f"({free_cond} OR {open_shows})"]
             free_params: List = list(free_params_date)
 
             if categories:
@@ -1044,7 +1109,7 @@ class Database:
             except (IndexError, KeyError):
                 return default
 
-        return Event(
+        event = Event(
             id=row['id'],
             title=row['title'],
             description=row['description'],
@@ -1066,3 +1131,6 @@ class Database:
             created_at=datetime.fromisoformat(row['created_at']) if row['created_at'] else None,
             updated_at=datetime.fromisoformat(row['updated_at']) if row['updated_at'] else None
         )
+        listed_on = safe_get('listed_on')
+        event.listed_on = datetime.fromisoformat(listed_on) if listed_on else None
+        return event

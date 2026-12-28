@@ -324,6 +324,17 @@ function applyQuickFilter(key) {
 }
 window.applyQuickFilter = applyQuickFilter;
 
+// "See all" on the exhibitions row: switch the When menu to Exhibitions, keeping the
+// other filters, and go back up to the start of the list.
+function showOnView() {
+    const dateFilter = document.getElementById('date-filter');
+    if (!dateFilter) return;
+    dateFilter.value = 'on_view';
+    scrollToResultsAfterSwap = true;
+    htmx.trigger(dateFilter, 'change');
+}
+window.showOnView = showOnView;
+
 // Venues popover: toggle open/close; close on outside click or Escape.
 function toggleVenues(e) {
     if (e) e.stopPropagation();

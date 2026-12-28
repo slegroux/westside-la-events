@@ -39,7 +39,9 @@ class EventSearch:
         times_of_day: Optional[List[str]] = None,
         region: Optional[str] = None,
         limit: int = 100,
-        offset: int = 0
+        offset: int = 0,
+        specific_date: str = '',
+        exhibitions: Optional[str] = None
     ) -> List[Event]:
         """
         Search events with filters.
@@ -59,6 +61,8 @@ class EventSearch:
             is_free: Filter for free events only (True/False/None)
             limit: Maximum number of results
             offset: Offset for pagination
+            specific_date: The day (YYYY-MM-DD) for date_filter 'specific_date'
+            exhibitions: How to treat exhibitions (see Database.search_events)
 
         Returns:
             List of Event objects
@@ -93,7 +97,9 @@ class EventSearch:
             times_of_day=times_of_day,
             region=region,
             limit=limit,
-            offset=offset
+            offset=offset,
+            specific_date=specific_date,
+            exhibitions=exhibitions
         )
 
     def _parse_date_filter(self, date_filter: str) -> tuple[Optional[datetime], Optional[datetime]]:
