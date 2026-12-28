@@ -874,16 +874,29 @@ def _count(n: int, noun: str) -> str:
     return f'{n} {noun}{"s" if n != 1 else ""}'
 
 
+# A framed picture, for the exhibitions button.
+_FRAME_ICON = NotStr(
+    '<svg viewBox="0 0 24 24" width="16" height="16" fill="none" stroke="currentColor" '
+    'stroke-width="2" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true">'
+    '<rect x="3" y="4" width="18" height="16" rx="2"/><path d="M3 16l5-5 4 4 3-3 6 5"/>'
+    '<circle cx="15.5" cy="8.5" r="1"/></svg>'
+)
+
+
+def _arrow(char: str):
+    return Span(char, cls='exhibitions-btn-arrow', **{'aria-hidden': 'true'})
+
+
 def on_view_row(shows: List[Event], total: int, session=None, date_filter: str = 'upcoming'):
     """Exhibitions open during the chosen dates, below the dated events."""
     period = _ON_VIEW_PERIOD.get(date_filter, 'on now')
     # The Exhibitions filter lists what is open today, so the count only matches
     # when the row is about today too.
-    see_all = f'See all {total}' if period == 'on now' else 'See all exhibitions'
+    see_all = f'See all {total}' if period == 'on now' else 'See all'
     return Section(
         Div(
             H2(f'Exhibitions {period}', cls='date-group-title'),
-            Button(see_all, type='button', cls='on-view-all', onclick='showOnView()'),
+            Button(see_all, _arrow('→'), type='button', cls='exhibitions-btn on-view-all', onclick='showOnView()'),
             cls='on-view-head',
         ),
         Div(*[event_card(e, session) for e in shows[:ON_VIEW_ROW]], cls='events-grid'),
@@ -913,8 +926,9 @@ def events_list(events: List[Event], session=None, on_view=None, date_filter: st
         header = Div(f'{_count(len(events), "exhibition")} on view', cls='results-header')
     else:
         header = Div(
-            f'Found {_count(len(events), "event")}',
-            (' · ', A(f'{_count(show_total, "exhibition")} on view', href='#on-view')) if row else None,
+            Span(f'Found {_count(len(events), "event")}'),
+            A(_FRAME_ICON, f'{_count(show_total, "exhibition")} on view', _arrow('↓'),
+              href='#on-view', cls='exhibitions-btn') if row else None,
             cls='results-header',
         )
     today = datetime.now(_LA_TZ).date()
