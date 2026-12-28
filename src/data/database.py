@@ -25,6 +25,17 @@ from zoneinfo import ZoneInfo
 
 _LA_TZ = ZoneInfo("America/Los_Angeles")
 
+# An exhibition: an art listing that runs over more than one day (a museum or
+# gallery show, temporary or permanent). Used by the "On view" date filter and
+# by the time-of-day filter, which lets timeless ones through in the daytime.
+_EXHIBITION_SQL = (
+    "(end_date IS NOT NULL AND substr(end_date, 1, 10) > substr(event_date, 1, 10) "
+    "AND category IN ('Art', 'Art & Museums', 'Art Shows & Galleries', 'Arts', 'Museums'))"
+)
+# Museums and galleries open in the day: an exhibition with no start time
+# counts as a morning and afternoon outing, never an evening or night one.
+_EXHIBITION_TIMES = ('morning', 'afternoon')
+
 
 def _to_naive_local(dt: Optional[datetime]) -> Optional[datetime]:
     """
@@ -460,7 +471,13 @@ class Database:
                 f" AND {_E} >= {date_expr} AND end_date IS NOT NULL))"
             )
 
+        _TODAY = "date('now', 'localtime')"
         _FIXED = {
+            # Exhibitions open today, whenever they opened.
+            'on_view': (
+                f"({_EXHIBITION_SQL} AND ({_D} >= {_FLOOR} OR {_LONG_RUN_OK})"
+                f" AND {_D} <= {_TODAY} AND {_E} >= {_TODAY})"
+            ),
             'today':        _on("date('now', 'localtime')"),
             'tomorrow':     _on("date('now', 'localtime', '+1 day')"),
             'today_tomorrow': (
@@ -591,7 +608,8 @@ class Database:
                 params.append(1 if is_free else 0)
 
             # Time-of-day filter (by the event's local hour). Timeless 00:00
-            # events (all-day / TBD) deliberately never match a time bucket.
+            # events (all-day / TBD) never match a time bucket, except
+            # exhibitions, which count as daytime (see _EXHIBITION_TIMES).
             if times_of_day:
                 _TOD_BUCKETS = {
                     'morning':   ['05', '06', '07', '08', '09', '10', '11'],
@@ -602,7 +620,13 @@ class Database:
                 hours = [h for b in times_of_day for h in _TOD_BUCKETS.get(b, [])]
                 if hours:
                     placeholders = ','.join('?' * len(hours))
-                    conditions.append(f"substr(event_date, 12, 2) IN ({placeholders})")
+                    by_hour = f"substr(event_date, 12, 2) IN ({placeholders})"
+                    if set(times_of_day) & set(_EXHIBITION_TIMES):
+                        conditions.append(
+                            f"({by_hour} OR (substr(event_date, 12, 5) = '00:00' AND {_EXHIBITION_SQL}))"
+                        )
+                    else:
+                        conditions.append(by_hour)
                     params.extend(hours)
 
             # Geographic bounds
@@ -633,7 +657,16 @@ class Database:
             sql = "SELECT * FROM events"
             if conditions:
                 sql += " WHERE " + " AND ".join(conditions)
-            sql += " ORDER BY event_date ASC LIMIT ? OFFSET ?"
+            if date_filter == 'on_view':
+                # Closing soonest first; permanent exhibits, which never
+                # close, after every temporary show.
+                sql += (
+                    " ORDER BY julianday(substr(end_date, 1, 10)) - julianday(substr(event_date, 1, 10)) > ?,"
+                    " substr(end_date, 1, 10), title LIMIT ? OFFSET ?"
+                )
+                params.append(PERMANENT_AFTER.days)
+            else:
+                sql += " ORDER BY event_date ASC LIMIT ? OFFSET ?"
             params.extend([limit, offset])
 
             cursor.execute(sql, params)

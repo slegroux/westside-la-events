@@ -66,3 +66,34 @@ def test_permanent_exhibit_is_retired_when_its_source_drops_it(stocked):
     assert 'Collection' not in {e.title for e in stocked.search_events(date_filter='today')}
     # An ordinary long show that has opened is still left alone.
     assert stocked.prune_stale_events('Test', set()) == 1  # FutureShow only
+
+
+def test_on_view_lists_open_exhibitions_closing_soonest_and_permanent_last(stocked):
+    stocked.insert_event(_event('ClosingSoon', 'Art', -10, 3))
+    titles = [e.title for e in stocked.search_events(date_filter='on_view')]
+    assert titles == ['ClosingSoon', 'GalleryShow', 'LongShow', 'Collection']
+
+
+def test_on_view_tallies_match_the_list(stocked):
+    categories, _, _ = stocked.get_filter_tallies(date_filter='on_view')
+    assert sum(categories.values()) == len(stocked.search_events(date_filter='on_view')) == 3
+
+
+@pytest.mark.parametrize('times, shown', [
+    (['morning'], {'LongShow', 'GalleryShow', 'Collection'}),
+    (['afternoon'], {'LongShow', 'GalleryShow', 'Collection'}),
+    (['evening'], set()),
+    (['night'], set()),
+])
+def test_timeless_exhibitions_count_as_daytime(stocked, times, shown):
+    # ShortRun (a timeless Theater run) still matches no time of day.
+    titles = {e.title for e in stocked.search_events(date_filter='today', times_of_day=times)}
+    assert titles == shown
+
+
+def test_timed_events_still_match_by_their_hour(stocked):
+    evening = _event('Opening', 'Art', 0, 0)
+    evening.event_date = TODAY.replace(hour=18)
+    evening.end_date = None
+    stocked.insert_event(evening)
+    assert {e.title for e in stocked.search_events(date_filter='today', times_of_day=['evening'])} == {'Opening'}

@@ -1097,6 +1097,7 @@ DATE_FILTERS = (
     ('this_week', 'This Week'),
     ('this_weekend', 'This Weekend'),
     ('this_month', 'This Month'),
+    ('on_view', 'On View (exhibitions)'),
     ('specific_date', 'Specific Date'),
 )
 TIMES_OF_DAY = (
@@ -1273,6 +1274,7 @@ def search_section(region: str = 'westside'):
                         Option('This Week', value='this_week'),
                         Option('This Weekend', value='this_weekend'),
                         Option('This Month', value='this_month'),
+                        Option('On View (exhibitions)', value='on_view'),
                         Option('Specific Date', value='specific_date'),
                         id='date-filter',
                         name='date_filter',
