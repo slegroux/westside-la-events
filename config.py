@@ -1593,6 +1593,83 @@ EVENT_SOURCES = {
         'region': 'beyond',
         'note': 'Boyle Heights lowbrow and pop-surrealist gallery (571 S Anderson St); solo shows kept while on view. Hand-built HTML show grid by year, dates only. Outside the Westside box, shown in the beyond tab'
     },
+    'giant_robot': {
+        'name': 'Giant Robot',
+        'url': 'https://www.giantrobot.com/blogs/gr-news.atom',
+        'enabled': True,
+        'uses_api': False,
+        'note': 'West LA pop-art and illustration galleries (2062 and 2017 Sawtelle Blvd). Shopify Atom feed; runs, receptions and one-day events read from the post title and text'
+    },
+    'tag_gallery': {
+        'name': 'TAG Gallery',
+        'url': 'https://www.taggallery.net/tag-events',
+        'enabled': True,
+        'uses_api': False,
+        'note': 'Artist-run gallery on Miracle Mile (5458 Wilshire Blvd). Squarespace events JSON for receptions and talks, plus coming shows from the home page cards'
+    },
+    'shoshana_wayne': {
+        'name': 'Shoshana Wayne Gallery',
+        'url': 'https://www.shoshanawayne.com/exhibitions',
+        'enabled': True,
+        'uses_api': False,
+        'note': 'West Adams contemporary gallery (5247 W Adams Blvd). Current shows and receptions read from the exhibitions page text'
+    },
+    'dataland': {
+        'name': 'DATALAND',
+        'url': 'https://dataland.art/exhibitions',
+        'enabled': True,
+        'uses_api': False,
+        'region': 'beyond',
+        'note': 'Refik Anadol\'s museum of AI arts at The Grand LA (100 S Grand Ave). Exhibition dates from the Next.js page payload. Outside the Westside box, shown in the beyond tab'
+    },
+    'marciano': {
+        'name': 'Marciano Art Foundation',
+        'url': 'https://marcianoartfoundation.org/events/',
+        'enabled': True,
+        'uses_api': False,
+        'region': 'beyond',
+        'note': 'Free contemporary art foundation (4357 Wilshire Blvd): exhibitions, listening sessions, films. Schema.org microdata in the HTML. Outside the Westside box, shown in the beyond tab'
+    },
+    'the_brick': {
+        'name': 'The Brick',
+        'url': 'https://the-brick.org/events',
+        'enabled': True,
+        'uses_api': False,
+        'region': 'beyond',
+        'note': 'Nonprofit art space, formerly LAXART (518 N Western Ave): shows, talks, concerts. Squarespace grids for dates, detail pages for times. Outside the Westside box, shown in the beyond tab'
+    },
+    'human_resources': {
+        'name': 'Human Resources LA',
+        'url': 'https://www.h-r.la/events/',
+        'enabled': True,
+        'uses_api': True,
+        'region': 'beyond',
+        'note': 'Chinatown performance and sound art space (410 Cottage Home St). Tribe REST API; performance times read from the text. Outside the Westside box, shown in the beyond tab'
+    },
+    'coaxial_arts': {
+        'name': 'Coaxial Arts',
+        'url': 'https://pools.events/o/coaxial_arts/',
+        'enabled': True,
+        'uses_api': False,
+        'region': 'beyond',
+        'note': 'Experimental sound, video and performance space (1815 S Main St). pools.events organiser page, JSON-LD on each event. Outside the Westside box, shown in the beyond tab'
+    },
+    'fulcrum_arts': {
+        'name': 'Fulcrum Arts',
+        'url': 'https://www.fulcrumarts.org/exhibitions-programs/',
+        'enabled': True,
+        'uses_api': False,
+        'region': 'beyond',
+        'note': 'Pasadena art-and-science and sound art space (544 N Fair Oaks Ave). WordPress program cards. Outside the Westside box, shown in the beyond tab'
+    },
+    'musichead': {
+        'name': 'Musichead Gallery',
+        'url': 'https://musichead.com/pages/gallery-events',
+        'enabled': True,
+        'uses_api': False,
+        'region': 'beyond',
+        'note': 'Hollywood music photography gallery (7420 Sunset Blvd): shows, talks, listening parties. Shopify page banners. Outside the Westside box, shown in the beyond tab'
+    },
     'social_lingo_la': {
         'name': 'Social Lingo LA',
         'url': 'https://www.meetup.com/social-lingo-la/',

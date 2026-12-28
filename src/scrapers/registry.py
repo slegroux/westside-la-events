@@ -105,6 +105,15 @@ from .macaroni_kid import MacaroniKidSantaMonicaScraper
 from .mak_center import MakCenterScraper
 from .mayflower_club import MayflowerClubScraper
 from .mccabes import McCabesScraper
+from .media_art import (
+    CoaxialArtsScraper,
+    DatalandScraper,
+    FulcrumArtsScraper,
+    HumanResourcesScraper,
+    MarcianoArtFoundationScraper,
+    MusicheadGalleryScraper,
+    TheBrickScraper,
+)
 from .meetup import MeetupScraper
 from .moca import MOCAScraper
 from .monday_evening_concerts import MondayEveningConcertsScraper
@@ -177,6 +186,7 @@ from .west_hollywood import WestHollywoodScraper
 from .wende_museum import WendeMuseumScraper
 from .westfield_century_city import WestfieldCenturyCityScraper
 from .westside_comedy import WestsideComedyScraper
+from .westside_galleries import GiantRobotScraper, ShoshanaWayneScraper, TAGGalleryScraper
 from .william_turner import WilliamTurnerScraper
 from .wix_events import HighwaysScraper, SamFirstScraper
 from .downtown_sm import DowntownSMScraper
@@ -418,6 +428,16 @@ SCRAPER_MAP: Dict[str, Type] = {
     'one_archives': OneArchivesScraper,
     'lace': LACEScraper,
     'corey_helford': CoreyHelfordGalleryScraper,
+    'giant_robot': GiantRobotScraper,
+    'tag_gallery': TAGGalleryScraper,
+    'shoshana_wayne': ShoshanaWayneScraper,
+    'dataland': DatalandScraper,
+    'marciano': MarcianoArtFoundationScraper,
+    'the_brick': TheBrickScraper,
+    'human_resources': HumanResourcesScraper,
+    'coaxial_arts': CoaxialArtsScraper,
+    'fulcrum_arts': FulcrumArtsScraper,
+    'musichead': MusicheadGalleryScraper,
 }
 
 
