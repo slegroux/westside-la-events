@@ -66,12 +66,16 @@ def test_open_mic_single_time_and_noise_lines_dropped(mock_geocoding_service):
 @pytest.mark.unit
 def test_available_and_hold_days_are_not_events(mock_geocoding_service):
     a, b, c = _day(2), _day(3), _day(4)
-    events = _run(_page(
-        _heading(a),
-        _entry(a, 'available'),
-        _entry(b, '(hold)', '8 &#8211; 10pm', 'Tentative Act'),
-        _entry(c, '8pm', 'Confirmed Act'),
-    ))
+    # A new month gets its own heading, as on the venue's page (late December
+    # runs these days into January).
+    chunks, month = [], None
+    for when, lines in ((a, ['available']), (b, ['(hold)', '8 &#8211; 10pm', 'Tentative Act']),
+                        (c, ['8pm', 'Confirmed Act'])):
+        if when.month != month:
+            chunks.append(_heading(when))
+            month = when.month
+        chunks.append(_entry(when, *lines))
+    events = _run(_page(*chunks))
     assert [e.title for e in events] == ['Confirmed Act']
 
 
