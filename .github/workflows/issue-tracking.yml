@@ -38,7 +38,7 @@ jobs:
 
   check-issue-labels:
     runs-on: ubuntu-latest
-    if: github.event.action == 'opened'
+    if: github.event_name == 'issues' && github.event.action == 'opened'
     steps:
       - name: Check for required labels
         uses: actions/github-script@v6
@@ -72,7 +72,7 @@ jobs:
 
   link-related-issues:
     runs-on: ubuntu-latest
-    if: github.event.action == 'opened'
+    if: github.event_name == 'issues' && github.event.action == 'opened'
     steps:
       - name: Find and link related issues
         uses: actions/github-script@v6
@@ -104,6 +104,8 @@ jobs:
 
   pr-auto-label:
     runs-on: ubuntu-latest
+    permissions:
+      pull-requests: write
     if: github.event_name == 'pull_request' && github.event.action == 'opened'
     steps:
       - name: Auto-label PR based on files changed

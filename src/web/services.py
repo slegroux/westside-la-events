@@ -187,10 +187,11 @@ def _fetch_events(
                 evt_date = event.event_date.replace(tzinfo=None) if hasattr(event.event_date, 'tzinfo') and event.event_date.tzinfo else event.event_date
                 if evt_date < target:
                     event.event_date = target
-        # Re-sort so adjusted events don't appear before today's events
+        # Re-sort so adjusted events don't appear before today's events.
+        # Permanent exhibits go last: they can be seen any other day too.
         def _sort_key(e):
             d = e.event_date if e.event_date else datetime.max
-            return d.replace(tzinfo=None) if hasattr(d, 'tzinfo') and d.tzinfo else d
+            return e.is_permanent, d.replace(tzinfo=None) if hasattr(d, 'tzinfo') and d.tzinfo else d
         events.sort(key=_sort_key)
 
     return events

@@ -9,7 +9,7 @@ from pathlib import Path
 from typing import Dict, List, Optional, Tuple, Set
 from contextlib import contextmanager
 
-from .models import Event
+from .models import PERMANENT_AFTER, Event
 from src.utils.geo_filter import nearby_sql_condition
 from src.utils.deduplication import (
     events_are_duplicates,
@@ -437,8 +437,18 @@ class Database:
         _D = "substr(event_date, 1, 10)"
         _E = "substr(end_date, 1, 10)"
         # Floor for multi-day: only include events that started within 90 days
-        # to filter out recurring shows stored as year-long spans.
+        # to filter out recurring shows stored as year-long spans. Museum and
+        # gallery shows really do run that long, so art is exempt -- except
+        # an old copy of a show its source has since re-listed with a later
+        # start (Timeout LA does this).
         _FLOOR = "date('now', 'localtime', '-90 days')"
+        _LONG_RUN_OK = (
+            "(category IN ('Art', 'Art Shows & Galleries') AND NOT EXISTS ("
+            "SELECT 1 FROM events AS newer WHERE newer.url = events.url "
+            "AND newer.url != '' AND newer.source = events.source "
+            "AND newer.event_date > events.event_date "
+            "AND substr(newer.end_date, 1, 10) = substr(events.end_date, 1, 10)))"
+        )
 
         # _on: event is active on a specific date.
         # Used for "today"/"tomorrow" — includes multi-day events (exhibitions)
@@ -446,7 +456,7 @@ class Database:
         def _on(date_expr):
             return (
                 f"({_D} = {date_expr}"
-                f" OR ({_D} >= {_FLOOR} AND {_D} <= {date_expr}"
+                f" OR (({_D} >= {_FLOOR} OR {_LONG_RUN_OK}) AND {_D} <= {date_expr}"
                 f" AND {_E} >= {date_expr} AND end_date IS NOT NULL))"
             )
 
@@ -766,16 +776,18 @@ class Database:
         because each run added a fresh row and nothing ever retired the old
         ones.
 
-        Only future events are considered -- past events are the archive and
-        are left alone. Callers must not invoke this for a scrape that failed
+        Only future events and permanent exhibits (whose closing date is a
+        placeholder decades out, so nothing else would ever retire them) are
+        considered -- past events are the archive and are left alone. Callers must not invoke this for a scrape that failed
         or returned nothing, or a transient outage would wipe the source.
         """
         with self.get_connection() as conn:
             cursor = conn.cursor()
             rows = cursor.execute(
                 "SELECT id FROM events "
-                "WHERE source = ? AND event_date >= datetime('now', 'localtime')",
-                (source,),
+                "WHERE source = ? AND (event_date >= datetime('now', 'localtime') "
+                "OR julianday(substr(end_date, 1, 10)) - julianday(substr(event_date, 1, 10)) > ?)",
+                (source, PERMANENT_AFTER.days),
             ).fetchall()
 
             stale = [row[0] for row in rows if row[0] not in keep_ids]

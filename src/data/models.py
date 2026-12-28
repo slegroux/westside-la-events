@@ -1,8 +1,13 @@
 """
 Database models for the LA Events Aggregator.
 """
-from datetime import datetime
+from datetime import datetime, timedelta
 from typing import Optional
+
+
+# A show running longer than this is a permanent exhibit: the closing date its
+# museum gives (2050, 2065) is a placeholder and isn't worth displaying.
+PERMANENT_AFTER = timedelta(days=3 * 365)
 
 
 class Event:
@@ -40,6 +45,11 @@ class Event:
         self.longitude = longitude
         self.event_date = event_date
         self.end_date = end_date
+        # Decided once, from the real opening date: the Today and Tomorrow
+        # views later move event_date to the day being shown.
+        self.is_permanent = bool(
+            event_date and end_date and end_date.date() - event_date.date() > PERMANENT_AFTER
+        )
         self.category = category
         self.source = source
         self.url = url

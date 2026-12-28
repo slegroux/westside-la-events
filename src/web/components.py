@@ -133,7 +133,7 @@ def _event_json_ld(event: Event) -> Optional[str]:
             "name": event.venue_name or location_name,
         },
     }
-    if event.end_date:
+    if event.end_date and not event.is_permanent:
         data["endDate"] = _iso_la(event.end_date)
     if event.address:
         data["location"]["address"] = event.address
@@ -529,6 +529,8 @@ def _format_event_date(event: Event) -> str:
     """Render an event's date for display, collapsing multi-day spans into a range."""
     if not event.event_date:
         return "Date TBA"
+    if event.is_permanent:
+        return "Permanent exhibit"
     start = event.event_date
     end = event.end_date
     if end and end.date() > start.date():
@@ -550,6 +552,13 @@ def _date_chip(event: Event):
     """
     if not event.event_date:
         return Div(Span('TBA', cls='event-date-chip-day'), cls='event-date-chip')
+    if event.is_permanent:
+        # Not a calendar link: there is no date to add.
+        return Div(
+            Span('ON VIEW', cls='event-date-chip-range-line'),
+            Span('PERMANENT', cls='event-date-chip-range-line'),
+            cls='event-date-chip event-date-chip-range',
+        )
 
     start = event.event_date
     end = event.end_date

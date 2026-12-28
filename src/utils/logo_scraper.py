@@ -323,6 +323,15 @@ class LogoScraper:
         'ONE Archives at USC': 'https://one.usc.edu/themes/custom/onearchives_theme/favicon.svg',
         'LACE': 'https://welcometolace.org/wp-content/uploads/2020/03/LACE-Favicon-300x300.png',
         'Corey Helford Gallery': 'https://coreyhelfordgallery.com/favicon.png',
+        'Giant Robot': 'https://www.giantrobot.com/cdn/shop/files/favicon-gr_f33bde9a-3490-4f3d-a794-931d0b3f1a32.png?width=192',
+        'TAG Gallery': 'https://images.squarespace-cdn.com/content/v1/58c32a05bf629a853350a231/9577ac66-cb0f-45f0-8ffa-f2214202c993/favicon.ico?format=300w',
+        'Shoshana Wayne Gallery': 'https://images.squarespace-cdn.com/content/v1/5639b696e4b010391610223a/1448245834418-F39US6FID1WSWEMEXW6I/favicon.ico',
+        'DATALAND': 'https://dataland.art/assets/favicon-black.png',
+        'Marciano Art Foundation': 'https://marcianoartfoundation.org/wp-content/themes/marciano/images/favicon.ico',
+        'The Brick': 'https://images.squarespace-cdn.com/content/v1/5d0aa5dc75952b0001fc25fe/9a67d377-ab48-469a-bff6-7103c5f2e164/favicon.ico?format=300w',
+        'Coaxial Arts': 'https://d1y725bggpogzt.cloudfront.net/eyJidWNrZXQiOiAid2l0aGZyaWVuZCIsICJrZXkiOiAibGVnYWN5L29yZ2FuaXphdGlvbnMvdGxuYWpzbmxicWljcnkyZi9yd2F4ZXguanBnIiwgImVkaXRzIjogeyJyZXNpemUiOiB7IndpZHRoIjogMzAwLCAiaGVpZ2h0IjogMzAwLCAiZml0IjogImNvdmVyIn19fQ==',
+        'Fulcrum Arts': 'https://www.fulcrumarts.org/wp-content/themes/fulcrumarts/assets/favicon/favicon-192x192.png',
+        'Musichead Gallery': 'https://musichead.com/cdn/shop/files/Musichead-Logo.png?width=192',
         'The Culver Steps': 'https://theculversteps.com/wp-content/uploads/2022/04/cropped-TheCulverSteps-Favicon-270x270.png',
     }
 
