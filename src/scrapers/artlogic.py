@@ -74,7 +74,7 @@ _RECEPTION_RE = re.compile(
 # A reception may be announced this long before the show's listed start.
 RECEPTION_LEAD_DAYS = 14
 _TIME_RANGE_RE = re.compile(
-    rf'(\d{{1,2}})(?::(\d{{2}}))?\s*([ap]\.?m\.?)?{_DASH}(\d{{1,2}})(?::(\d{{2}}))?\s*([ap]\.?m\.?)',
+    rf'(\d{{1,2}})(?::(\d{{2}}))?\s*([ap]\.?m\.?)?\s*(?:[-–—]|\bto\b)\s*(\d{{1,2}})(?::(\d{{2}}))?\s*([ap]\.?m\.?)',
     re.I,
 )
 _TIME_RE = re.compile(r'(\d{1,2})(?::(\d{2}))?\s*([ap]\.?m\.?)', re.I)
