@@ -22,9 +22,15 @@ from typing import Dict, List, Optional
 
 from .base import BaseScraper
 from .weekly import la_now
+from .museum_exhibitions import Exhibitions, with_exhibitions
 from src.data.models import Event
 
 
+@with_exhibitions(Exhibitions(
+    urls=('https://www.lbma.org/exhibitions',),
+    card='main a[href*="/exhibitions/"]', title='h2', date='p',
+    venue=('Long Beach Museum of Art', '2300 E Ocean Blvd, Long Beach, CA 90803', 33.7632, -118.1647),
+))
 class LBMAScraper(BaseScraper):
     """Scraper for Long Beach Museum of Art events."""
 

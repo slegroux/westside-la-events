@@ -35,7 +35,7 @@ SKIP_ORGANISERS = (
     'skirball',                # skirball.py
     'santa monica playhouse',  # Santa Monica Playhouse (Tockify) scraper
     'la county library',       # LA County Library (Communico) scraper
-    'getty',                   # getty_center.py, getty_villa.py
+    'getty',                   # getty.py
     'the crow',                # the_crow.py
 )
 

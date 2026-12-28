@@ -278,7 +278,7 @@ Priority items identified from testing (January 2025):
     3. Add better error logging for extraction failures
   - **Priority**: High (scraper partially works, just needs fixing)
 
-- [x] **Getty Villa** (src/scrapers/getty_villa.py)
+- [x] **Getty Villa** (src/scrapers/getty.py)
   - **Status**: ✅ Working (3 events found)
   - **Action**: Add to run_scrapers.py and run to populate database
 

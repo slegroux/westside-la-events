@@ -7,9 +7,15 @@ from typing import List
 from dateutil import parser as date_parser
 
 from .base import BaseScraper
+from .museum_exhibitions import Exhibitions, with_exhibitions
 from src.data.models import Event
 
 
+@with_exhibitions(Exhibitions(
+    urls=('https://www.skirball.org/museum/overview',),
+    card='article.node-type--exhibition', title='h3', date='.dates',
+    venue=('Skirball Cultural Center', '2701 N Sepulveda Blvd, Los Angeles, CA 90049', 34.1231, -118.4786),
+))
 class SkirballScraper(BaseScraper):
     """Scraper for Skirball Cultural Center events."""
 

@@ -14,9 +14,15 @@ import re
 from typing import List
 
 from .museum_common import MuseumScraper, parse_dates, parse_times
+from .museum_exhibitions import Exhibitions, with_exhibitions
 from src.data.models import Event
 
 
+@with_exhibitions(Exhibitions(
+    urls=('https://grammymuseum.org/exhibits/',),
+    card='.lpli_content', title='h2', date='.exhibitDate', description='p',
+    venue=('GRAMMY Museum', '800 W Olympic Blvd, Los Angeles, CA 90015', 34.0447, -118.2646),
+))
 class GrammyMuseumScraper(MuseumScraper):
     """Scraper for GRAMMY Museum programs."""
 

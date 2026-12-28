@@ -886,16 +886,24 @@ EVENT_SOURCES = {
         'url': 'https://www.culvercity.org/Services/Events',
         'enabled': True
     },
+    'bowers_museum': {
+        'name': 'Bowers Museum',
+        'url': 'https://www.bowers.org/index.php/programs',
+        'enabled': True,
+        'uses_api': False,
+        'region': 'beyond',
+        'note': 'Art and culture museum in Santa Ana: exhibitions, lectures, family festivals'
+    },
     'getty_center': {
         'name': 'Getty Center',
-        'url': 'https://www.getty.edu/visit/calendar/',
+        'url': 'https://www.getty.edu/calendar/',
         'enabled': True,
         'uses_api': False,
         'note': 'Major art museum in Brentwood featuring exhibitions, film screenings, lectures, and tours. Free admission.'
     },
     'getty_villa': {
         'name': 'Getty Villa',
-        'url': 'https://www.getty.edu/visit/calendar/',
+        'url': 'https://www.getty.edu/calendar/',
         'enabled': True,
         'uses_api': False,
         'note': 'Ancient art museum in Pacific Palisades with exhibitions and educational programs. Free admission with timed tickets.'
