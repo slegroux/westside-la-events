@@ -5,10 +5,11 @@ Handles business logic for fetching events and computing filter tallies.
 import hashlib
 import time
 import logging
-from typing import List, Optional
+from typing import List, Optional, Tuple
 from datetime import datetime, timedelta
 
 import config
+from src.data.database import is_daytime
 from src.data.models import Event
 from src.web.state import state, get_favorites
 
@@ -89,7 +90,8 @@ def _fetch_events(
     session=None,
     time_of_day: List[str] = None,
     region: str = 'westside',
-    limit: int = 100
+    limit: int = 100,
+    exhibitions: str = 'moments'
 ) -> List[Event]:
     """
     Helper function to fetch events with consistent filter-building logic.
@@ -106,6 +108,8 @@ def _fetch_events(
         session: Session object for accessing favorites
         region: Which tab's events to return ('nearby', 'westside' or 'beyond')
         limit: Maximum number of events to return
+        exhibitions: 'moments' (openings and last weeks) or 'open' (only the
+            exhibitions open in the period), see Database.search_events
 
     Returns:
         List of Event objects matching the filters
@@ -125,56 +129,28 @@ def _fetch_events(
     # Time-of-day buckets (morning/afternoon/evening/night); None = all times
     times_of_day = time_of_day if time_of_day and len(time_of_day) > 0 else None
 
-    # Fetch events based on filters
-    events = []
-    if date_filter == 'specific_date' and specific_date:
-        try:
-            # Parse the date and use it as both start and end for that day
-            date_obj = datetime.strptime(specific_date, '%Y-%m-%d')
-            # Set start to beginning of day and end to beginning of next day
-            start = date_obj
-            end = date_obj + timedelta(days=1)
-            events = state.search.search(
-                query=q if q else None,
-                start_date=start,
-                end_date=end,
-                categories=categories,
-                sources=sources,
-                venues=venues,
-                is_free=is_free,
-                times_of_day=times_of_day,
-                region=region,
-                limit=limit
-            )
-        except ValueError:
-            # If date parsing fails, fall back to regular date_filter
-            events = state.search.search(
-                query=q if q else None,
-                date_filter='upcoming',
-                categories=categories,
-                sources=sources,
-                venues=venues,
-                is_free=is_free,
-                times_of_day=times_of_day,
-                region=region,
-                limit=limit
-            )
-    else:
-        events = state.search.search(
-            query=q if q else None,
-            date_filter=date_filter if date_filter != 'specific_date' else 'upcoming',
-            categories=categories,
-            sources=sources,
-            venues=venues,
-            is_free=is_free,
-            times_of_day=times_of_day,
-            region=region,
-            limit=limit
-        )
+    # The date views list what happens at a set time; exhibitions open for
+    # weeks or months get their own row (_fetch_on_view). The On View filter
+    # lists every open exhibition.
+    if date_filter == 'on_view':
+        exhibitions, limit = 'open', config.MAP_MAX_EVENTS
+    events = state.search.search(
+        query=q if q else None,
+        date_filter=date_filter,
+        specific_date=specific_date,
+        categories=categories,
+        sources=sources,
+        venues=venues,
+        is_free=is_free,
+        times_of_day=times_of_day,
+        region=region,
+        limit=limit,
+        exhibitions=exhibitions
+    )
 
     # For today/tomorrow filters, adjust multi-day events' display date
-    # so exhibitions show "today" instead of their original start date.
-    if date_filter in ('today', 'tomorrow') and events:
+    # so a run shows "today" instead of its original start date.
+    if date_filter in ('today', 'tomorrow') and exhibitions == 'moments' and events:
         now = datetime.now()
         if date_filter == 'today':
             target = now.replace(hour=0, minute=0, second=0, microsecond=0)
@@ -182,16 +158,32 @@ def _fetch_events(
             target = (now + timedelta(days=1)).replace(hour=0, minute=0, second=0, microsecond=0)
 
         for event in events:
-            if event.event_date and event.end_date:
+            if event.event_date and event.end_date and not event.is_exhibition:
                 # Strip tzinfo for safe comparison (all dates are LA local)
                 evt_date = event.event_date.replace(tzinfo=None) if hasattr(event.event_date, 'tzinfo') and event.event_date.tzinfo else event.event_date
                 if evt_date < target:
                     event.event_date = target
         # Re-sort so adjusted events don't appear before today's events.
-        # Permanent exhibits go last: they can be seen any other day too.
         def _sort_key(e):
-            d = e.event_date if e.event_date else datetime.max
-            return e.is_permanent, d.replace(tzinfo=None) if hasattr(d, 'tzinfo') and d.tzinfo else d
+            d = e.listed_on or e.event_date or datetime.max
+            return d.replace(tzinfo=None) if hasattr(d, 'tzinfo') and d.tzinfo else d
         events.sort(key=_sort_key)
 
     return events
+
+
+def _fetch_on_view(events: List[Event], date_filter: str = 'upcoming',
+                   time_of_day: List[str] = None, **filters) -> Tuple[List[Event], int]:
+    """
+    Exhibitions for the row below the list: the next to close that aren't
+    already among ``events``, and how many are open in the period in total.
+
+    Takes the same filters as _fetch_events. Empty for the On View filter,
+    whose list is the exhibitions, and for an evening or night out.
+    """
+    if date_filter == 'on_view' or not is_daytime(time_of_day):
+        return [], 0
+    open_shows = _fetch_events(date_filter=date_filter, time_of_day=time_of_day,
+                               limit=config.MAP_MAX_EVENTS, exhibitions='open', **filters)
+    listed = {e.id for e in events}
+    return [e for e in open_shows if e.id not in listed], len(open_shows)

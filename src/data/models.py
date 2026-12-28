@@ -9,6 +9,10 @@ from typing import Optional
 # museum gives (2050, 2065) is a placeholder and isn't worth displaying.
 PERMANENT_AFTER = timedelta(days=3 * 365)
 
+# An art listing that runs over more than one day is an exhibition: something
+# open for a while rather than happening at a set time.
+EXHIBITION_CATEGORIES = ('Art', 'Art & Museums', 'Art Shows & Galleries', 'Arts', 'Museums')
+
 
 class Event:
     """Event model representing a single event."""
@@ -50,6 +54,13 @@ class Event:
         self.is_permanent = bool(
             event_date and end_date and end_date.date() - event_date.date() > PERMANENT_AFTER
         )
+        self.is_exhibition = bool(
+            event_date and end_date and end_date.date() > event_date.date()
+            and category in EXHIBITION_CATEGORIES
+        )
+        # The day a list shows this event under, when that isn't event_date
+        # (an exhibition in its last week). Set by Database.search_events.
+        self.listed_on: Optional[datetime] = None
         self.category = category
         self.source = source
         self.url = url

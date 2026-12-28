@@ -6,7 +6,7 @@ from typing import List
 
 import config
 from src.web.state import track_page_view
-from src.web.services import _fetch_events
+from src.web.services import _fetch_events, _fetch_on_view
 from src.web.components import (
     page_head, page_header, page_footer,
     htmx_loading_indicator, top_filter_bar, filter_tallies_section, events_list,
@@ -57,6 +57,8 @@ def setup_routes(rt, state):
             q, date_filter, category, None, None, free_only, '', '', session,
             time_of_day=time_of_day, region=region,
         )
+        on_view = _fetch_on_view(initial_events, date_filter, time_of_day, q=q, category=category,
+                                 free_only=free_only, region=region)
 
         # Live counts for the hero. Cheap two-row query so the count
         # also includes multi-day events that are currently running today.
@@ -104,7 +106,8 @@ def setup_routes(rt, state):
                                     Div(id='map', style='display: none;'),
                                     # Events Grid - server-rendered + live-updated by HTMX
                                     Div(
-                                        events_list(initial_events, session),
+                                        events_list(initial_events, session, on_view=on_view,
+                                                    date_filter=date_filter),
                                         id='events-container',
                                         **{
                                             'data-loading': 'skeleton',

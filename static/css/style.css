@@ -1237,6 +1237,40 @@ header {
     text-transform: uppercase;
 }
 
+.results-header a {
+    color: var(--primary-color);
+}
+
+/* On view row: exhibitions open during the chosen dates, below the events. */
+.on-view-row {
+    scroll-margin-top: 6rem;
+}
+
+.on-view-head {
+    display: flex;
+    align-items: baseline;
+    gap: 1rem;
+}
+
+.on-view-head .date-group-title {
+    flex: 1;
+}
+
+.on-view-all {
+    border: 0;
+    padding: 0.5rem 0;
+    background: none;
+    color: var(--primary-color);
+    font: inherit;
+    font-weight: 600;
+    text-decoration: underline;
+    cursor: pointer;
+}
+
+.event-date-chip-closing .event-date-chip-range-line {
+    color: var(--primary-color);
+}
+
 /* Events Grid - Enhanced Cards */
 #events-container {
     padding: 0;

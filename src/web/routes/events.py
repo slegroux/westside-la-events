@@ -10,7 +10,7 @@ import logging
 
 import config
 from src.web.components import events_list, filter_tallies_section, category_filter_bar, view_toggle
-from src.web.services import _fetch_events
+from src.web.services import _fetch_events, _fetch_on_view
 from src.web.state import get_session_id
 
 
@@ -37,8 +37,10 @@ def setup_routes(rt, state):
     ):
         """HTMX endpoint to get events list HTML fragment."""
         events = _fetch_events(q, date_filter, category, source, venue, free_only, specific_date, favorites_only, session, time_of_day=time_of_day, region=region)
+        on_view = _fetch_on_view(events, date_filter, time_of_day, q=q, category=category, source=source,
+                                 venue=venue, free_only=free_only, specific_date=specific_date, region=region)
         # Return just the HTML fragment without full page wrapper
-        result = events_list(events, session)
+        result = events_list(events, session, on_view=on_view, date_filter=date_filter)
         return HTMLResponse(to_xml(result))
 
     @rt('/view/list')
@@ -58,12 +60,14 @@ def setup_routes(rt, state):
         """HTMX endpoint to switch to list view."""
         # Get current events based on active filters
         events = _fetch_events(q, date_filter, category, source, venue, free_only, specific_date, favorites_only, session, time_of_day=time_of_day, region=region)
+        on_view = _fetch_on_view(events, date_filter, time_of_day, q=q, category=category, source=source,
+                                 venue=venue, free_only=free_only, specific_date=specific_date, region=region)
 
         result = Div(
             # Map Container (hidden)
             Div(id='map', style='display: none;'),
             # Events list (visible)
-            Div(events_list(events, session), id='events-container'),
+            Div(events_list(events, session, on_view=on_view, date_filter=date_filter), id='events-container'),
             # OOB swap to update button states
             view_toggle('list', oob=True)
         )
@@ -87,12 +91,14 @@ def setup_routes(rt, state):
         """HTMX endpoint to switch to map view."""
         # Get current events based on active filters
         events = _fetch_events(q, date_filter, category, source, venue, free_only, specific_date, favorites_only, session, time_of_day=time_of_day, region=region)
+        on_view = _fetch_on_view(events, date_filter, time_of_day, q=q, category=category, source=source,
+                                 venue=venue, free_only=free_only, specific_date=specific_date, region=region)
 
         result = Div(
             # Map Container (visible) - explicit height required for Leaflet
             Div(id='map', style='display: block !important; height: 600px; width: 100%;'),
             # Events list (hidden)
-            Div(events_list(events, session), id='events-container', style='display: none;'),
+            Div(events_list(events, session, on_view=on_view, date_filter=date_filter), id='events-container', style='display: none;'),
             # OOB swap to update button states
             view_toggle('map', oob=True),
             # Force trigger map initialization after DOM settles
@@ -136,6 +142,8 @@ def setup_routes(rt, state):
 
         # Get events list
         events = _fetch_events(q, date_filter, category, source, venue, free_only, specific_date, favorites_only, session, time_of_day=time_of_day, region=region)
+        on_view = _fetch_on_view(events, date_filter, time_of_day, q=q, category=category, source=source,
+                                 venue=venue, free_only=free_only, specific_date=specific_date, region=region)
         logger.info(f"Found {len(events)} events for query '{q}'")
 
         # Track search
@@ -154,7 +162,7 @@ def setup_routes(rt, state):
             except Exception as e:
                 logger.error(f"Error tracking search: {e}")
 
-        events_html = events_list(events, session)
+        events_html = events_list(events, session, on_view=on_view, date_filter=date_filter)
 
         # Get filter tallies (sidebar: venues/free/favorites) and the top
         # category pill bar — both refreshed via OOB swaps below.
@@ -274,6 +282,10 @@ def setup_routes(rt, state):
         events = _fetch_events(q, date_filter, category, source, venue,
                                free_only, specific_date, favorites_only, session,
                                time_of_day=time_of_day, region=region, limit=limit)
+        # The map shows the open exhibitions with the events: a pin costs no room.
+        on_view, _ = _fetch_on_view(events, date_filter, time_of_day, q=q, category=category, source=source,
+                                    venue=venue, free_only=free_only, specific_date=specific_date, region=region)
+        events = (events + on_view)[:limit]
         return JSONResponse([event.to_dict() for event in events])
 
     @rt('/api/track/click/{event_id}', methods=['POST'])
