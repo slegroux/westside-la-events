@@ -19,9 +19,15 @@ from datetime import date, timedelta
 from typing import List
 
 from .museum_common import MuseumScraper, parse_dates, parse_times
+from .museum_exhibitions import Exhibitions, with_exhibitions
 from src.data.models import Event
 
 
+@with_exhibitions(Exhibitions(
+    urls=('https://theautry.org/exhibitions',),
+    card='article.node-type--exhibition', title='h3', date='.event-date',
+    venue=('Autry Museum of the American West', '4700 Western Heritage Way, Los Angeles, CA 90027', 34.1486, -118.2813),
+))
 class AutryScraper(MuseumScraper):
     """Scraper for the Autry's dated events."""
 

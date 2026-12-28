@@ -13,9 +13,15 @@ The Broad is downtown, outside the Westside box, so REGION puts it in the beyond
 from typing import List
 
 from .museum_common import MuseumScraper, parse_dates, parse_times
+from .museum_exhibitions import Exhibitions, with_exhibitions
 from src.data.models import Event
 
 
+@with_exhibitions(Exhibitions(
+    urls=('https://www.thebroad.org/art',),
+    card='a.card-main[href*="-exhibitions/"]', title='.card-main__heading', detail='body',
+    venue=('The Broad', '221 S Grand Ave, Los Angeles, CA 90012', 34.0543, -118.2501),
+))
 class TheBroadScraper(MuseumScraper):
     """Scraper for The Broad's events."""
 

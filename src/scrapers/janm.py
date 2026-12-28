@@ -13,9 +13,18 @@ JANM is downtown, outside the Westside box, so REGION puts it in the beyond tab.
 from typing import List
 
 from .museum_common import MuseumScraper, parse_dates, parse_times
+from .museum_exhibitions import Exhibitions, with_exhibitions
 from src.data.models import Event
 
 
+@with_exhibitions(Exhibitions(
+    urls=('https://www.janm.org/exhibitions',),
+    card='.event-cal__row', title='.events-block__home-title', date='.events-block__home-dates',
+    # "Ongoing" shows can't be visited while the building is closed, and the page
+    # doesn't say when each returns, so only dated ones count.
+    keep=lambda text: text.startswith(('Upcoming', 'Current')) and 'Ongoing' not in text,
+    venue=('Japanese American National Museum', '100 N Central Ave, Los Angeles, CA 90012', 34.0496, -118.2386),
+))
 class JANMScraper(MuseumScraper):
     """Scraper for JANM events."""
 

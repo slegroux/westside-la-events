@@ -30,6 +30,7 @@ from datetime import date
 from typing import Dict, List, Optional
 
 from .museum_common import MuseumScraper, next_occurrence, parse_times
+from .museum_exhibitions import Exhibitions, with_exhibitions
 from src.data.models import Event
 from src.utils.geo_filter import is_in_coverage_area
 
@@ -176,6 +177,11 @@ class NHMLACCalendarScraper(MuseumScraper):
             return None
 
 
+@with_exhibitions(Exhibitions(
+    urls=('https://nhm.org/experience-nhm/exhibitions-natural-history-museum',),
+    card='a.bc-c-teaser-card', title='h3', date='.bc-f-h6', detail='main',
+    venue=('Natural History Museum', '900 Exposition Blvd, Los Angeles, CA 90007', 34.0171, -118.2887),
+))
 class NaturalHistoryMuseumScraper(NHMLACCalendarScraper):
     """Natural History Museum (Exposition Park)."""
 

@@ -23,10 +23,16 @@ from datetime import datetime
 from typing import List, Optional
 
 from .base import BaseScraper
+from .museum_exhibitions import Exhibitions, with_exhibitions
 from src.data.models import Event
 from src.utils.categories import classify_event
 
 
+@with_exhibitions(Exhibitions(
+    urls=tuple(f'https://www.academymuseum.org/exhibitions/{p}' for p in ('current', 'upcoming')),
+    card='[class*="ExhibitionCard__CardWrapper"]', title='[class*="CopyWrapper"] p', date='[class*="RunTime"]',
+    venue=('Academy Museum of Motion Pictures', '6067 Wilshire Blvd, Los Angeles, CA 90036', 34.0628, -118.3591),
+))
 class AcademyMuseumScraper(BaseScraper):
     """Scraper for the Academy Museum calendar (Next.js flight payload)."""
 

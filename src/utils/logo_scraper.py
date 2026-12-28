@@ -338,6 +338,7 @@ class LogoScraper:
         'Nicodim Gallery': 'https://s3.amazonaws.com/files.collageplatform.com.prod/image_cache/favicon/application/554a393b07a72c743f763dae/067125b842d8e398d13bc02dd7a489cc.png',
         'Luis De Jesus Los Angeles': 'https://s3.amazonaws.com/files.collageplatform.com.prod/image_cache/favicon/application/5d9cbba6a5aa2c5f038b4567/6afd573bb3437068d110e6ea974b3b3b.jpeg',
         'Wilding Cran Gallery': 'https://wildingcran.com/images/favicon.ico',
+        'Bowers Museum': 'https://www.bowers.org/images/favicon.ico',
         'Clockshop': 'https://clockshop.org/wp-content/uploads/2024/09/cropped-clockshop_avatar_F-2-300x300.png',
         'Gallery Platform LA': 'https://www.galleryplatform.la/assets/icons/icon-192x192.png',
         'The Culver Steps': 'https://theculversteps.com/wp-content/uploads/2022/04/cropped-TheCulverSteps-Favicon-270x270.png',

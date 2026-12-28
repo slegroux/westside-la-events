@@ -33,9 +33,15 @@ from bs4 import Tag
 from dateutil import parser as date_parser
 
 from .base import BaseScraper, DeadlineSession
+from .museum_exhibitions import Exhibitions, with_exhibitions
 from src.data.models import Event
 
 
+@with_exhibitions(Exhibitions(
+    urls=tuple(f'https://www.lacma.org/art/exhibitions/{p}' for p in ('current', 'upcoming', 'ongoing')),
+    card='article', title='h3', date='header p',
+    venue=('LACMA', '5905 Wilshire Blvd, Los Angeles, CA 90036', 34.0639, -118.3592),
+))
 class LACMAScraper(BaseScraper):
     """Scraper for LACMA events."""
 

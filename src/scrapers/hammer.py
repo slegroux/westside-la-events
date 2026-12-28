@@ -8,9 +8,16 @@ from typing import List, Optional
 from dateutil import parser as date_parser
 
 from .base import BaseScraper
+from .museum_exhibitions import Exhibitions, with_exhibitions
 from src.data.models import Event
 
 
+@with_exhibitions(Exhibitions(
+    urls=('https://hammer.ucla.edu/exhibitions/on-view', 'https://hammer.ucla.edu/exhibitions/upcoming'),
+    card='a.page-teaser[href*="/exhibitions/"]', title='.page-teaser__title', date='.page-teaser__occurrence',
+    description='.page-teaser__text', free=True,
+    venue=('Hammer Museum', '10899 Wilshire Blvd, Los Angeles, CA 90024', 34.0595, -118.4437),
+))
 class HammerScraper(BaseScraper):
     """Scraper for Hammer Museum events."""
 

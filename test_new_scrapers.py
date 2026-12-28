@@ -5,8 +5,7 @@ from concurrent.futures import ThreadPoolExecutor, as_completed
 from datetime import datetime
 
 # Import all new scrapers
-from src.scrapers.getty_center import GettyCenterScraper
-from src.scrapers.getty_villa import GettyVillaScraper
+from src.scrapers.getty import GettyCenterScraper, GettyVillaScraper
 from src.scrapers.skirball import SkirballScraper
 from src.scrapers.geffen_playhouse import GeffenPlayhouseScraper
 from src.scrapers.broad_stage import BroadStageScraper

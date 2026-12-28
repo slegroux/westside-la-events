@@ -18,9 +18,15 @@ Quirks of this install:
 """
 from typing import Any, Dict, Optional
 
+from .museum_exhibitions import Exhibitions, with_exhibitions
 from .tribe_events import TribeEventsScraper
 
 
+@with_exhibitions(Exhibitions(
+    urls=('https://wendemuseum.org/exhibitions/',),
+    card='.hero-slider__text', title='.title', date='.more-date', description='.excerpt', free=True,
+    detail='body', venue=('Wende Museum', '10808 Culver Blvd, Culver City, CA 90230', 34.011323, -118.4041322),
+))
 class WendeMuseumScraper(TribeEventsScraper):
     """Scraper for Wende Museum programs (Tribe Events REST API)."""
 

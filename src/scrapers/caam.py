@@ -15,9 +15,16 @@ beyond tab.
 from typing import List
 
 from .museum_common import MuseumScraper, parse_dates, parse_times
+from .museum_exhibitions import Exhibitions, with_exhibitions
 from src.data.models import Event
 
 
+@with_exhibitions(Exhibitions(
+    urls=('https://caamuseum.org/exhibitions',), js=True, free=True,
+    card='.screen a[href*="/exhibitions/"]', title='h2.h-xl', date='h2.h-l',
+    keep=lambda text: 'Art + Practice' not in text,  # shown at another venue
+    venue=('California African American Museum', '600 State Dr, Los Angeles, CA 90037', 34.0160, -118.2835),
+))
 class CAAMScraper(MuseumScraper):
     """Scraper for CAAM programs."""
 

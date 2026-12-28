@@ -12,9 +12,15 @@ MOCA is downtown, outside the Westside box, so REGION puts it in the beyond tab.
 from typing import List
 
 from .museum_common import MuseumScraper, parse_dates, parse_times
+from .museum_exhibitions import Exhibitions, with_exhibitions
 from src.data.models import Event
 
 
+@with_exhibitions(Exhibitions(
+    urls=('https://www.moca.org/exhibitions',),
+    card='a[href^="/exhibitions/"][class*="_root"]', title='[class*="_title"] p',
+    venue=('MOCA Grand Avenue', '250 S Grand Ave, Los Angeles, CA 90012', 34.0533, -118.2506),
+))
 class MOCAScraper(MuseumScraper):
     """Scraper for MOCA events."""
 

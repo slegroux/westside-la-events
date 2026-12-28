@@ -16,9 +16,16 @@ from .artlogic import _MONTHS
 from .base import BaseScraper
 from .beyond_galleries import BeyondGalleryMixin, apply_clock, next_occurrence
 from .yearless import la_now
+from .museum_exhibitions import Exhibitions, with_exhibitions
 from src.data.models import Event
 
 
+@with_exhibitions(Exhibitions(
+    urls=('https://www.theicala.org/en/exhibitions',),
+    card='.upcoming_exhibition--card-wrapper, .current_exhibition--card-wrapper',
+    title='.info-card--title.title', date='.info-card--sub-title', detail='body', free=True,
+    venue=('Institute of Contemporary Art, Los Angeles', '1717 E 7th St, Los Angeles, CA 90021', 34.0351641, -118.2356539),
+))
 class ICALAScraper(BeyondGalleryMixin, BaseScraper):
     """Scraper for ICA LA's public calendar."""
 

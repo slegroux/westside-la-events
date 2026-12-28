@@ -64,8 +64,8 @@ from .georgian_room import GeorgianRoomScraper
 from .grateful_giraffes import GratefulGiraffesScraper
 from .griffith_observatory import GriffithObservatoryScraper
 from .groundlings import GroundlingsScraper
-from .getty_center import GettyCenterScraper
-from .getty_villa import GettyVillaScraper
+from .bowers import BowersScraper
+from .getty import GettyCenterScraper, GettyVillaScraper
 from .gnarwhal import GnarwhalScraper
 from .grammy_museum import GrammyMuseumScraper
 from .hammer import HammerScraper
@@ -322,6 +322,7 @@ SCRAPER_MAP: Dict[str, Type] = {
     'new_beverly': NewBeverlyScraper,
     'laemmle_monica': LaemmleMonicaScraper,
     'mudwtr': MudWtrScraper,
+    'bowers_museum': BowersScraper,
     'getty_center': GettyCenterScraper,
     'grateful_giraffes': GratefulGiraffesScraper,
     'getty_villa': GettyVillaScraper,

@@ -28,12 +28,18 @@ from dateutil import parser as date_parser
 
 from .base import BaseScraper
 from .yearless import la_now, parse_time_range
+from .museum_exhibitions import Exhibitions, with_exhibitions
 from src.data.models import Event
 
 _DATE_RE = re.compile(r'[A-Za-z]+,\s+([A-Za-z]+\s+\d{1,2},\s+\d{4})')
 _AMOUNT_RE = re.compile(r'\$\s*(\d+(?:\.\d{1,2})?)')
 
 
+@with_exhibitions(Exhibitions(
+    urls=('https://www.craftcontemporary.org/exhibitions/',),
+    card='section.exhibitions article', title='h4', date='.date',
+    venue=('Craft Contemporary', '5814 Wilshire Blvd, Los Angeles, CA 90036', 34.0622644, -118.355555),
+))
 class CraftContemporaryScraper(BaseScraper):
     """Scraper for Craft Contemporary programs."""
 
