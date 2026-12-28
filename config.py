@@ -1670,6 +1670,70 @@ EVENT_SOURCES = {
         'region': 'beyond',
         'note': 'Hollywood music photography gallery (7420 Sunset Blvd): shows, talks, listening parties. Shopify page banners. Outside the Westside box, shown in the beyond tab'
     },
+    'vielmetter': {
+        'name': 'Vielmetter Los Angeles',
+        'url': 'https://vielmetter.com/exhibitions/',
+        'enabled': True,
+        'uses_api': False,
+        'region': 'beyond',
+        'note': 'Downtown gallery (1700 S Santa Fe Ave). Schema.org date microdata. Outside the Westside box, shown in the beyond tab'
+    },
+    'night_gallery': {
+        'name': 'Night Gallery',
+        'url': 'https://www.nightgallery.ca/exhibitions',
+        'enabled': True,
+        'uses_api': False,
+        'region': 'beyond',
+        'note': 'Downtown gallery (2050 Imperial St). Exhibit-E grid; years come from each show page. Outside the Westside box, shown in the beyond tab'
+    },
+    'francois_ghebaly': {
+        'name': 'Francois Ghebaly',
+        'url': 'https://ghebaly.com/exhibitions/current/',
+        'enabled': True,
+        'uses_api': False,
+        'region': 'beyond',
+        'note': 'Downtown gallery (2245 E Washington Blvd). Artlogic; New York shows are dropped. Outside the Westside box, shown in the beyond tab'
+    },
+    'nicodim': {
+        'name': 'Nicodim Gallery',
+        'url': 'https://www.nicodimgallery.com/exhibitions',
+        'enabled': True,
+        'uses_api': False,
+        'region': 'beyond',
+        'note': 'Downtown gallery (1700 S Santa Fe Ave). Exhibit-E; New York and Bucharest shows are dropped. Outside the Westside box, shown in the beyond tab'
+    },
+    'luis_de_jesus': {
+        'name': 'Luis De Jesus Los Angeles',
+        'url': 'https://www.luisdejesus.com/exhibitions',
+        'enabled': True,
+        'uses_api': False,
+        'region': 'beyond',
+        'note': 'Downtown gallery (1110 Mateo St). Exhibit-E. Outside the Westside box, shown in the beyond tab'
+    },
+    'wilding_cran': {
+        'name': 'Wilding Cran Gallery',
+        'url': 'https://wildingcran.com/exhibitions/',
+        'enabled': True,
+        'uses_api': False,
+        'region': 'beyond',
+        'note': 'East Hollywood gallery (607 N Western Ave), formerly downtown. Artlogic. Outside the Westside box, shown in the beyond tab'
+    },
+    'clockshop': {
+        'name': 'Clockshop',
+        'url': 'https://clockshop.org/events/',
+        'enabled': True,
+        'uses_api': False,
+        'region': 'beyond',
+        'note': 'Frogtown arts group (2806 Clearwater St): art, talks and nature walks, often at LA State Historic Park. WordPress cards. Outside the Westside box, shown in the beyond tab'
+    },
+    'gallery_platform': {
+        'name': 'Gallery Platform LA',
+        'url': 'https://www.galleryplatform.la/events',
+        'enabled': True,
+        'uses_api': False,
+        'region': 'beyond',
+        'note': 'Gallery Association calendar: openings and talks across LA. Openings at galleries with their own scraper are skipped. Beyond tab, except galleries inside the Westside box'
+    },
     'social_lingo_la': {
         'name': 'Social Lingo LA',
         'url': 'https://www.meetup.com/social-lingo-la/',

@@ -186,6 +186,10 @@ from .west_hollywood import WestHollywoodScraper
 from .wende_museum import WendeMuseumScraper
 from .westfield_century_city import WestfieldCenturyCityScraper
 from .westside_comedy import WestsideComedyScraper
+from .downtown_galleries import (
+    ClockshopScraper, GalleryPlatformScraper, GhebalyScraper, LuisDeJesusScraper,
+    NicodimScraper, NightGalleryScraper, VielmetterScraper, WildingCranScraper,
+)
 from .westside_galleries import GiantRobotScraper, ShoshanaWayneScraper, TAGGalleryScraper
 from .william_turner import WilliamTurnerScraper
 from .wix_events import HighwaysScraper, SamFirstScraper
@@ -438,6 +442,14 @@ SCRAPER_MAP: Dict[str, Type] = {
     'coaxial_arts': CoaxialArtsScraper,
     'fulcrum_arts': FulcrumArtsScraper,
     'musichead': MusicheadGalleryScraper,
+    'vielmetter': VielmetterScraper,
+    'night_gallery': NightGalleryScraper,
+    'francois_ghebaly': GhebalyScraper,
+    'nicodim': NicodimScraper,
+    'luis_de_jesus': LuisDeJesusScraper,
+    'wilding_cran': WildingCranScraper,
+    'clockshop': ClockshopScraper,
+    'gallery_platform': GalleryPlatformScraper,
 }
 
 
