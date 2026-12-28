@@ -152,8 +152,6 @@ class MarcianoArtFoundationScraper(_ArtSpaceScraper):
     VENUE_NAME = 'Marciano Art Foundation'
     VENUE_ADDRESS = '4357 Wilshire Blvd, Los Angeles, CA 90010'
     VENUE_LAT, VENUE_LNG = 34.061898, -118.323005
-    # Permanent works carry a placeholder closing date (2030, 2050, 2065).
-    MAX_SHOW_DAYS = 3 * 365
 
     def _collect(self):
         events = []
@@ -178,9 +176,8 @@ class MarcianoArtFoundationScraper(_ArtSpaceScraper):
         if prefix == 'exhibition':
             if not end:
                 return []
-            if end - start > timedelta(days=self.MAX_SHOW_DAYS):
-                self.log(f"  - permanent installation, skipping: {common['title']}")
-                return []
+            # Permanent works come with a placeholder closing date (2030, 2050,
+            # 2065); the site shows those as "On view" (Event.is_permanent).
             return self.show_events(start=start.date(), end=end.date(), **common)
         if end and end > start:
             return [self.program_event(start, end, **common)]

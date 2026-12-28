@@ -82,8 +82,9 @@ def test_marciano_events_and_shows():
             _maf('exhibition', 'film', a, 'dates', b)
             + _maf('exhibition', 'permanent', a, 'dates', a + timedelta(days=9000)),
     })
-    assert [e.title for e in got] == ['listening', 'film']
-    talk, show = got
+    assert [e.title for e in got] == ['listening', 'film', 'permanent']
+    talk, show, permanent = got
+    assert permanent.is_permanent and not show.is_permanent
     assert talk.event_date == datetime(d.year, d.month, d.day, 16)
     assert talk.end_date.hour == 18
     assert not talk.is_free and not talk.price_note  # the site states no price
