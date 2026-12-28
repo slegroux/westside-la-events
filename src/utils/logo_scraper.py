@@ -218,6 +218,7 @@ class LogoScraper:
         'MOCA': 'https://www.moca.org/favicon/apple-touch-icon.png',
         'The Broad': 'https://www.thebroad.org/themes/custom/broad/images/favicons/apple-touch-icon.png',
         'California African American Museum': 'https://caamuseum.org/static/favicon.png',
+        'Lucas Museum': 'https://lucasmuseum.org/apple-touch-icon.png',
         'Japanese American National Museum': 'https://www.janm.org/themes/custom/bootstrap_ui/logo.svg',
         'The Autry': 'https://theautry.org/themes/custom/autry/images/logo-2025/Autry2025_r1v1_app_thumbnail.jpg',
         'Natural History Museum': 'https://nhm.org/themes/custom/nhmla_theme/assets/dist/favicons/nhm/apple-touch-icon-120x120.png',
