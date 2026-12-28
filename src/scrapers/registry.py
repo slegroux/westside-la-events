@@ -101,6 +101,7 @@ from .losangelesfunevents import LosAngelesFunEventsScraper
 from .latechevents import LATechEventsScraper
 from .lighthouse_cafe import LighthouseCafeScraper
 from .lodge_room import LodgeRoomScraper
+from .lucas_museum import LucasMuseumScraper
 from .macaroni_kid import MacaroniKidSantaMonicaScraper
 from .mak_center import MakCenterScraper
 from .mayflower_club import MayflowerClubScraper
@@ -246,6 +247,7 @@ SCRAPER_MAP: Dict[str, Type] = {
     'moca': MOCAScraper,
     'the_broad': TheBroadScraper,
     'caam': CAAMScraper,
+    'lucas_museum': LucasMuseumScraper,
     'janm': JANMScraper,
     'autry': AutryScraper,
     'nhm': NaturalHistoryMuseumScraper,

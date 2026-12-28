@@ -331,6 +331,14 @@ EVENT_SOURCES = {
         'region': 'beyond',
         'note': 'CAAM (Exposition Park) free programs, read from the public JSON feed the programs page itself loads (/sirvy/programs); it covers a rolling three weeks. Outside the Westside box, shown in the beyond tab'
     },
+    'lucas_museum': {
+        'name': 'Lucas Museum',
+        'url': 'https://lucasmuseum.org/events',
+        'enabled': True,
+        'uses_api': False,
+        'region': 'beyond',
+        'note': 'Lucas Museum of Narrative Art (Exposition Park): two weeks of the daily film program, any other public program, and the inaugural exhibitions (no closing dates stated, so filed as permanent). Members-only events are dropped. Outside the Westside box, shown in the beyond tab'
+    },
     'janm': {
         'name': 'Japanese American National Museum',
         'url': 'https://www.janm.org/events',
