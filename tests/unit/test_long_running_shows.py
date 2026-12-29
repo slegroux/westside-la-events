@@ -217,7 +217,7 @@ def test_date_chip_names_a_far_closing_year():
     ('2027-01-03', '2027-01-03', '2027-01-03'),  # Sunday: what is left of it
     ('2027-01-04', '2027-01-09', '2027-01-10'),
 ])
-def test_this_weekend_is_the_coming_saturday_and_sunday(today, first, last):
+def test_this_week_and_weekend_end_on_the_coming_sunday(today, first, last):
     import sqlite3
     from src.data.database import Database
     conn = sqlite3.connect(':memory:')
@@ -225,6 +225,11 @@ def test_this_weekend_is_the_coming_saturday_and_sunday(today, first, last):
     start = datetime(2026, 12, 26)
     conn.executemany('INSERT INTO events VALUES (?)',
                      [(f'{start + timedelta(days=i):%Y-%m-%d} 20:00:00',) for i in range(20)])
-    cond = Database._date_sql('this_weekend')[0].replace("'now', 'localtime'", f"'{today}'")
-    days = [row[0][:10] for row in conn.execute(f'SELECT event_date FROM events WHERE {cond} ORDER BY 1')]
-    assert days == sorted({first, last})
+
+    def days(date_filter):
+        cond = Database._date_sql(date_filter)[0].replace("'now', 'localtime'", f"'{today}'")
+        return [row[0][:10] for row in conn.execute(f'SELECT event_date FROM events WHERE {cond} ORDER BY 1')]
+
+    assert days('this_weekend') == sorted({first, last})
+    week = days('this_week')
+    assert (week[0], week[-1]) == (today, last)
