@@ -78,7 +78,7 @@ def _date_window(date_filter: Optional[str], specific_date: str = '') -> Tuple[s
         'today': (_TODAY, _TODAY),
         'tomorrow': (tomorrow, tomorrow),
         'today_tomorrow': (_TODAY, tomorrow),
-        'this_week': (_TODAY, "date('now', 'localtime', 'weekday 0', '+6 days')"),
+        'this_week': (_TODAY, "date('now', 'localtime', 'weekday 0')"),  # through Sunday
         # The coming Sunday (today, on a Sunday) and the day before, if it isn't past.
         'this_weekend': (f"MAX({_TODAY}, date('now', 'localtime', 'weekday 0', '-1 day'))",
                          "date('now', 'localtime', 'weekday 0')"),
@@ -523,10 +523,7 @@ class Database:
                 f"{_D} BETWEEN date('now', 'localtime') "
                 "AND date('now', 'localtime', '+1 day')"
             ),
-            'this_week': (
-                f"{_D} >= date('now', 'localtime') "
-                f"AND {_D} < date('now', 'localtime', 'weekday 0', '+7 days')"
-            ),
+            'this_week': "{} BETWEEN {} AND {}".format(_D, *_date_window('this_week')),
             'this_weekend': "{} BETWEEN {} AND {}".format(_D, *_date_window('this_weekend')),
             'this_month': (
                 f"strftime('%Y-%m', {_D}) = strftime('%Y-%m', 'now', 'localtime')"
