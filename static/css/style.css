@@ -1228,67 +1228,82 @@ header {
     overflow: hidden;
 }
 
-.results-header {
+/* Above the list or map: the Events / Exhibitions switch and a note. */
+.results-bar {
     display: flex;
     flex-wrap: wrap;
     align-items: center;
     justify-content: space-between;
     gap: 0.5rem 1rem;
-    margin: 0.75rem 0 1rem;
-    color: var(--text-light);
-    font-size: var(--text-xs);
-    font-weight: 700;
-    letter-spacing: 0.08em;
-    text-transform: uppercase;
+    /* .main-content adds its own gap below. */
+    margin: 1rem 0 -0.5rem;
 }
 
-/* To the exhibitions: down to their row, or on to the full list. Shaped like
-   the filter pills. */
-.exhibitions-btn {
+.results-note {
+    color: var(--text-light);
+    font-size: var(--text-sm);
+    font-weight: 600;
+}
+
+/* Same look as the List / Map toggle (.view-toggle), which floats on phones. */
+.results-switch {
     display: inline-flex;
-    align-items: center;
-    gap: 0.5rem;
-    flex: 0 0 auto;
-    padding: 0.5rem 1rem;
-    border: 1px solid var(--primary-lighter);
-    border-radius: var(--radius-full);
-    background: #fff;
-    box-shadow: 0 1px 2px rgba(15, 23, 42, 0.05);
-    color: var(--primary-dark);
+    gap: 0.25rem;
+    padding: 0.2rem;
+    border: 1px solid var(--border-light);
+    border-radius: var(--radius-lg);
+    background: var(--bg-secondary);
+    box-shadow: var(--shadow-xs);
+}
+
+.results-switch button {
+    min-height: 36px;
+    padding: 0.4rem 1rem;
+    border: 0;
+    border-radius: var(--radius-lg);
+    background: transparent;
+    color: var(--text-light);
     font-family: inherit;
     font-size: var(--text-sm);
     font-weight: 600;
-    line-height: 1.25;
-    letter-spacing: normal;
-    text-transform: none;
-    text-decoration: none;
     cursor: pointer;
-    transition: background 0.15s ease, transform 0.15s ease;
+    transition: var(--transition);
 }
 
-.exhibitions-btn:hover {
-    background: var(--primary-lighter);
-    transform: translateY(-1px);
+.results-switch button:hover:not(.active) {
+    background: rgba(255, 255, 255, 0.5);
+    color: var(--text-color);
 }
 
-.exhibitions-btn:focus-visible {
+.results-switch button.active {
+    background: #fff;
+    color: var(--text-color);
+    box-shadow: 0 1px 3px rgba(28, 25, 23, 0.12);
+}
+
+.results-switch button:focus-visible {
     outline: 2px solid var(--primary-color);
     outline-offset: 2px;
 }
 
-/* On view row: exhibitions open during the chosen dates, below the events. */
-.on-view-row {
-    scroll-margin-top: 6rem;
+.results-switch-count {
+    margin-left: 0.15rem;
+    font-weight: 500;
+    font-variant-numeric: tabular-nums;
+    opacity: 0.75;
 }
 
-.on-view-head {
-    display: flex;
-    align-items: center;
-    gap: 1rem;
-}
+@media (max-width: 768px) {
+    .results-switch {
+        display: flex;
+        width: 100%;
+    }
 
-.on-view-head .date-group-title {
-    flex: 1;
+    .results-switch button {
+        flex: 1;
+        min-height: 44px;
+        padding-inline: 0.5rem;
+    }
 }
 
 .event-date-chip-closing .event-date-chip-range-line {

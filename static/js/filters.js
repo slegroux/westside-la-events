@@ -223,6 +223,12 @@ document.body.addEventListener('htmx:afterRequest', function(event) {
     }
 });
 
+// Put the Events / Exhibitions switch back on Events for the next request.
+function showEvents() {
+    const show = document.getElementById('show-input');
+    if (show) show.value = 'events';
+}
+
 // Clear all filters and trigger HTMX refresh
 function clearAllFilters() {
     const form = document.getElementById('filter-form');
@@ -235,6 +241,7 @@ function clearAllFilters() {
     form.querySelectorAll('input[type="checkbox"]').forEach(cb => { cb.checked = false; });
     const datePicker = form.querySelector('#date-picker');
     if (datePicker) datePicker.value = '';
+    showEvents();
     htmx.trigger(form, 'submit');
 }
 window.clearAllFilters = clearAllFilters;
@@ -291,6 +298,7 @@ function applyQuickFilter(key) {
     form.querySelectorAll('input[type="hidden"][name="category"]').forEach(el => el.remove());
     const dateFilter = form.querySelector('#date-filter');
     if (dateFilter) dateFilter.value = spec.date || 'upcoming';
+    showEvents();
     if (spec.checkbox) {
         const cb = form.querySelector(spec.checkbox);
         if (cb) cb.checked = true;
@@ -324,16 +332,6 @@ function applyQuickFilter(key) {
 }
 window.applyQuickFilter = applyQuickFilter;
 
-// "See all" on the exhibitions row: switch the When menu to Exhibitions, keeping the
-// other filters, and go back up to the start of the list.
-function showOnView() {
-    const dateFilter = document.getElementById('date-filter');
-    if (!dateFilter) return;
-    dateFilter.value = 'on_view';
-    scrollToResultsAfterSwap = true;
-    htmx.trigger(dateFilter, 'change');
-}
-window.showOnView = showOnView;
 
 // Venues popover: toggle open/close; close on outside click or Escape.
 function toggleVenues(e) {

@@ -6,10 +6,10 @@ from typing import List
 
 import config
 from src.web.state import track_page_view
-from src.web.services import _fetch_events, _fetch_on_view
+from src.web.services import _fetch_results
 from src.web.components import (
     page_head, page_header, page_footer,
-    htmx_loading_indicator, top_filter_bar, filter_tallies_section, events_list,
+    htmx_loading_indicator, top_filter_bar, filter_tallies_section, events_list, results_switch,
     region_tabs, home_hero, DATE_FILTERS, TIMES_OF_DAY, REGIONS
 )
 
@@ -31,6 +31,7 @@ def setup_routes(rt, state):
         time_of_day: List[str] = None,
         free_only: str = '',
         q: str = '',
+        show: str = 'events',
     ):
         """Home page with search and map.
 
@@ -44,6 +45,8 @@ def setup_routes(rt, state):
 
         if region not in {value for value, _ in REGIONS}:
             region = 'nearby'
+        if date_filter == 'on_view':  # links from when exhibitions were a When option
+            show = 'exhibitions'
         if date_filter not in _URL_DATE_FILTERS:
             date_filter = 'upcoming'
         category = [c for c in (category or []) if c in config.CATEGORIES] or None
@@ -53,12 +56,8 @@ def setup_routes(rt, state):
         q = q.strip()
 
         # Same query the HTMX filter flow runs, so the counts match.
-        initial_events = _fetch_events(
-            q, date_filter, category, None, None, free_only, '', '', session,
-            time_of_day=time_of_day, region=region,
-        )
-        on_view = _fetch_on_view(initial_events, date_filter, time_of_day, q=q, category=category,
-                                 free_only=free_only, region=region)
+        results = _fetch_results(show, date_filter, time_of_day, q=q, category=category,
+                                 free_only=free_only, session=session, region=region)
 
         # Live counts for the hero. Cheap two-row query so the count
         # also includes multi-day events that are currently running today.
@@ -96,18 +95,18 @@ def setup_routes(rt, state):
                         # Primary filters across the top: search + date + categories
                         top_filter_bar(region=region, date_filter=date_filter,
                                        time_of_day=time_of_day, category=category,
-                                       free_only=free_only),
+                                       free_only=free_only, show=results.show),
                         Main(
                                 # The List/Map view toggle now lives top-right in
                                 # top_filter_bar(); it targets #view-container below.
+                                results_switch(results),
                                 # View Container (holds either list or map)
                                 Div(
                                     # Map Container (hidden by default)
                                     Div(id='map', style='display: none;'),
                                     # Events Grid - server-rendered + live-updated by HTMX
                                     Div(
-                                        events_list(initial_events, session, on_view=on_view,
-                                                    date_filter=date_filter),
+                                        events_list(results.events, session, show=results.show),
                                         id='events-container',
                                         **{
                                             'data-loading': 'skeleton',

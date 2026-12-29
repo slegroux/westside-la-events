@@ -22,6 +22,10 @@ class EventSearch:
         self.db = db
         self.enable_geo_filter = enable_geo_filter if enable_geo_filter is not None else config.ENABLE_GEOGRAPHIC_FILTERING
 
+    def count(self, region: str, **filters) -> int:
+        """How many events search() would find for a tab without its limit."""
+        return self.db.search_events(region=region, count_only=True, **filters)
+
     def search(
         self,
         query: Optional[str] = None,
