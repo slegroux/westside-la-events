@@ -70,13 +70,14 @@ def test_permanent_exhibit_is_retired_when_its_source_drops_it(stocked):
 
 def test_on_view_lists_open_exhibitions_closing_soonest_and_permanent_last(stocked):
     stocked.insert_event(_event('ClosingSoon', 'Art', -10, 3))
-    titles = [e.title for e in stocked.search_events(date_filter='on_view')]
+    titles = [e.title for e in stocked.search_events(date_filter='today', exhibitions='open')]
     assert titles == ['ClosingSoon', 'GalleryShow', 'LongShow', 'Collection']
 
 
 def test_on_view_tallies_match_the_list(stocked):
-    categories, _, _ = stocked.get_filter_tallies(date_filter='on_view')
-    assert sum(categories.values()) == len(stocked.search_events(date_filter='on_view')) == 3
+    for mode in ('open', 'moments'):
+        categories, _, _ = stocked.get_filter_tallies(date_filter='today', exhibitions=mode)
+        assert sum(categories.values()) == len(stocked.search_events(date_filter='today', exhibitions=mode)) > 0
 
 
 @pytest.mark.parametrize('times, shown', [
@@ -99,7 +100,7 @@ def test_timed_events_still_match_by_their_hour(stocked):
     assert {e.title for e in stocked.search_events(date_filter='today', times_of_day=['evening'])} == {'Opening'}
 
 
-# The date views: dated events in the list, exhibitions in the row below.
+# The page: dated events on one side of the switch, exhibitions on the other.
 
 @pytest.fixture
 def web(stocked, monkeypatch):
@@ -120,45 +121,55 @@ def web(stocked, monkeypatch):
     return services
 
 
-def _page(web, date_filter='today', time_of_day=None, **filters):
-    events = web._fetch_events(date_filter=date_filter, time_of_day=time_of_day, **filters)
-    shows, total = web._fetch_on_view(events, date_filter, time_of_day, **filters)
-    return [e.title for e in events], [e.title for e in shows], total
+def _titles(results):
+    return [e.title for e in results.events]
 
 
 def test_today_lists_events_openings_and_last_weeks_only(web):
-    events, shows, total = _page(web)
-    assert events[-1] == 'ClosingSoon'  # after the day's events
-    assert set(events) == {'OpensToday', 'ShortRun', 'Talk', 'Gig', 'ClosingSoon'}
-    assert shows == ['GalleryShow', 'LongShow', 'Collection', 'NewPermanent']
-    assert total == 6
+    results = web._fetch_results(date_filter='today')
+    titles = _titles(results)
+    assert titles[-1] == 'ClosingSoon'  # after the day's events
+    assert set(titles) == {'OpensToday', 'ShortRun', 'Talk', 'Gig', 'ClosingSoon'}
+    assert (results.event_count, results.exhibition_count) == (5, 6)
+
+
+@pytest.mark.parametrize('date_filter', ['today', 'on_view'])  # on_view: old links
+def test_exhibitions_side_lists_every_open_show(web, date_filter):
+    results = web._fetch_results('exhibitions', date_filter)
+    assert _titles(results) == ['ClosingSoon', 'GalleryShow', 'LongShow', 'OpensToday', 'Collection', 'NewPermanent']
+    assert results.show == 'exhibitions' and results.exhibition_count == 6
 
 
 def test_evening_has_no_exhibitions(web):
-    assert _page(web, time_of_day=['evening', 'night']) == (['Gig'], [], 0)
+    results = web._fetch_results('exhibitions', 'today', ['evening', 'night'])
+    assert results.show == 'events' and _titles(results) == ['Gig'] and results.exhibition_count == 0
 
 
 def test_long_shows_cannot_push_events_past_the_limit(web, stocked):
     for i in range(120):
         stocked.insert_event(_event(f'Show{i}', 'Art', -30 - i, 40 + i))
-    events, shows, total = _page(web)
-    assert {'Talk', 'Gig'} <= set(events) and len(events) == 5
-    assert total == 126 and len(shows) == 124
-    assert len(web._fetch_events(date_filter='on_view')) == 126
+    results = web._fetch_results(date_filter='today')
+    assert {'Talk', 'Gig'} <= set(_titles(results)) and results.event_count == 5
+    assert results.exhibition_count == len(web._fetch_results('exhibitions', 'today').events) == 126
+
+
+def test_counts_go_past_the_card_limit(web):
+    for show in ('events', 'exhibitions'):
+        assert web._fetch_results(show, 'today', limit=2).event_count == 5
+    assert len(web._fetch_results(date_filter='today', limit=2).events) == 2
 
 
 @pytest.mark.parametrize('date_filter', ['upcoming', 'tomorrow', 'this_week', 'this_weekend', 'this_month'])
 def test_every_date_view_has_the_open_exhibitions(web, date_filter):
-    _, shows, _ = _page(web, date_filter)
-    assert {'GalleryShow', 'LongShow', 'Collection'} <= set(shows)
+    assert {'GalleryShow', 'LongShow', 'Collection'} <= set(_titles(web._fetch_results('exhibitions', date_filter)))
 
 
 def test_specific_date_uses_that_day(web):
     day = (TODAY + timedelta(days=25)).strftime('%Y-%m-%d')
-    events, shows, _ = _page(web, 'specific_date', specific_date=day)
     # On day 25 the two shows ending on day 30 are in their last week.
-    assert set(events) == {'GalleryShow', 'LongShow'}
-    assert shows == ['OpensToday', 'FutureShow', 'Collection', 'NewPermanent']
+    assert set(_titles(web._fetch_results(date_filter='specific_date', specific_date=day))) == {'GalleryShow', 'LongShow'}
+    assert _titles(web._fetch_results('exhibitions', 'specific_date', specific_date=day)) == [
+        'GalleryShow', 'LongShow', 'OpensToday', 'FutureShow', 'Collection', 'NewPermanent']
 
 
 def test_closing_show_is_listed_under_its_closing_day(web):
@@ -168,22 +179,52 @@ def test_closing_show_is_listed_under_its_closing_day(web):
     assert 'CLOSES' in to_xml(_date_chip(show))
 
 
-def test_page_shows_the_row_and_its_count(web):
-    from src.web.components import events_list
-    events = web._fetch_events(date_filter='today')
-    html = to_xml(events_list(events, on_view=web._fetch_on_view(events, 'today'), date_filter='today'))
-    assert 'Found 5 events' in html and '6 exhibitions on view' in html
-    assert 'Exhibitions on now' in html and 'See all 6' in html
+def test_switch_shows_both_totals_and_the_active_side(web):
+    from src.web.components import results_switch
+    html = to_xml(results_switch(web._fetch_results('exhibitions', 'this_weekend')))
+    assert 'value="exhibitions"' in html and 'Open this weekend' in html
+    assert html.index('Events') < html.index('Exhibitions') and html.count('aria-pressed="true"') == 1
 
 
-def test_on_view_filter_separates_permanent_exhibitions(web):
+@pytest.mark.parametrize('filters', [{'time_of_day': ['evening']}, {'category': ['Music']}])
+def test_no_switch_without_exhibitions(web, filters):
+    from src.web.components import results_switch
+    html = to_xml(results_switch(web._fetch_results(date_filter='today', **filters)))
+    assert '1 event<' in html and '<button' not in html and 'value="events"' in html
+
+
+def test_exhibitions_separate_the_permanent_ones(web):
     from src.web.components import events_list
-    html = to_xml(events_list(web._fetch_events(date_filter='on_view'), date_filter='on_view'))
-    order = [html.index(t) for t in ('Temporary exhibitions', 'LongShow', 'Permanent exhibitions', 'Collection')]
-    assert order == sorted(order) and '6 exhibitions on view' in html
+    results = web._fetch_results('exhibitions', 'today')
+    html = to_xml(events_list(results.events, show=results.show))
+    order = [html.index(x) for x in ('Temporary exhibitions', 'LongShow', 'Permanent exhibitions', 'Collection')]
+    assert order == sorted(order)
 
 
 def test_date_chip_names_a_far_closing_year():
     far, near = _event('Far', 'Art', -10, 700), _event('Near', 'Art', -10, 60)
     assert str(far.end_date.year) in to_xml(_date_chip(far))
     assert str(near.end_date.year) not in to_xml(_date_chip(near)).split('title=')[0].split('</span>')[1]
+
+
+@pytest.mark.parametrize('today, first, last', [
+    ('2026-12-28', '2027-01-02', '2027-01-03'),  # Monday
+    ('2026-12-29', '2027-01-02', '2027-01-03'),
+    ('2026-12-30', '2027-01-02', '2027-01-03'),
+    ('2026-12-31', '2027-01-02', '2027-01-03'),
+    ('2027-01-01', '2027-01-02', '2027-01-03'),
+    ('2027-01-02', '2027-01-02', '2027-01-03'),  # Saturday
+    ('2027-01-03', '2027-01-03', '2027-01-03'),  # Sunday: what is left of it
+    ('2027-01-04', '2027-01-09', '2027-01-10'),
+])
+def test_this_weekend_is_the_coming_saturday_and_sunday(today, first, last):
+    import sqlite3
+    from src.data.database import Database
+    conn = sqlite3.connect(':memory:')
+    conn.execute('CREATE TABLE events (event_date TEXT)')
+    start = datetime(2026, 12, 26)
+    conn.executemany('INSERT INTO events VALUES (?)',
+                     [(f'{start + timedelta(days=i):%Y-%m-%d} 20:00:00',) for i in range(20)])
+    cond = Database._date_sql('this_weekend')[0].replace("'now', 'localtime'", f"'{today}'")
+    days = [row[0][:10] for row in conn.execute(f'SELECT event_date FROM events WHERE {cond} ORDER BY 1')]
+    assert days == sorted({first, last})

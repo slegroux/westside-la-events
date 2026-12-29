@@ -1228,43 +1228,82 @@ header {
     overflow: hidden;
 }
 
-.results-header {
-    margin: 0.5rem 0 1rem;
-    color: var(--text-light);
-    font-size: var(--text-xs);
-    font-weight: 700;
-    letter-spacing: 0.08em;
-    text-transform: uppercase;
-}
-
-.results-header a {
-    color: var(--primary-color);
-}
-
-/* On view row: exhibitions open during the chosen dates, below the events. */
-.on-view-row {
-    scroll-margin-top: 6rem;
-}
-
-.on-view-head {
+/* Above the list or map: the Events / Exhibitions switch and a note. */
+.results-bar {
     display: flex;
-    align-items: baseline;
-    gap: 1rem;
+    flex-wrap: wrap;
+    align-items: center;
+    justify-content: space-between;
+    gap: 0.5rem 1rem;
+    /* .main-content adds its own gap below. */
+    margin: 1rem 0 -0.5rem;
 }
 
-.on-view-head .date-group-title {
-    flex: 1;
-}
-
-.on-view-all {
-    border: 0;
-    padding: 0.5rem 0;
-    background: none;
-    color: var(--primary-color);
-    font: inherit;
+.results-note {
+    color: var(--text-light);
+    font-size: var(--text-sm);
     font-weight: 600;
-    text-decoration: underline;
+}
+
+/* Same look as the List / Map toggle (.view-toggle), which floats on phones. */
+.results-switch {
+    display: inline-flex;
+    gap: 0.25rem;
+    padding: 0.2rem;
+    border: 1px solid var(--border-light);
+    border-radius: var(--radius-lg);
+    background: var(--bg-secondary);
+    box-shadow: var(--shadow-xs);
+}
+
+.results-switch button {
+    min-height: 36px;
+    padding: 0.4rem 1rem;
+    border: 0;
+    border-radius: var(--radius-lg);
+    background: transparent;
+    color: var(--text-light);
+    font-family: inherit;
+    font-size: var(--text-sm);
+    font-weight: 600;
     cursor: pointer;
+    transition: var(--transition);
+}
+
+.results-switch button:hover:not(.active) {
+    background: rgba(255, 255, 255, 0.5);
+    color: var(--text-color);
+}
+
+.results-switch button.active {
+    background: #fff;
+    color: var(--text-color);
+    box-shadow: 0 1px 3px rgba(28, 25, 23, 0.12);
+}
+
+.results-switch button:focus-visible {
+    outline: 2px solid var(--primary-color);
+    outline-offset: 2px;
+}
+
+.results-switch-count {
+    margin-left: 0.15rem;
+    font-weight: 500;
+    font-variant-numeric: tabular-nums;
+    opacity: 0.75;
+}
+
+@media (max-width: 768px) {
+    .results-switch {
+        display: flex;
+        width: 100%;
+    }
+
+    .results-switch button {
+        flex: 1;
+        min-height: 44px;
+        padding-inline: 0.5rem;
+    }
 }
 
 .event-date-chip-closing .event-date-chip-range-line {

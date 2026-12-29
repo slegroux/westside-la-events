@@ -6,7 +6,7 @@ import re
 import sqlite3
 from datetime import datetime, timedelta
 from pathlib import Path
-from typing import Dict, List, Optional, Tuple, Set
+from typing import Dict, List, Optional, Tuple, Set, Union
 from contextlib import contextmanager
 
 from .models import EXHIBITION_CATEGORIES, PERMANENT_AFTER, Event
@@ -76,12 +76,12 @@ def _date_window(date_filter: Optional[str], specific_date: str = '') -> Tuple[s
     tomorrow = "date('now', 'localtime', '+1 day')"
     return {
         'today': (_TODAY, _TODAY),
-        'on_view': (_TODAY, _TODAY),
         'tomorrow': (tomorrow, tomorrow),
         'today_tomorrow': (_TODAY, tomorrow),
         'this_week': (_TODAY, "date('now', 'localtime', 'weekday 0', '+6 days')"),
-        'this_weekend': ("date('now', 'localtime', 'weekday 6')",
-                         "date('now', 'localtime', 'weekday 6', '+1 day')"),
+        # The coming Sunday (today, on a Sunday) and the day before, if it isn't past.
+        'this_weekend': (f"MAX({_TODAY}, date('now', 'localtime', 'weekday 0', '-1 day'))",
+                         "date('now', 'localtime', 'weekday 0')"),
         'this_month': (_TODAY, "date('now', 'localtime', 'start of month', '+1 month', '-1 day')"),
     }.get(date_filter or '', (_TODAY, None))
 
@@ -517,8 +517,6 @@ class Database:
             )
 
         _FIXED = {
-            # Exhibitions open today, whenever they opened.
-            'on_view': _open_exhibitions_sql(_TODAY, _TODAY),
             'today':        _on("date('now', 'localtime')"),
             'tomorrow':     _on("date('now', 'localtime', '+1 day')"),
             'today_tomorrow': (
@@ -529,11 +527,7 @@ class Database:
                 f"{_D} >= date('now', 'localtime') "
                 f"AND {_D} < date('now', 'localtime', 'weekday 0', '+7 days')"
             ),
-            'this_weekend': (
-                f"{_D} IN "
-                "(date('now', 'localtime', 'weekday 6'), "
-                "date('now', 'localtime', 'weekday 0', '+7 days'))"
-            ),
+            'this_weekend': "{} BETWEEN {} AND {}".format(_D, *_date_window('this_weekend')),
             'this_month': (
                 f"strftime('%Y-%m', {_D}) = strftime('%Y-%m', 'now', 'localtime')"
             ),
@@ -546,6 +540,21 @@ class Database:
             except ValueError:
                 pass  # fall through to 'upcoming'
         return _FIXED.get(date_filter, f"{_D} >= date('now', 'localtime')"), []
+
+    @classmethod
+    def _listing_sql(cls, date_filter: str, specific_date: str = '', exhibitions: Optional[str] = None,
+                     daytime: bool = True) -> Tuple[str, list]:
+        """The date condition, with exhibitions treated as search_events describes."""
+        window = _date_window(date_filter, specific_date)
+        if exhibitions == 'open':
+            return _open_exhibitions_sql(*window), []
+        cond, params = cls._date_sql(date_filter, specific_date)
+        if exhibitions == 'moments':
+            cond = (f"({cond} AND ({_EXHIBITION_SQL} IS NOT 1"
+                    f" OR ({_D} >= {window[0]} AND NOT {_PERMANENT_SQL})))")
+            if daytime:
+                cond = f"({cond} OR {_closing_sql(*window)})"
+        return cond, params
 
     def search_events(
         self,
@@ -566,8 +575,9 @@ class Database:
         limit: int = 100,
         offset: int = 0,
         specific_date: str = '',
-        exhibitions: Optional[str] = None
-    ) -> List[Event]:
+        exhibitions: Optional[str] = None,
+        count_only: bool = False
+    ) -> Union[List[Event], int]:
         """
         Search events with various filters.
 
@@ -593,6 +603,7 @@ class Database:
                 in their last week, so shows open for months don't crowd out
                 dated events. 'open' returns only exhibitions, all those open
                 in the window.
+            count_only: Return how many events match, ignoring limit and offset
         """
         window = _date_window(date_filter, specific_date)
         closing = _closing_sql(*window)
@@ -612,14 +623,8 @@ class Database:
 
             # Date filtering
             if date_filter:
-                cond, cond_params = self._date_sql(date_filter, specific_date)
-                if exhibitions == 'open':
-                    cond, cond_params = _open_exhibitions_sql(*window), []
-                elif exhibitions == 'moments':
-                    cond = (f"({cond} AND ({_EXHIBITION_SQL} IS NOT 1"
-                            f" OR ({_D} >= {window[0]} AND NOT {_PERMANENT_SQL})))")
-                    if is_daytime(times_of_day):
-                        cond = f"({cond} OR {closing})"
+                cond, cond_params = self._listing_sql(
+                    date_filter, specific_date, exhibitions, is_daytime(times_of_day))
                 conditions.append(cond)
                 params.extend(cond_params)
             elif start_date or end_date:
@@ -712,6 +717,10 @@ class Database:
                     conditions.append(f"({in_bounds})")
                     params.extend(geo_params)
 
+            if count_only:
+                where = " AND ".join(conditions) or "1"
+                return cursor.execute(f"SELECT COUNT(*) FROM events WHERE {where}", params).fetchone()[0]
+
             # Build query
             sql = "SELECT * FROM events"
             if exhibitions == 'moments':
@@ -721,7 +730,7 @@ class Database:
                 sql = f"SELECT *, CASE WHEN {closing} THEN {day} || ' 23:59:59' END AS listed_on FROM events"
             if conditions:
                 sql += " WHERE " + " AND ".join(conditions)
-            if date_filter == 'on_view' or exhibitions == 'open':
+            if exhibitions == 'open':
                 # Closing soonest first; permanent exhibits, which never
                 # close, after every temporary show.
                 sql += f" ORDER BY {_PERMANENT_SQL}, {_E}, title LIMIT ? OFFSET ?"
@@ -743,7 +752,8 @@ class Database:
         free_only: str = '',
         specific_date: str = '',
         region: Optional[str] = None,
-        min_venue_count: int = 3
+        min_venue_count: int = 3,
+        exhibitions: Optional[str] = None
     ) -> Tuple[Dict[str, int], List[Tuple[str, int]], int]:
         """
         Get filter tallies for categories/venues and count of free events.
@@ -789,11 +799,8 @@ class Database:
                     f"AND longitude <= {config.WESTSIDE_BOUNDS['max_lng']}))"
                 )
 
-            # Date filter. Exhibitions open in the window count too: the page
-            # shows them in their own row.
-            open_shows = _open_exhibitions_sql(*_date_window(date_filter, specific_date))
-            date_cond, date_params = self._date_sql(date_filter, specific_date)
-            date_cond = f"({date_cond} OR {open_shows})"
+            # Date filter
+            date_cond, date_params = self._listing_sql(date_filter, specific_date, exhibitions)
             conditions.append(date_cond)
             params.extend(date_params)
 
@@ -840,8 +847,8 @@ class Database:
             available_venues = [(row[0], row[1]) for row in cursor.fetchall()]
 
             # Get free events count (ignore free_only toggle itself)
-            free_cond, free_params_date = self._date_sql(date_filter, specific_date)
-            free_conditions: List[str] = [f"({free_cond} OR {open_shows})"]
+            free_cond, free_params_date = date_cond, date_params
+            free_conditions: List[str] = [free_cond]
             free_params: List = list(free_params_date)
 
             if categories:

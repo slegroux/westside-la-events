@@ -18,9 +18,6 @@ from src.web.state import is_favorited
 
 _LA_TZ = ZoneInfo("America/Los_Angeles")
 
-# Cards in the On view row; the rest are one click away in the On View filter.
-ON_VIEW_ROW = 6
-
 
 _TRAILING_STATE_ZIP_RE = re.compile(
     r',\s*(California|CA)\s*,?\s*\d{5}(-\d{4})?\s*$'
@@ -863,83 +860,87 @@ def _date_bucket(event: Event, today):
     return (4, 'Later')
 
 
-# How the On view row names the period of each date filter.
-_ON_VIEW_PERIOD = {
-    'tomorrow': 'on tomorrow', 'this_week': 'this week', 'this_weekend': 'this weekend',
-    'this_month': 'this month', 'specific_date': 'on that day',
+# What "open" means for the exhibitions under each date filter.
+_OPEN_PERIOD = {
+    'tomorrow': 'tomorrow', 'this_week': 'this week', 'this_weekend': 'this weekend',
+    'this_month': 'this month', 'specific_date': 'that day',
 }
 
 
-def _count(n: int, noun: str) -> str:
-    return f'{n} {noun}{"s" if n != 1 else ""}'
+def results_switch(results, oob: bool = False):
+    """Events / Exhibitions switch with totals, above the list or map.
 
+    results: services.Results. The choice rides along in a hidden input, like
+    the region tabs. Without exhibitions to switch to (an evening out, a Music
+    filter) only the event count shows.
+    """
+    def btn(value, label, count):
+        active = value == results.show
+        return Button(
+            label, ' ', Span(f'{count:,}', cls='results-switch-count'),
+            type='button', id=f'show-{value}-btn', cls='active' if active else '',
+            onclick=f"document.getElementById('show-input').value='{value}'",
+            hx_get='/filters/update-all', hx_target='#events-container',
+            hx_include='closest form, #header-search', hx_indicator='#loading-indicator',
+            **{'aria-pressed': 'true' if active else 'false'},
+        )
 
-def on_view_row(shows: List[Event], total: int, session=None, date_filter: str = 'upcoming'):
-    """Exhibitions open during the chosen dates, below the dated events."""
-    period = _ON_VIEW_PERIOD.get(date_filter, 'on now')
-    # The Exhibitions filter lists what is open today, so the count only matches
-    # when the row is about today too.
-    see_all = f'See all {total}' if period == 'on now' else 'See all exhibitions'
-    return Section(
-        Div(
-            H2(f'Exhibitions {period}', cls='date-group-title'),
-            Button(see_all, type='button', cls='on-view-all', onclick='showOnView()'),
-            cls='on-view-head',
-        ),
-        Div(*[event_card(e, session) for e in shows[:ON_VIEW_ROW]], cls='events-grid'),
-        id='on-view', cls='date-group on-view-row',
+    exhibitions = results.show == 'exhibitions'
+    if exhibitions or results.exhibition_count:
+        control = Div(
+            btn('events', 'Events', results.event_count),
+            btn('exhibitions', 'Exhibitions', results.exhibition_count),
+            cls='results-switch', role='group', **{'aria-label': 'What to show'},
+        )
+    else:
+        n = results.event_count
+        control = Span(f'{n:,} event{"s" if n != 1 else ""}', cls='results-note')
+
+    if exhibitions:
+        note = f'Open {_OPEN_PERIOD.get(results.date_filter, "today")}'
+    elif results.event_count > len(results.events):
+        note = f'Showing the first {len(results.events)}'
+    else:
+        note = None
+    attrs = {'id': 'results-bar', 'cls': 'results-bar'}
+    if oob:
+        attrs['hx_swap_oob'] = 'true'
+    return Div(
+        Input(type='hidden', name='show', id='show-input', value=results.show),
+        control,
+        Span(note, cls='results-note') if note else None,
+        **attrs,
     )
 
 
-def events_list(events: List[Event], session=None, on_view=None, date_filter: str = 'upcoming'):
-    """Component to render the events grid.
-
-    on_view: (exhibitions not in ``events``, how many are open in all), from
-    services._fetch_on_view; shown as a row below the events.
-    """
-    shows, show_total = on_view or ([], 0)
-    row = on_view_row(shows, show_total, session, date_filter) if shows else None
-
+def events_list(events: List[Event], session=None, show: str = 'events'):
+    """Component to render the events grid."""
     if not events:
-        empty = Div(
-            H2('No events found'),
+        return Div(
+            H2(f'No {show} found'),
             P('Try adjusting your search filters or check back later for new events.'),
             Span('Tip: Clear all filters to see upcoming events', cls='empty-hint'),
             cls='empty-state'
         )
-        return Div(empty, row) if row else empty
 
-    if date_filter == 'on_view':
-        header = Div(f'{_count(len(events), "exhibition")} on view', cls='results-header')
-    else:
-        header = Div(
-            f'Found {_count(len(events), "event")}',
-            (' · ', A(f'{_count(show_total, "exhibition")} on view', href='#on-view')) if row else None,
-            cls='results-header',
-        )
     today = datetime.now(_LA_TZ).date()
 
-    # Group events by date bucket (On View: by whether they close). When everything lands in a single bucket
-    # (e.g. a 'today' filter), render flat so we don't show a redundant
-    # 'Today' header above its own list.
+    # Group events by date bucket, exhibitions by whether they ever close. When
+    # everything lands in a single bucket (e.g. a 'today' filter), render flat
+    # so we don't show a redundant 'Today' header above its own list.
     groups: dict = {}
     for e in events:
-        if date_filter == 'on_view':
+        if show == 'exhibitions':
             key = (1, 'Permanent exhibitions') if e.is_permanent else (0, 'Temporary exhibitions')
         else:
             key = _date_bucket(e, today)
         groups.setdefault(key, []).append(e)
 
     if len(groups) <= 1:
-        return Div(
-            header,
-            Div(*[event_card(e, session) for e in events], cls='events-grid'),
-            row,
-        )
+        return Div(Div(*[event_card(e, session) for e in events], cls='events-grid'))
 
     ordered = sorted(groups.items(), key=lambda kv: kv[0][0])
     return Div(
-        header,
         *[
             Div(
                 H2(label, cls='date-group-title'),
@@ -948,7 +949,6 @@ def events_list(events: List[Event], session=None, on_view=None, date_filter: st
             )
             for (_ordinal, label), group_events in ordered
         ],
-        row,
     )
 
 
@@ -1018,12 +1018,13 @@ def filter_tallies_section(
     free_only: str = '',
     specific_date: str = '',
     favorites_only: str = '',
-    region: str = 'westside'
+    region: str = 'westside',
+    show: str = 'events'
 ):
     """Render the category and venue filter checkboxes with counts - always visible."""
     from src.web.services import _get_filter_tallies
     available_categories, available_venues, free_events_count = _get_filter_tallies(
-        date_filter, category, source, venue, free_only, specific_date, region=region
+        date_filter, category, source, venue, free_only, specific_date, region=region, show=show
     )
 
     # For HTMX requests that update tallies, we also need to preserve the checked state
@@ -1102,6 +1103,7 @@ def category_filter_bar(
     favorites_only: str = '',
     oob: bool = False,
     region: str = 'westside',
+    show: str = 'events',
 ):
     """Horizontal category pill row for the top filter bar.
 
@@ -1112,7 +1114,7 @@ def category_filter_bar(
     """
     from src.web.services import _get_filter_tallies
     available_categories, _venues, _free = _get_filter_tallies(
-        date_filter, category, source, venue, free_only, specific_date, region=region
+        date_filter, category, source, venue, free_only, specific_date, region=region, show=show
     )
     checked_categories = set(category) if category else set()
     pills = [
@@ -1160,7 +1162,6 @@ DATE_FILTERS = (
     ('this_week', 'This Week'),
     ('this_weekend', 'This Weekend'),
     ('this_month', 'This Month'),
-    ('on_view', 'Exhibitions'),
     ('specific_date', 'Specific Date'),
 )
 TIMES_OF_DAY = (
@@ -1234,7 +1235,7 @@ def view_toggle(active: str = 'list', oob: bool = False):
 
 def top_filter_bar(region: str = 'westside', date_filter: str = 'upcoming',
                    time_of_day: List[str] = None, category: List[str] = None,
-                   free_only: str = ''):
+                   free_only: str = '', show: str = 'events'):
     """Primary filter bar above the results: search + date + category pills.
 
     Lives inside the page-spanning filter <form> (see the home route) so every
@@ -1287,7 +1288,7 @@ def top_filter_bar(region: str = 'westside', date_filter: str = 'upcoming',
                     type='button', cls='venues-toggle', onclick='toggleVenues(event)',
                     **{'aria-haspopup': 'true', 'aria-expanded': 'false', 'aria-label': 'Filter by venue'}
                 ),
-                Div(filter_tallies_section(date_filter, category, free_only=free_only, region=region),
+                Div(filter_tallies_section(date_filter, category, free_only=free_only, region=region, show=show),
                     cls='venues-popover', id='venues-popover'),
                 cls='venues-filter',
             ),
@@ -1297,7 +1298,7 @@ def top_filter_bar(region: str = 'westside', date_filter: str = 'upcoming',
             view_toggle('list'),
             cls='top-filter-controls'
         ),
-        category_filter_bar(date_filter, category, free_only=free_only, region=region),
+        category_filter_bar(date_filter, category, free_only=free_only, region=region, show=show),
         cls='top-filter-bar'
     )
 
@@ -1337,7 +1338,6 @@ def search_section(region: str = 'westside'):
                         Option('This Week', value='this_week'),
                         Option('This Weekend', value='this_weekend'),
                         Option('This Month', value='this_month'),
-                        Option('Exhibitions', value='on_view'),
                         Option('Specific Date', value='specific_date'),
                         id='date-filter',
                         name='date_filter',

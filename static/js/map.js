@@ -172,6 +172,8 @@ async function loadMapEvents() {
         // same events as the list.
         const regionInput = document.getElementById('region-input');
         if (regionInput && regionInput.value) params.append('region', regionInput.value);
+        const showInput = document.getElementById('show-input');
+        if (showInput && showInput.value) params.append('show', showInput.value);
         document.querySelectorAll('input[name="time_of_day"]:checked').forEach(cb => {
             params.append('time_of_day', cb.value);
         });
