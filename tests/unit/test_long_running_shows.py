@@ -205,3 +205,26 @@ def test_date_chip_names_a_far_closing_year():
     far, near = _event('Far', 'Art', -10, 700), _event('Near', 'Art', -10, 60)
     assert str(far.end_date.year) in to_xml(_date_chip(far))
     assert str(near.end_date.year) not in to_xml(_date_chip(near)).split('title=')[0].split('</span>')[1]
+
+
+@pytest.mark.parametrize('today, first, last', [
+    ('2026-12-28', '2027-01-02', '2027-01-03'),  # Monday
+    ('2026-12-29', '2027-01-02', '2027-01-03'),
+    ('2026-12-30', '2027-01-02', '2027-01-03'),
+    ('2026-12-31', '2027-01-02', '2027-01-03'),
+    ('2027-01-01', '2027-01-02', '2027-01-03'),
+    ('2027-01-02', '2027-01-02', '2027-01-03'),  # Saturday
+    ('2027-01-03', '2027-01-03', '2027-01-03'),  # Sunday: what is left of it
+    ('2027-01-04', '2027-01-09', '2027-01-10'),
+])
+def test_this_weekend_is_the_coming_saturday_and_sunday(today, first, last):
+    import sqlite3
+    from src.data.database import Database
+    conn = sqlite3.connect(':memory:')
+    conn.execute('CREATE TABLE events (event_date TEXT)')
+    start = datetime(2026, 12, 26)
+    conn.executemany('INSERT INTO events VALUES (?)',
+                     [(f'{start + timedelta(days=i):%Y-%m-%d} 20:00:00',) for i in range(20)])
+    cond = Database._date_sql('this_weekend')[0].replace("'now', 'localtime'", f"'{today}'")
+    days = [row[0][:10] for row in conn.execute(f'SELECT event_date FROM events WHERE {cond} ORDER BY 1')]
+    assert days == sorted({first, last})
