@@ -221,7 +221,9 @@ SCHEDULER_SA_FOR_ENV="scheduler-invoker@${PROJECT_ID}.iam.gserviceaccount.com"
 # the request's own URL as a fallback, but pin it here so deploys (which use
 # --set-env-vars and would otherwise wipe it) keep the scheduler authenticated.
 SCRAPER_AUDIENCE_FOR_ENV="https://westside-events-b4x4r2zv7a-uw.a.run.app"
-ENV_VARS="ENVIRONMENT=production,NTFY_TOPIC=westside-events-scraper,SCRAPER_INVOKER_SA=${SCHEDULER_SA_FOR_ENV},SCRAPER_AUDIENCE=${SCRAPER_AUDIENCE_FOR_ENV}"
+# ENABLE_ADMIN_AUTH: /admin/analytics shows what visitors searched for. With no
+# ADMIN_USERNAME and ADMIN_PASSWORD (pass them with --env-file) it stays closed.
+ENV_VARS="ENVIRONMENT=production,ENABLE_ADMIN_AUTH=true,NTFY_TOPIC=westside-events-scraper,SCRAPER_INVOKER_SA=${SCHEDULER_SA_FOR_ENV},SCRAPER_AUDIENCE=${SCRAPER_AUDIENCE_FOR_ENV}"
 
 # Add environment variables from file if provided
 if [ -n "$ENV_FILE" ]; then
