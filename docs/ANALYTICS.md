@@ -99,6 +99,14 @@ http://localhost:8000/admin/analytics
   - Category popularity
   - Source performance
 
+### Public Daily Totals
+
+`GET /api/stats/daily` needs no login. It returns page views, visitors and bot
+views for each of the last 30 UTC days, plus the distinct visitors over the
+whole period. It holds totals only, never session ids, IP hashes, referrers or
+searches, and is refreshed at most every 10 minutes. The personal sites
+dashboard reads it.
+
 ### API Access
 
 Get analytics data programmatically:

@@ -5,6 +5,7 @@ Analytics dashboard routes for LA Events Aggregator.
 from fasthtml.common import *
 from datetime import datetime, timedelta
 from typing import Optional
+import time
 import config
 from src.web.security import check_admin_auth
 from starlette.responses import HTMLResponse
@@ -403,6 +404,23 @@ def setup_analytics_routes(app, rt, state):
                 )
             )
         )
+
+    totals_cache = {'at': None, 'body': None}
+
+    @rt('/api/stats/daily')
+    def daily_totals():
+        """Public daily totals for the last 30 days. No login, so totals only."""
+        from starlette.responses import JSONResponse
+
+        if not config.ENABLE_ANALYTICS or not state.analytics:
+            return JSONResponse({'error': 'Analytics disabled'}, status_code=503)
+
+        # analytics.db is on the slow bucket mount: read it at most every 10
+        # minutes, however often this address is requested.
+        now = time.monotonic()
+        if totals_cache['at'] is None or now - totals_cache['at'] > 600:
+            totals_cache.update(body=state.analytics.get_daily_totals(days=30), at=now)
+        return JSONResponse(totals_cache['body'])
 
     @rt('/admin/analytics/api')
     def analytics_api(request, days: int = 7):

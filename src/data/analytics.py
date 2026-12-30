@@ -31,6 +31,9 @@ MAX_FLUSH_ATTEMPTS = 3
 # the final flush at shutdown fits in Cloud Run's 10s SIGTERM grace.
 WRITER_TIMEOUT_SECONDS = 5.0
 
+# A user agent containing one of these names itself as a bot or a script.
+BOT_WORDS = ('bot', 'crawl', 'spider', 'curl', 'python', 'headless', 'lighthouse')
+
 
 def _utc_now() -> str:
     """Current UTC time in SQLite's CURRENT_TIMESTAMP format.
@@ -543,6 +546,44 @@ class Analytics:
             current_date += timedelta(days=1)
 
         return metrics
+
+    def get_daily_totals(self, days: int = 30) -> Dict:
+        """
+        Page views and visitors per UTC day, with declared bots set apart.
+
+        Totals only, so the result can be public: no session ids, IP hashes,
+        referrers or search text.
+
+        Args:
+            days: Number of days, ending today
+
+        Returns:
+            Dictionary with 'days' (oldest first, quiet days included) and
+            'visitors', the distinct people over the whole period
+        """
+        today = datetime.now(timezone.utc).date()
+        dates = [(today - timedelta(days=i)).isoformat() for i in range(days - 1, -1, -1)]
+        is_bot = ' OR '.join("LOWER(COALESCE(user_agent, '')) LIKE ?" for _ in BOT_WORDS)
+        views = f'SELECT DATE(created_at) AS day, ip_hash, ({is_bot}) AS bot FROM page_views WHERE created_at >= ?'
+        params = [f'%{word}%' for word in BOT_WORDS] + [dates[0]]
+
+        with self.get_connection() as conn:
+            rows = conn.execute(f"""
+                SELECT day, SUM(NOT bot), COUNT(DISTINCT CASE WHEN NOT bot THEN ip_hash END), SUM(bot)
+                FROM ({views}) GROUP BY day
+            """, params).fetchall()
+            visitors = conn.execute(
+                f'SELECT COUNT(DISTINCT ip_hash) FROM ({views}) WHERE NOT bot', params
+            ).fetchone()[0]
+
+        by_day = {row[0]: tuple(row)[1:] for row in rows}
+        return {
+            'days': [
+                dict(zip(('day', 'views', 'visitors', 'bot_views'), (d, *by_day.get(d, (0, 0, 0)))))
+                for d in dates
+            ],
+            'visitors': visitors,
+        }
 
     def get_popular_events(self, limit: int = 10, days: int = 7) -> List[Tuple[int, int, int]]:
         """
