@@ -9,6 +9,9 @@ from typing import Optional
 # museum gives (2050, 2065) is a placeholder and isn't worth displaying.
 PERMANENT_AFTER = timedelta(days=3 * 365)
 
+# The end_date of a show whose museum hasn't said when, or whether, it closes.
+NO_CLOSING_DATE = datetime(2099, 12, 31)
+
 # An art listing that runs over more than one day is an exhibition: something
 # open for a while rather than happening at a set time.
 EXHIBITION_CATEGORIES = ('Art', 'Art & Museums', 'Art Shows & Galleries', 'Arts', 'Museums')
@@ -51,8 +54,10 @@ class Event:
         self.end_date = end_date
         # Decided once, from the real opening date: the Today and Tomorrow
         # views later move event_date to the day being shown.
+        self.is_open_ended = bool(end_date and end_date.date() == NO_CLOSING_DATE.date())
         self.is_permanent = bool(
             event_date and end_date and end_date.date() - event_date.date() > PERMANENT_AFTER
+            and not self.is_open_ended
         )
         self.is_exhibition = bool(
             event_date and end_date and end_date.date() > event_date.date()
