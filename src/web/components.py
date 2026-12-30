@@ -133,7 +133,7 @@ def _event_json_ld(event: Event) -> Optional[str]:
             "name": event.venue_name or location_name,
         },
     }
-    if event.end_date and not event.is_permanent:
+    if event.end_date and not (event.is_permanent or event.is_open_ended):
         data["endDate"] = _iso_la(event.end_date)
     if event.address:
         data["location"]["address"] = event.address
@@ -531,6 +531,8 @@ def _format_event_date(event: Event) -> str:
         return "Date TBA"
     if event.is_permanent:
         return "Permanent exhibit"
+    if event.is_open_ended:
+        return f'On view since {event.event_date.strftime("%b %d, %Y")}'
     start = event.event_date
     end = event.end_date
     if end and end.date() > start.date():
@@ -552,11 +554,12 @@ def _date_chip(event: Event):
     """
     if not event.event_date:
         return Div(Span('TBA', cls='event-date-chip-day'), cls='event-date-chip')
-    if event.is_permanent:
+    if event.is_permanent or event.is_open_ended:
         # Not a calendar link: there is no date to add.
         return Div(
             Span('ON VIEW', cls='event-date-chip-range-line'),
-            Span('PERMANENT', cls='event-date-chip-range-line'),
+            Span('PERMANENT' if event.is_permanent else event.event_date.strftime('SINCE %b %-d').upper(),
+                 cls='event-date-chip-range-line'),
             cls='event-date-chip event-date-chip-range',
         )
 
@@ -931,7 +934,9 @@ def events_list(events: List[Event], session=None, show: str = 'events'):
     groups: dict = {}
     for e in events:
         if show == 'exhibitions':
-            key = (1, 'Permanent exhibitions') if e.is_permanent else (0, 'Temporary exhibitions')
+            key = ((2, 'Permanent exhibitions') if e.is_permanent
+                   else (1, 'No closing date announced') if e.is_open_ended
+                   else (0, 'Temporary exhibitions'))
         else:
             key = _date_bucket(e, today)
         groups.setdefault(key, []).append(e)

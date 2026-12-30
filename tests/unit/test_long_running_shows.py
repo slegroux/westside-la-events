@@ -233,3 +233,19 @@ def test_this_week_and_weekend_end_on_the_coming_sunday(today, first, last):
     assert days('this_weekend') == sorted({first, last})
     week = days('this_week')
     assert (week[0], week[-1]) == (today, last)
+
+
+def test_show_without_a_closing_date_is_not_called_permanent():
+    from src.data.models import NO_CLOSING_DATE
+    from src.web.components import _date_chip, _event_json_ld, _format_event_date, events_list
+    show = _event('Inaugural', 'Art', -100, 1)
+    show = Event(title='Inaugural', category='Art', venue_name='Museum', event_date=show.event_date, end_date=NO_CLOSING_DATE)
+    collection = _event('Collection', 'Art', -100, 9000)
+    assert show.is_exhibition and show.is_open_ended and not show.is_permanent
+    since = show.event_date
+    assert _format_event_date(show) == f'On view since {since:%b %d, %Y}'
+    chip = to_xml(_date_chip(show))
+    assert f'SINCE {since:%b %-d}'.upper() in chip and '2099' not in chip
+    assert 'endDate' not in _event_json_ld(show)
+    html = to_xml(events_list([show, collection], show='exhibitions'))
+    assert html.index('No closing date announced') < html.index('Permanent exhibitions')

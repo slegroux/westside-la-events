@@ -1066,6 +1066,14 @@ class Database:
                             continue
                         if norm_venue and normalize_venue(existing.venue_name) != norm_venue:
                             continue
+                        # Placeholder dates (permanent, no closing date) must not
+                        # outlive news of the real ones: store the show afresh
+                        # and let prune_stale_events retire this row.
+                        if (existing.is_permanent or existing.is_open_ended) and (
+                            (existing.is_permanent, existing.is_open_ended)
+                            != (event.is_permanent, event.is_open_ended)
+                        ):
+                            continue
                         # Overlapping date ranges => same ongoing event.
                         if ex_start <= ev_end and ev_start <= ex_end:
                             scores = {

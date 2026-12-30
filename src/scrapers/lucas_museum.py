@@ -10,10 +10,11 @@ days) has its own `?types=` filter, listed on the page, and is read in full.
 Members-only events are dropped. So are the holidays the museum says it is
 closed, which the film program's listing doesn't skip.
 
-Exhibitions: the site has no exhibitions page and prints no closing dates. The
-one list is the announcement of the inaugural exhibitions, all drawn from the
-museum's own collection, so they are filed as permanent exhibits. When the
-museum starts listing shows with dates, replace this with `@with_exhibitions`.
+Exhibitions: the site has no exhibitions page and prints no closing dates, only
+announcements of what it opened with. Those are two cards, the Star Wars show
+and the rest of the galleries, "on view since" opening day. A year on they can't
+be trusted and are dropped. When the museum starts listing shows with dates,
+replace this with `@with_exhibitions`.
 
 Exposition Park is outside the Westside box, so REGION puts it in the beyond tab.
 """
@@ -22,15 +23,11 @@ from datetime import date, datetime, timedelta
 from typing import Dict, List, Optional
 
 from .museum_common import _MONTH_NUM, MuseumScraper, next_occurrence, parse_times
-from .museum_exhibitions import PERMANENT_RUN
-from src.data.models import Event
+from src.data.models import NO_CLOSING_DATE, Event
 
 BASE = 'https://lucasmuseum.org'
 
-# Shows announced under a name of their own.
-_NAMED_SHOWS = {
-    'Cinema': ('Star Wars in Motion', f'{BASE}/press/inaugural-cinema-exhibition-star-wars-in-motion'),
-}
+OPENED = datetime(2026, 9, 22)
 
 
 def is_holiday_closure(day: date) -> bool:
@@ -56,6 +53,7 @@ class LucasMuseumScraper(MuseumScraper):
 
     EVENTS_URL = f'{BASE}/events'
     EXHIBITIONS_URL = f'{BASE}/press/inaugural-exhibitions'
+    STAR_WARS_URL = f'{BASE}/press/inaugural-cinema-exhibition-star-wars-in-motion'
     FILM_PAGES = 3   # about two weeks
     TYPE_PAGES = 5
 
@@ -175,25 +173,32 @@ class LucasMuseumScraper(MuseumScraper):
     # -- exhibitions ------------------------------------------------------
 
     def _exhibitions(self) -> List[Event]:
+        if datetime.now() - OPENED > timedelta(days=365):
+            return []
         html = self.fetch_page(self.EXHIBITIONS_URL, retry=2)
         soup = self.parse_html(html) if html else None
         if not soup:
             return []
-        cover = soup.select_one('meta[property="og:image"]')
-        start, end = (datetime(d.year, d.month, d.day) for d in PERMANENT_RUN)
-        events = []
         # "<strong>Benton</strong> – selected works of ...<br/>"; other bold text has no dash.
-        for name in soup.select('main .wysiwyg strong'):
-            about = re.match(r'\s*[–—-]\s*(.+)', str(name.next_sibling or ''), re.S)
-            title = self.clean_text(name.get_text(' '))
-            if not about or not title:
-                continue
-            text = self.clean_text(about.group(1))
-            slug = re.sub(r'[^a-z0-9]+', '-', title.lower()).strip('-')
-            title, url = _NAMED_SHOWS.get(title, (title, f'{self.EXHIBITIONS_URL}#{slug}'))
+        names = [self.clean_text(name.get_text(' ')) for name in soup.select('main .wysiwyg strong')
+                 if re.match(r'\s*[–—-]\s*\S', str(name.next_sibling or ''))]
+        names = [name for name in names if name and name != 'Cinema']  # Cinema is Star Wars in Motion
+        if not names:
+            return []
+        shows = [
+            ('Inaugural Exhibitions', self.EXHIBITIONS_URL, soup,
+             f"The museum's opening exhibitions, across more than 30 galleries: {', '.join(names)}."),
+            ('Star Wars in Motion', self.STAR_WARS_URL, None,
+             'Vehicle designs, props, costumes and illustrations from the first six Star Wars films.'),
+        ]
+        events = []
+        for title, url, page, description in shows:
+            if page is None:
+                html = self.fetch_page(url, retry=1)
+                page = self.parse_html(html) if html else None
+            cover = page.select_one('meta[property="og:image"]') if page else None
             event = self.make_event(
-                title=title, start=start, end=end, url=url,
-                description=f'Lucas Museum inaugural exhibition: {text}.',
+                title=title, start=OPENED, end=NO_CLOSING_DATE, url=url, description=description,
                 image_url=cover['content'] if cover else '',
                 category='Art',  # the site hides any other category after 90 days
             )

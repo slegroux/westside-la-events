@@ -1,5 +1,6 @@
 """Lucas Museum scraper (offline): fetch_page serves copies of the site's markup."""
-from datetime import date, timedelta
+from datetime import date, datetime, timedelta
+from unittest.mock import patch
 
 import pytest
 
@@ -93,19 +94,46 @@ def test_new_program_types_are_read_and_member_events_dropped(mock_geocoding_ser
 
 
 @pytest.mark.unit
-def test_inaugural_exhibitions_are_permanent_art(mock_geocoding_service):
-    page = ('<meta property="og:image" content="https://lucasmuseum.org/media/show.png"/><main><div class="wysiwyg"><p>'
+def _announcement():
+    return ('<meta property="og:image" content="https://lucasmuseum.org/media/show.png"/><main><div class="wysiwyg"><p>'
             '<strong>Exhibitions include:</strong><br/><br/><strong>Architecture </strong>– the innovative designs</p>'
             '<p><strong>Cinema </strong>– a selection of props<br/><br/><strong>Comics • Graphic Stories</strong> – a showcase<br/><br/>'
             '<strong>About the Collection</strong><br/>George Lucas has been collecting.</p></div></main>')
-    events, _ = _run({LucasMuseumScraper.EXHIBITIONS_URL: page})
-    assert [e.title for e in events] == ['Architecture', 'Star Wars in Motion', 'Comics • Graphic Stories']
-    assert all(e.is_permanent and e.category == 'Art' and e.region == 'beyond' for e in events)
-    assert events[0].description == 'Lucas Museum inaugural exhibition: the innovative designs.'
-    assert events[0].url.endswith('/press/inaugural-exhibitions#architecture')
-    assert events[1].url.endswith('/press/inaugural-cinema-exhibition-star-wars-in-motion')
+
+
+def test_inaugural_exhibitions_are_two_open_ended_shows(mock_geocoding_service):
+    events, _ = _run({LucasMuseumScraper.EXHIBITIONS_URL: _announcement()})
+    assert [e.title for e in events] == ['Inaugural Exhibitions', 'Star Wars in Motion']
+    assert events[0].description.endswith('galleries: Architecture, Comics • Graphic Stories.')
     assert events[0].image_url == 'https://lucasmuseum.org/media/show.png'
-    assert len({e.url for e in events}) == 3
+    assert [e.url for e in events] == [LucasMuseumScraper.EXHIBITIONS_URL, LucasMuseumScraper.STAR_WARS_URL]
+    for e in events:
+        assert e.is_exhibition and e.is_open_ended and not e.is_permanent
+        assert (e.event_date, e.category, e.region) == (datetime(2026, 9, 22), 'Art', 'beyond')
+
+
+def test_inaugural_exhibitions_are_dropped_after_a_year(mock_geocoding_service):
+    import src.scrapers.lucas_museum as module
+    with patch.object(module, 'OPENED', datetime.now() - timedelta(days=366)):
+        assert _run({LucasMuseumScraper.EXHIBITIONS_URL: _announcement()})[0] == []
+
+
+def test_new_cards_replace_the_old_permanent_ones(mock_geocoding_service, tmp_path):
+    from src.data.database import Database
+    from src.data.models import Event
+    db = Database(str(tmp_path / 'events.db'))
+    base = LucasMuseumScraper.EXHIBITIONS_URL
+    events, _ = _run({base: _announcement()})
+    for title, url in (('Architecture', f'{base}#architecture'), ('Star Wars in Motion', LucasMuseumScraper.STAR_WARS_URL)):
+        db.insert_event(Event(title=title, url=url, source=events[0].source, venue_name=events[0].venue_name,
+                              event_date=datetime(2020, 1, 1), end_date=datetime(2050, 1, 1), category='Art', region='beyond'))
+    for _ in range(2):  # and a second night changes nothing
+        kept = {db.insert_event(e)[0] for e in events}
+        db.prune_stale_events(events[0].source, kept)
+        shown = db.search_events(region='beyond', exhibitions='open')
+        assert sorted(e.title for e in shown) == ['Inaugural Exhibitions', 'Star Wars in Motion']
+        assert all(e.is_open_ended and e.event_date.year == 2026 for e in shown)
+
 
 
 @pytest.mark.unit
