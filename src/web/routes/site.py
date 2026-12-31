@@ -8,7 +8,10 @@ import config
 STATIC = Path(__file__).resolve().parents[3] / 'static'
 
 
-ROOT_PATHS = ('/robots.txt', '/sitemap.xml', '/favicon.ico', '/apple-touch-icon.png')
+# Proves to Google Search Console that the site is ours. Public by design; keep it, or the
+# site loses its search reports.
+GOOGLE_FILE = 'googled1ca53df55097738.html'
+ROOT_PATHS = ('/robots.txt', '/sitemap.xml', '/favicon.ico', '/apple-touch-icon.png', f'/{GOOGLE_FILE}')
 
 
 def setup_routes(app, rt):
@@ -33,6 +36,10 @@ def setup_routes(app, rt):
             '</urlset>\n'
         )
         return Response(body, media_type='application/xml')
+
+    @rt(f'/{GOOGLE_FILE}')
+    def google_file():
+        return PlainTextResponse(f'google-site-verification: {GOOGLE_FILE}', media_type='text/html')
 
     @rt('/favicon.ico')
     def favicon_ico():
