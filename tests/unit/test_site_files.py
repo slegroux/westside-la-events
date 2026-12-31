@@ -22,6 +22,12 @@ class TestSiteFiles:
         assert f'<loc>{config.SITE_URL}/</loc>' in sitemap.text
 
     @pytest.mark.asyncio
+    async def test_google_ownership_file(self):
+        async with AsyncClient(transport=ASGITransport(app=app), base_url='http://t') as c:
+            r = await c.get('/googled1ca53df55097738.html')
+        assert (r.status_code, r.text) == (200, 'google-site-verification: googled1ca53df55097738.html')
+
+    @pytest.mark.asyncio
     @pytest.mark.parametrize('path,magic', [
         ('/favicon.ico', b'\x00\x00\x01\x00'),
         ('/apple-touch-icon.png', b'\x89PNG'),
